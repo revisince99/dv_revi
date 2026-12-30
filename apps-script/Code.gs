@@ -165,7 +165,7 @@ function readClientSheetRows(sh, days, startCut, endCut) {
   const lastCol = sh.getLastColumn();
   if (lastRow <= 1 || lastCol < 5) return [];
 
-  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 25)).getValues();
+  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 12)).getValues();
   // Detect header row within first 5 rows (handles Naver CSV title row)
   let headerIdx = 0;
   for (let i = 0; i < Math.min(5, allVals.length); i++) {
@@ -507,7 +507,7 @@ function doGet(e) {
     const data = buildMetaAndData(days, true);
     const calendar = readCalendar();
     const alerts = readAlerts();
-    const issues = detectIssuesFromData(data);
+    const issues = p.skipIssues === '1' ? [] : detectIssuesFromData(data);
     return jsonOut(Object.assign({ ok: true, calendar, alerts, issues, securityStatus: getSecurityStatus() }, data));
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
