@@ -1,11 +1,17 @@
 /**
- * DV REVI — Cloudflare Worker (무료 플랜 · 보안 강화 버전)
- * 대시보드 안에서 안전하게 GitHub Actions(네이버 검색광고 수집·계정 발견)를 실행하고
- * 실시간 진행 상태를 조회하는 초경량 프록시입니다.
+ * DV REVI — Cloudflare Worker (무료 플랜 · 보안 강화 · D1 초고속 DB 지원)
  *
- * 필수 Cloudflare Worker Secrets (Variables and Secrets -> Type: Secret):
- *  - GITHUB_TOKEN  : Fine-grained PAT (대상 저장소 revisince99/dv_revi 의 Actions: Read and write 권한만 부여)
- *  - TRIGGER_KEY   : 대시보드 설정에 입력할 비밀번호 (미설정 시 보안을 위해 모든 요청 차단)
+ * 기능:
+ * 1. GitHub Actions(네이버 검색광고 수집·계정 발견) 안전 실행 프록시 (/trigger, /status)
+ * 2. Cloudflare D1(SQLite 5GB 무료) 초고속 조회·적재 (/d1/init, /d1/ingest, /d1/data, /d1/clients)
+ *
+ * 필수 Cloudflare Worker Secrets (Settings -> Variables and Secrets -> Type: Secret):
+ *  - GITHUB_TOKEN  : Fine-grained PAT (revisince99/dv_revi Actions: Read and write)
+ *  - TRIGGER_KEY   : 대시보드 설정 & GitHub Secrets(CF_TRIGGER_KEY)에 입력할 비밀번호
+ *
+ * 필수 D1 바인딩 (Settings -> Bindings -> Add -> D1 database):
+ *  - Variable name : DB
+ *  - Database      : dv-revi-db (생성한 D1 데이터베이스 선택)
  *
  * 선택 환경변수 ([vars]):
  *  - GITHUB_OWNER  : 기본값 "revisince99"
@@ -59,6 +65,75 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS clients (
+    tab_name TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    target_roas REAL DEFAULT 300,
+    daily_budget REAL DEFAULT 0,
+    manager TEXT DEFAULT '',
+    status TEXT DEFAULT '활성',
+    alert_enabled INTEGER DEFAULT 1,
+    memo TEXT DEFAULT '',
+    grp TEXT DEFAULT '',
+    bizmoney REAL,
+    auto_sync INTEGER DEFAULT 0,
+    has_customer_id INTEGER DEFAULT 0,
+    customer_id_masked TEXT DEFAULT '',
+    has_sheet INTEGER DEFAULT 1,
+    updated_at TEXT DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS ad_stats (
+    tab_name TEXT NOT NULL,
+    stat_date TEXT NOT NULL,
+    campaign_type TEXT NOT NULL DEFAULT '',
+    campaign TEXT NOT NULL DEFAULT '',
+    adgroup TEXT NOT NULL DEFAULT '',
+    imp INTEGER DEFAULT 0,
+    clk INTEGER DEFAULT 0,
+    cost INTEGER DEFAULT 0,
+    conv REAL DEFAULT 0,
+    rev INTEGER DEFAULT 0,
+    updated_at TEXT DEFAULT '',
+    PRIMARY KEY (tab_name, stat_date, campaign_type, campaign, adgroup)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_ad_stats_date ON ad_stats (stat_date)`,
+  `CREATE INDEX IF NOT EXISTS idx_ad_stats_tab_date ON ad_stats (tab_name, stat_date)`,
+  `CREATE TABLE IF NOT EXISTS sync_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT DEFAULT '',
+    updated_at TEXT DEFAULT ''
+  )`,
+];
+
+async function ensureSchema(db) {
+  for (const sql of SCHEMA_STATEMENTS) {
+    await db.prepare(sql).run();
+  }
+}
+
+function nowIsoKst() {
+  const kst = new Date(Date.now() + 9 * 3600 * 1000);
+  return kst.toISOString().replace('T', ' ').slice(0, 19);
+}
+
+function toNum(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function shiftDateIso(dateStr, deltaDays) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + deltaDays);
+  return d.toISOString().slice(0, 10);
+}
+
+async function runBatches(db, stmts, chunkSize = 80) {
+  for (let i = 0; i < stmts.length; i += chunkSize) {
+    await db.batch(stmts.slice(i, i + chunkSize));
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -71,6 +146,7 @@ export default {
     const workflow = env.WORKFLOW_FILE || 'sync-naver-ads.yml';
     const ghToken = String(env.GITHUB_TOKEN || '').trim();
     const triggerKey = String(env.TRIGGER_KEY || '').trim();
+    const db = env.DB || null;
 
     if (url.pathname === '/' || url.pathname === '/health') {
       if (request.method !== 'GET') {
@@ -83,6 +159,7 @@ export default {
         workflow,
         tokenConfigured: Boolean(ghToken),
         keyRequired: Boolean(triggerKey),
+        d1Configured: Boolean(db),
         originRestricted: !parseAllowedOrigins(env).includes('*'),
       }, 200, env, request);
     }
@@ -95,6 +172,263 @@ export default {
     const gotKey = String(request.headers.get('X-Trigger-Key') || '').trim();
     if (!safeEqual(gotKey, triggerKey)) {
       return jsonResp({ ok: false, error: '인증 키(TRIGGER_KEY)가 일치하지 않습니다.' }, 401, env, request);
+    }
+
+    // =========================================================
+    // Cloudflare D1 endpoints (/d1/init, /d1/clients, /d1/ingest, /d1/data)
+    // =========================================================
+    if (url.pathname.startsWith('/d1/')) {
+      if (!db) {
+        return jsonResp({ ok: false, error: 'D1 데이터베이스 바인딩(DB)이 아직 설정되지 않았습니다.' }, 500, env, request);
+      }
+
+      try {
+        // POST /d1/init — 테이블 생성 (자동 실행되지만 수동 초기화도 지원)
+        if (request.method === 'POST' && url.pathname === '/d1/init') {
+          await ensureSchema(db);
+          return jsonResp({ ok: true, message: 'D1 스키마 초기화 완료' }, 200, env, request);
+        }
+
+        // POST /d1/clients — _설정 업체 메타 일괄 upsert
+        if (request.method === 'POST' && url.pathname === '/d1/clients') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const clients = Array.isArray(body.clients) ? body.clients : [];
+          const nowStr = nowIsoKst();
+          const stmts = clients
+            .filter(c => c && (c.tabName || c.name))
+            .map(c => {
+              const tab = String(c.tabName || c.name).trim();
+              const cid = String(c.customerId || '').replace(/[^\d]/g, '');
+              const hasCid = c.hasCustomerId !== undefined ? Boolean(c.hasCustomerId) : Boolean(cid);
+              const masked = c.customerIdMasked !== undefined
+                ? String(c.customerIdMasked || '')
+                : (cid ? ('****' + cid.slice(-4)) : '');
+              const bm = (c.bizmoney === null || c.bizmoney === undefined || c.bizmoney === '') ? null : toNum(c.bizmoney, null);
+              return db.prepare(`
+                INSERT INTO clients (
+                  tab_name, name, target_roas, daily_budget, manager, status,
+                  alert_enabled, memo, grp, bizmoney, auto_sync, has_customer_id,
+                  customer_id_masked, has_sheet, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(tab_name) DO UPDATE SET
+                  name = excluded.name,
+                  target_roas = excluded.target_roas,
+                  daily_budget = excluded.daily_budget,
+                  manager = excluded.manager,
+                  status = excluded.status,
+                  alert_enabled = excluded.alert_enabled,
+                  memo = excluded.memo,
+                  grp = excluded.grp,
+                  bizmoney = COALESCE(excluded.bizmoney, clients.bizmoney),
+                  auto_sync = excluded.auto_sync,
+                  has_customer_id = excluded.has_customer_id,
+                  customer_id_masked = CASE WHEN excluded.customer_id_masked != '' THEN excluded.customer_id_masked ELSE clients.customer_id_masked END,
+                  has_sheet = excluded.has_sheet,
+                  updated_at = excluded.updated_at
+              `).bind(
+                tab,
+                String(c.name || tab).trim(),
+                toNum(c.targetRoas, 300) || 300,
+                toNum(c.dailyBudget, 0),
+                String(c.manager || '').trim(),
+                String(c.status || '활성').trim() || '활성',
+                c.alertEnabled === false ? 0 : 1,
+                String(c.memo || '').trim(),
+                String(c.group || '').trim(),
+                bm,
+                c.autoSync ? 1 : 0,
+                hasCid ? 1 : 0,
+                masked,
+                c.hasSheet === false ? 0 : 1,
+                nowStr
+              );
+            });
+          if (stmts.length) await runBatches(db, stmts, 60);
+          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
+        }
+
+        // POST /d1/ingest — 특정 업체 성과 행(rows) + bizmoney upsert
+        // Body: { tabName, name?, bizmoney?, rows: [[date, type, camp, grp, imp, clk, cost, conv, rev], ...] }
+        if (request.method === 'POST' && url.pathname === '/d1/ingest') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const tabName = String(body.tabName || '').trim();
+          if (!tabName) {
+            return jsonResp({ ok: false, error: 'tabName이 필요합니다.' }, 400, env, request);
+          }
+          const rows = Array.isArray(body.rows) ? body.rows : [];
+          const nowStr = nowIsoKst();
+
+          if (body.bizmoney !== undefined && body.bizmoney !== null) {
+            await db.prepare(`
+              INSERT INTO clients (tab_name, name, bizmoney, updated_at)
+              VALUES (?, ?, ?, ?)
+              ON CONFLICT(tab_name) DO UPDATE SET
+                bizmoney = excluded.bizmoney,
+                updated_at = excluded.updated_at
+            `).bind(tabName, String(body.name || tabName).trim(), toNum(body.bizmoney, 0), nowStr).run();
+          }
+
+          if (rows.length > 0) {
+            const stmts = rows
+              .filter(r => Array.isArray(r) && r.length >= 9 && /^\d{4}-\d{2}-\d{2}$/.test(String(r[0] || '')))
+              .map(r => db.prepare(`
+                INSERT INTO ad_stats (
+                  tab_name, stat_date, campaign_type, campaign, adgroup,
+                  imp, clk, cost, conv, rev, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(tab_name, stat_date, campaign_type, campaign, adgroup) DO UPDATE SET
+                  imp = excluded.imp,
+                  clk = excluded.clk,
+                  cost = excluded.cost,
+                  conv = excluded.conv,
+                  rev = excluded.rev,
+                  updated_at = excluded.updated_at
+              `).bind(
+                tabName,
+                String(r[0]),
+                String(r[1] || ''),
+                String(r[2] || ''),
+                String(r[3] || ''),
+                Math.round(toNum(r[4], 0)),
+                Math.round(toNum(r[5], 0)),
+                Math.round(toNum(r[6], 0)),
+                toNum(r[7], 0),
+                Math.round(toNum(r[8], 0)),
+                nowStr
+              ));
+            if (stmts.length) await runBatches(db, stmts, 80);
+          }
+
+          await db.prepare(`
+            INSERT INTO sync_meta (key, value, updated_at) VALUES ('last_ingest_at', ?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+          `).bind(nowStr, nowStr).run();
+
+          return jsonResp({ ok: true, tabName, ingested: rows.length, updatedAt: nowStr }, 200, env, request);
+        }
+
+        // GET /d1/data?days=60 — 대시보드 초고속 번들 조회
+        if (request.method === 'GET' && url.pathname === '/d1/data') {
+          await ensureSchema(db);
+          const days = Math.max(7, Math.min(180, Math.floor(Number(url.searchParams.get('days')) || 60)));
+          const maxRow = await db.prepare(`SELECT MAX(stat_date) AS max_d FROM ad_stats`).first();
+          const maxDate = maxRow && maxRow.max_d ? String(maxRow.max_d) : '';
+          const minCut = maxDate ? shiftDateIso(maxDate, -(days - 1)) : '';
+
+          const clientRes = await db.prepare(`SELECT * FROM clients ORDER BY name ASC`).all();
+          const metaRow = await db.prepare(`SELECT value FROM sync_meta WHERE key = 'last_ingest_at'`).first();
+          const updatedAt = (metaRow && metaRow.value) ? String(metaRow.value) : nowIsoKst();
+
+          const cfgMap = {};
+          const configClients = (clientRes.results || []).map(c => {
+            const obj = {
+              tabName: String(c.tab_name),
+              name: String(c.name || c.tab_name),
+              targetRoas: toNum(c.target_roas, 300),
+              dailyBudget: toNum(c.daily_budget, 0),
+              manager: String(c.manager || ''),
+              status: String(c.status || '활성'),
+              alertEnabled: Number(c.alert_enabled) !== 0,
+              memo: String(c.memo || ''),
+              group: String(c.grp || ''),
+              bizmoney: (c.bizmoney === null || c.bizmoney === undefined) ? null : toNum(c.bizmoney, 0),
+              autoSync: Number(c.auto_sync) === 1,
+              hasCustomerId: Number(c.has_customer_id) === 1,
+              customerIdMasked: String(c.customer_id_masked || ''),
+              hasSheet: Number(c.has_sheet) !== 0,
+            };
+            cfgMap[obj.tabName] = obj;
+            return obj;
+          });
+
+          const rowsByClient = {};
+          const datesSet = new Set();
+          const clientDateBounds = {};
+          let totalRows = 0;
+
+          if (maxDate) {
+            const statsRes = await db.prepare(`
+              SELECT tab_name, stat_date, campaign_type, campaign, adgroup, imp, clk, cost, conv, rev
+              FROM ad_stats
+              WHERE stat_date >= ? AND stat_date <= ?
+              ORDER BY stat_date ASC
+            `).bind(minCut, maxDate).all();
+
+            for (const r of (statsRes.results || [])) {
+              const tab = String(r.tab_name);
+              const d = String(r.stat_date);
+              if (!rowsByClient[tab]) rowsByClient[tab] = [];
+              rowsByClient[tab].push([
+                d,
+                String(r.campaign_type || ''),
+                String(r.campaign || ''),
+                String(r.adgroup || ''),
+                Number(r.imp) || 0,
+                Number(r.clk) || 0,
+                Number(r.cost) || 0,
+                Number(r.conv) || 0,
+                Number(r.rev) || 0,
+              ]);
+              datesSet.add(d);
+              totalRows++;
+              let b = clientDateBounds[tab];
+              if (!b) {
+                b = { min: d, max: d, dates: new Set() };
+                clientDateBounds[tab] = b;
+              }
+              if (d < b.min) b.min = d;
+              if (d > b.max) b.max = d;
+              b.dates.add(d);
+            }
+          }
+
+          const allDates = Array.from(datesSet).sort();
+          const clients = Object.keys(rowsByClient).sort().map(tab => {
+            const cfg = cfgMap[tab] || {
+              tabName: tab,
+              name: tab,
+              targetRoas: 300,
+              dailyBudget: 0,
+              manager: '',
+              status: '활성',
+              alertEnabled: true,
+              memo: '',
+              group: '',
+              bizmoney: null,
+              autoSync: false,
+              hasCustomerId: false,
+              customerIdMasked: '',
+            };
+            const b = clientDateBounds[tab];
+            return {
+              ...cfg,
+              rowCount: rowsByClient[tab].length,
+              dateCount: b ? b.dates.size : 0,
+              minDate: b ? b.min : '',
+              maxDate: b ? b.max : '',
+            };
+          });
+
+          return jsonResp({
+            ok: true,
+            source: 'd1',
+            updatedAt,
+            totalRows,
+            minDate: allDates[0] || '',
+            maxDate: allDates[allDates.length - 1] || '',
+            dates: allDates,
+            clients,
+            configClients,
+            rowsByClient,
+          }, 200, env, request);
+        }
+
+        return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);
+      } catch (err) {
+        return jsonResp({ ok: false, error: 'D1 오류: ' + String(err && err.message ? err.message : err) }, 500, env, request);
+      }
     }
 
     if (!ghToken) {

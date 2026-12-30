@@ -50,6 +50,8 @@ jobs:
           NAVER_SECRET_KEY: ${{ secrets.NAVER_SECRET_KEY }}
           GAS_WEBAPP_URL: ${{ secrets.GAS_WEBAPP_URL }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          CF_WORKER_URL: ${{ secrets.CF_WORKER_URL }}
+          CF_TRIGGER_KEY: ${{ secrets.CF_TRIGGER_KEY }}
           SYNC_MODE: ${{ github.event.inputs.mode || 'sync' }}
           LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '3' }}
           TARGET_DATE: ${{ github.event.inputs.target_date || '' }}

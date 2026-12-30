@@ -7,3 +7,9 @@ GITHUB_OWNER = "revisince99"
 GITHUB_REPO = "dv_revi"
 WORKFLOW_FILE = "sync-naver-ads.yml"
 ALLOWED_ORIGIN = "https://revisince99.github.io"
+
+# D1 데이터베이스 바인딩 (대시보드에서 Binding name = DB 로 연결하거나 아래 ID 채워 배포)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "dv-revi-db"
+# database_id = "<생성한-D1-DATABASE-ID>"

@@ -19,6 +19,8 @@ DV REVI - 네이버 검색광고 API 자동 수집기 (30~40개 업체 일괄 �
   TARGET_DATE         특정 기준일 YYYY-MM-DD (기본: KST 어제)
   DRY_RUN             "1"이면 시트 전송 없이 콘솔 출력만 수행
   SYNC_WORKERS        동시 수집 업체 수 (기본 5, 1~10)
+  CF_WORKER_URL       (선택) Cloudflare Worker URL (설정 시 D1에도 병렬 적재)
+  CF_TRIGGER_KEY      (선택) Cloudflare Worker TRIGGER_KEY
 """
 
 import base64
@@ -124,6 +126,56 @@ def gas_post(gas_url: str, payload: dict) -> dict:
     )
     with urllib.request.urlopen(req, timeout=120) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def cf_d1_post(worker_url: str, trigger_key: str, path: str, payload: dict, max_retries: int = 3) -> dict:
+    url = worker_url.rstrip("/") + path
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Trigger-Key": trigger_key,
+        "User-Agent": "dv-revi-sync-collector/1.0",
+    }
+    for attempt in range(max_retries):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            err_body = ""
+            try:
+                err_body = e.read().decode("utf-8", errors="ignore")[:240]
+            except Exception:
+                pass
+            if e.code in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
+                time.sleep((2 ** attempt) * 0.8 + random.uniform(0.1, 0.4))
+                continue
+            raise RuntimeError(f"D1 HTTP {e.code} on {path}: {err_body}") from e
+        except urllib.error.URLError as e:
+            if attempt < max_retries - 1:
+                time.sleep((2 ** attempt) * 0.8)
+                continue
+            raise RuntimeError(f"D1 network error on {path}: {e}") from e
+
+
+def push_client_to_d1(worker_url: str, trigger_key: str, tab: str, name: str, bizmoney, rows: list[list], chunk_size: int = 500) -> int:
+    if not rows:
+        if bizmoney is not None:
+            cf_d1_post(worker_url, trigger_key, "/d1/ingest", {
+                "tabName": tab, "name": name, "bizmoney": bizmoney, "rows": [],
+            })
+        return 0
+    total = 0
+    for i in range(0, len(rows), chunk_size):
+        chunk = rows[i:i + chunk_size]
+        payload = {"tabName": tab, "name": name, "rows": chunk}
+        if i == 0 and bizmoney is not None:
+            payload["bizmoney"] = bizmoney
+        res = cf_d1_post(worker_url, trigger_key, "/d1/ingest", payload)
+        if not res.get("ok"):
+            raise RuntimeError(res.get("error", "D1 ingest failed"))
+        total += len(chunk)
+    return total
 
 
 def target_dates(end_date_str: str | None, lookback_days: int) -> list[str]:
@@ -452,16 +504,29 @@ def main() -> int:
         print("No active sync targets found in `_설정` (set CUSTOMER_ID and 자동수집=TRUE).")
         return 0
 
-    print(f"Found {len(targets)} target client(s). Fetching in parallel (workers={min(workers, len(targets))})...")
+    cf_worker_url = os.environ.get("CF_WORKER_URL", "").strip().rstrip("/")
+    cf_trigger_key = os.environ.get("CF_TRIGGER_KEY", "").strip()
+    d1_enabled = bool(cf_worker_url and cf_trigger_key)
+
+    print(f"Found {len(targets)} target client(s). Fetching in parallel (workers={min(workers, len(targets))}) | d1={d1_enabled}...")
+
+    if d1_enabled and not dry_run:
+        try:
+            cf_d1_post(cf_worker_url, cf_trigger_key, "/d1/clients", {"clients": targets})
+            print(f"  [D1] Synced {len(targets)} client metadata record(s).")
+        except Exception as d1_meta_err:
+            print(f"  [D1] Warning: client metadata sync skipped: {str(d1_meta_err)[:140]}", file=sys.stderr)
+
     ok_count = 0
     total_rows = 0
+    d1_rows_total = 0
     failures = []
     gas_lock = threading.Lock()
     print_lock = threading.Lock()
     done_counter = 0
 
     def _process_client(t: dict):
-        nonlocal ok_count, total_rows, done_counter
+        nonlocal ok_count, total_rows, d1_rows_total, done_counter
         name = t.get("name") or t.get("tabName")
         tab = t.get("tabName") or name
         cid = str(t.get("customerId", "")).strip()
@@ -485,6 +550,17 @@ def main() -> int:
                     total_rows += len(rows)
                     print(f"  [{done_counter}/{len(targets)}] {name} (DRY_RUN): {len(rows)} rows, bizmoney={bizmoney} ({fetch_sec:.1f}s)")
                 return
+
+            d1_ingested = 0
+            d1_tag = ""
+            if d1_enabled:
+                try:
+                    d1_ingested = push_client_to_d1(cf_worker_url, cf_trigger_key, tab, name, bizmoney, rows)
+                    d1_tag = f" d1={d1_ingested}"
+                except Exception as d1_err:
+                    d1_tag = " d1=ERR"
+                    with print_lock:
+                        print(f"    [D1] Warning for {name}: {str(d1_err)[:120]}", file=sys.stderr)
 
             # Serialize Google Apps Script writes to avoid LockService contention
             with gas_lock:
@@ -516,9 +592,10 @@ def main() -> int:
                 done_counter += 1
                 ok_count += 1
                 total_rows += len(rows)
+                d1_rows_total += d1_ingested
                 print(
                     f"  [{done_counter}/{len(targets)}] OK {name}: collected={len(rows)} "
-                    f"inserted={res.get('inserted', 0)} updated={res.get('updated', 0)} "
+                    f"inserted={res.get('inserted', 0)} updated={res.get('updated', 0)}{d1_tag} "
                     f"bizmoney={bizmoney} (fetch={fetch_sec:.1f}s, total={total_sec:.1f}s)",
                     flush=True,
                 )
