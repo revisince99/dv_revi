@@ -37,10 +37,33 @@ const IGNORED_TAB_NAMES = ['사용안내', '가이드', 'guide', 'README', 'read
 const DEFAULT_TARGET_ROAS = 300;
 const TIMEZONE = 'Asia/Seoul';
 
+function safeEqualStr(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (!sa.length || !sb.length || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
 function verifySyncSecret(supplied) {
   const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');
-  if (!expected) return true; // Optional if not configured
-  return String(supplied || '') === String(expected);
+  if (!expected) return true; // Optional until configured in Script Properties
+  return safeEqualStr(supplied, expected);
+}
+
+function verifyDashboardWriteKey(supplied) {
+  const expected = PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY');
+  if (!expected) return true; // Optional until configured in Script Properties
+  return safeEqualStr(supplied, expected);
+}
+
+function getSecurityStatus() {
+  const props = PropertiesService.getScriptProperties();
+  return {
+    syncSecretConfigured: Boolean(props.getProperty('SYNC_SECRET')),
+    dashboardKeyConfigured: Boolean(props.getProperty('DASHBOARD_KEY'))
+  };
 }
 
 function jsonOut(obj) {
@@ -485,7 +508,7 @@ function doGet(e) {
     const calendar = readCalendar();
     const alerts = readAlerts();
     const issues = detectIssuesFromData(data);
-    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues }, data));
+    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues, securityStatus: getSecurityStatus() }, data));
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
   }
@@ -504,6 +527,11 @@ function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const action = body.action || '';
+
+    const isDashboardWrite = ['calendar_save', 'calendar_upsert', 'calendar_delete', 'alert_ack', 'config_save'].indexOf(action) !== -1;
+    if (isDashboardWrite && !verifyDashboardWriteKey(body.dashboardKey)) {
+      return jsonOut({ ok: false, error: '인증 실패 (DASHBOARD_KEY 불일치)' });
+    }
 
     if (action === 'calendar_save') {
       const rows = (body.events || []).map(ev => [
@@ -579,7 +607,7 @@ function doPost(e) {
       sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);
       const existing = readConfigMap();
       (body.clients || []).forEach(c => {
-        if (!c || !c.tabName) return;
+        if (!c || !c.tabName || !isClientTab(c.tabName)) return;
         const prev = existing[c.tabName] || {};
         const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\d]/g, '') : String(prev.customerId || '');
         existing[c.tabName] = {
