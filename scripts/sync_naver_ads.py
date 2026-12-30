@@ -18,15 +18,19 @@ DV REVI - 네이버 검색광고 API 자동 수집기 (30~40개 업체 일괄 �
   LOOKBACK_DAYS       최근 며칠치를 갱신할지 (기본 3: 전환 소급 반영용)
   TARGET_DATE         특정 기준일 YYYY-MM-DD (기본: KST 어제)
   DRY_RUN             "1"이면 시트 전송 없이 콘솔 출력만 수행
+  SYNC_WORKERS        동시 수집 업체 수 (기본 5, 1~10)
 """
 
 import base64
+import concurrent.futures
 import datetime as dt
 import hashlib
 import hmac
 import json
 import os
+import random
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -55,8 +59,8 @@ def make_signature(timestamp_ms: str, method: str, uri: str, secret_key: str) ->
 
 
 def naver_request(method: str, uri: str, customer_id: str, api_key: str, secret_key: str,
-                  params: dict | None = None, body: dict | None = None, max_retries: int = 3):
-    """Call Naver Search Ads API with HMAC-SHA256 signing and 429/5xx retry."""
+                  params: dict | None = None, body: dict | None = None, max_retries: int = 4):
+    """Call Naver Search Ads API with HMAC-SHA256 signing and 429/5xx jittered retry."""
     url = BASE_URL + uri
     if params:
         url += "?" + urllib.parse.urlencode(params)
@@ -84,13 +88,20 @@ def naver_request(method: str, uri: str, customer_id: str, api_key: str, secret_
             except Exception:
                 pass
             if e.code in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
-                wait = (2 ** attempt) * 1.2
+                retry_after = None
+                try:
+                    ra = e.headers.get("Retry-After") if e.headers else None
+                    if ra:
+                        retry_after = min(15.0, max(0.5, float(ra)))
+                except Exception:
+                    retry_after = None
+                wait = retry_after if retry_after is not None else ((2 ** attempt) * 1.0 + random.uniform(0.1, 0.5))
                 time.sleep(wait)
                 continue
             raise RuntimeError(f"Naver API HTTP {e.code} on {uri}: {err_body}") from e
         except urllib.error.URLError as e:
             if attempt < max_retries - 1:
-                time.sleep((2 ** attempt) * 1.0)
+                time.sleep((2 ** attempt) * 0.8 + random.uniform(0.1, 0.4))
                 continue
             raise RuntimeError(f"Naver API network error on {uri}: {e}") from e
 
@@ -125,7 +136,12 @@ def target_dates(end_date_str: str | None, lookback_days: int) -> list[str]:
 
 
 def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: list[str]) -> list[list]:
-    """Fetch campaigns, adgroups, and daily adgroup stats for one client."""
+    """Fetch campaigns, adgroups, and daily adgroup stats for one client.
+
+    Note: Naver multi-ID /stats?ids=... only supports timeIncrement="allDays",
+    so we keep one call per (date, 100-adgroup batch) and parallelize safely
+    within Naver's per-CUSTOMER_ID burst limit.
+    """
     campaigns = naver_request("GET", "/ncc/campaigns", customer_id, api_key, secret_key)
     if not isinstance(campaigns, list):
         campaigns = []
@@ -138,9 +154,12 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
         raw_tp = c.get("campaignTp", "")
         camp_map[cid] = (CAMPAIGN_TYPE_MAP.get(raw_tp, raw_tp or "기타"), c.get("name", cid))
 
-    # Fetch adgroups per campaign (safer & preserves campaign relation even for paused/archived)
+    # Fetch adgroups per campaign in parallel (safe bounded pool, preserves campaign relation)
     grp_map = {}
-    for cid, (ctype, cname) in camp_map.items():
+
+    def _fetch_groups(item):
+        cid, (ctype, cname) = item
+        out = {}
         try:
             groups = naver_request(
                 "GET",
@@ -154,52 +173,71 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
                 for g in groups:
                     gid = g.get("nccAdgroupId")
                     if gid:
-                        grp_map[gid] = (ctype, cname, g.get("name", gid))
+                        out[gid] = (ctype, cname, g.get("name", gid))
         except Exception:
             # Skip individual campaign error without aborting whole client
-            continue
-        time.sleep(0.05)
+            return {}
+        return out
+
+    if camp_map:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(camp_map))) as pool:
+            for part in pool.map(_fetch_groups, camp_map.items()):
+                grp_map.update(part)
 
     grp_ids = list(grp_map.keys())
     if not grp_ids:
         return []
 
-    rows = []
     chunk_size = 100
+    tasks = []
     for d in dates:
         time_range = json.dumps({"since": d, "until": d})
         for i in range(0, len(grp_ids), chunk_size):
-            batch = grp_ids[i:i + chunk_size]
-            res = naver_request(
-                "GET",
-                "/stats",
-                customer_id,
-                api_key,
-                secret_key,
-                params={
-                    "ids": ",".join(batch),
-                    "fields": STAT_FIELDS,
-                    "timeRange": time_range,
-                    "timeIncrement": "allDays",
-                },
-            )
-            data_list = res.get("data", []) if isinstance(res, dict) else []
-            for item in data_list:
-                gid = item.get("id")
-                if gid not in grp_map:
-                    continue
-                imp = int(round(float(item.get("impCnt") or 0)))
-                clk = int(round(float(item.get("clkCnt") or 0)))
-                cost = int(round(float(item.get("salesAmt") or 0)))
-                conv = float(item.get("ccnt") or 0)
-                if conv.is_integer():
-                    conv = int(conv)
-                rev = int(round(float(item.get("convAmt") or 0)))
-                if imp == 0 and clk == 0 and cost == 0 and conv == 0 and rev == 0:
-                    continue
-                ctype, cname, gname = grp_map[gid]
-                rows.append([d, ctype, cname, gname, imp, clk, cost, conv, rev])
-            time.sleep(0.08)
+            tasks.append((d, time_range, grp_ids[i:i + chunk_size]))
+
+    def _fetch_stats(task):
+        d, time_range, batch = task
+        res = naver_request(
+            "GET",
+            "/stats",
+            customer_id,
+            api_key,
+            secret_key,
+            params={
+                "ids": ",".join(batch),
+                "fields": STAT_FIELDS,
+                "timeRange": time_range,
+                "timeIncrement": "allDays",
+            },
+        )
+        data_list = res.get("data", []) if isinstance(res, dict) else []
+        part_rows = []
+        for item in data_list:
+            gid = item.get("id")
+            if gid not in grp_map:
+                continue
+            imp = int(round(float(item.get("impCnt") or 0)))
+            clk = int(round(float(item.get("clkCnt") or 0)))
+            cost = int(round(float(item.get("salesAmt") or 0)))
+            conv = float(item.get("ccnt") or 0)
+            if conv.is_integer():
+                conv = int(conv)
+            rev = int(round(float(item.get("convAmt") or 0)))
+            if imp == 0 and clk == 0 and cost == 0 and conv == 0 and rev == 0:
+                continue
+            ctype, cname, gname = grp_map[gid]
+            part_rows.append([d, ctype, cname, gname, imp, clk, cost, conv, rev])
+        return part_rows
+
+    rows = []
+    inner_workers = min(2, len(tasks))
+    if inner_workers <= 1:
+        for t in tasks:
+            rows.extend(_fetch_stats(t))
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=inner_workers) as pool:
+            for part in pool.map(_fetch_stats, tasks):
+                rows.extend(part)
 
     return rows
 
@@ -392,8 +430,14 @@ def main() -> int:
             pass
         return 0
 
+    try:
+        workers_raw = int(os.environ.get("SYNC_WORKERS", "5") or "5")
+    except ValueError:
+        workers_raw = 5
+    workers = max(1, min(10, workers_raw))
     dates = target_dates(target_date, lookback_days)
-    print(f"[DV REVI] Sync start | dates={dates[0]}..{dates[-1]} ({len(dates)}d) | dry_run={dry_run}")
+    t_start = time.monotonic()
+    print(f"[DV REVI] Sync start | dates={dates[0]}..{dates[-1]} ({len(dates)}d) | workers={workers} | dry_run={dry_run}")
 
     meta_params = {"action": "sync_targets"}
     if sync_secret:
@@ -403,35 +447,47 @@ def main() -> int:
         print(f"ERROR: Failed to fetch sync_targets from GAS: {meta.get('error')}", file=sys.stderr)
         return 1
 
-    targets = meta.get("targets", [])
+    targets = [t for t in meta.get("targets", []) if str(t.get("customerId", "")).strip()]
     if not targets:
         print("No active sync targets found in `_설정` (set CUSTOMER_ID and 자동수집=TRUE).")
         return 0
 
-    print(f"Found {len(targets)} target client(s).")
+    print(f"Found {len(targets)} target client(s). Fetching in parallel (workers={min(workers, len(targets))})...")
     ok_count = 0
     total_rows = 0
     failures = []
+    gas_lock = threading.Lock()
+    print_lock = threading.Lock()
+    done_counter = 0
 
-    for idx, t in enumerate(targets, 1):
+    def _process_client(t: dict):
+        nonlocal ok_count, total_rows, done_counter
         name = t.get("name") or t.get("tabName")
         tab = t.get("tabName") or name
         cid = str(t.get("customerId", "")).strip()
-        if not cid:
-            continue
+        c_start = time.monotonic()
         try:
             rows = fetch_client_rows(cid, api_key, secret_key, dates)
-            total_rows += len(rows)
             bizmoney = None
             try:
                 bm = naver_request("GET", "/billing/bizmoney", cid, api_key, secret_key)
                 if isinstance(bm, dict) and bm.get("bizmoney") is not None:
                     bizmoney = int(round(float(bm.get("bizmoney"))))
             except Exception as bm_err:
-                print(f"    (bizmoney skipped for {name}: {str(bm_err)[:80]})")
+                with print_lock:
+                    print(f"    (bizmoney skipped for {name}: {str(bm_err)[:80]})")
+
+            fetch_sec = time.monotonic() - c_start
             if dry_run:
-                print(f"  [{idx}/{len(targets)}] {name} (DRY_RUN): {len(rows)} rows, bizmoney={bizmoney}")
-            else:
+                with print_lock:
+                    done_counter += 1
+                    ok_count += 1
+                    total_rows += len(rows)
+                    print(f"  [{done_counter}/{len(targets)}] {name} (DRY_RUN): {len(rows)} rows, bizmoney={bizmoney} ({fetch_sec:.1f}s)")
+                return
+
+            # Serialize Google Apps Script writes to avoid LockService contention
+            with gas_lock:
                 res = gas_post(gas_url, {
                     "action": "upsert_client_rows",
                     "secret": sync_secret,
@@ -449,17 +505,39 @@ def main() -> int:
                             "bizmoney": bizmoney,
                         })
                         if not bm_res.get("ok"):
-                            print(f"    (bizmoney sheet update skipped: {bm_res.get('error', 'unknown')})")
+                            with print_lock:
+                                print(f"    (bizmoney sheet update skipped for {name}: {bm_res.get('error', 'unknown')})")
                     except Exception as bm_post_err:
-                        print(f"    (bizmoney sheet update error: {str(bm_post_err)[:80]})")
-                print(f"  [{idx}/{len(targets)}] OK {name}: collected={len(rows)} inserted={res.get('inserted', 0)} updated={res.get('updated', 0)} bizmoney={bizmoney}")
-            ok_count += 1
+                        with print_lock:
+                            print(f"    (bizmoney sheet update error for {name}: {str(bm_post_err)[:80]})")
+
+            total_sec = time.monotonic() - c_start
+            with print_lock:
+                done_counter += 1
+                ok_count += 1
+                total_rows += len(rows)
+                print(
+                    f"  [{done_counter}/{len(targets)}] OK {name}: collected={len(rows)} "
+                    f"inserted={res.get('inserted', 0)} updated={res.get('updated', 0)} "
+                    f"bizmoney={bizmoney} (fetch={fetch_sec:.1f}s, total={total_sec:.1f}s)",
+                    flush=True,
+                )
         except Exception as e:
             msg = str(e)[:180]
-            print(f"  [{idx}/{len(targets)}] FAIL {name}: {msg}", file=sys.stderr)
-            failures.append(f"{name}: {msg}")
+            with print_lock:
+                done_counter += 1
+                print(f"  [{done_counter}/{len(targets)}] FAIL {name}: {msg}", file=sys.stderr, flush=True)
+                failures.append(f"{name}: {msg}")
 
-    summary = f"성공 {ok_count}/{len(targets)}개 업체 · 총 {total_rows}행 수집 ({dates[0]}~{dates[-1]})"
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(targets))) as pool:
+        futures = [pool.submit(_process_client, t) for t in targets]
+        concurrent.futures.wait(futures)
+
+    elapsed_total = time.monotonic() - t_start
+    summary = (
+        f"성공 {ok_count}/{len(targets)}개 업체 · 총 {total_rows}행 수집 "
+        f"({dates[0]}~{dates[-1]}, 소요 {elapsed_total:.1f}s)"
+    )
     if failures:
         summary += f" | 실패 {len(failures)}건: " + "; ".join(failures[:5])
     print(f"[DV REVI] Sync done | {summary}")
