@@ -1,0 +1,57 @@
+{
+  "name": "dv-revi-desktop",
+  "version": "1.0.0",
+  "description": "DV REVI 업체별 네이버 검색광고 성과 대시보드 (Windows 트레이 상주 · 매일 아침 이슈 알림 앱)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "kr.dvcompany.revi.dashboard",
+    "productName": "DV REVI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "popup.html",
+      "assets/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DV REVI",
+      "artifactName": "DV-REVI-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "DV-REVI-Portable.exe"
+    }
+  }
+}
