@@ -541,6 +541,16 @@ def main() -> int:
                     all_cfg = full_meta["configClients"]
             except Exception:
                 all_cfg = None
+            if all_cfg:
+                cid_by_tab = {
+                    str(t.get("tabName") or t.get("name") or "").strip(): str(t.get("customerId") or "").strip()
+                    for t in targets
+                    if str(t.get("customerId") or "").strip()
+                }
+                for item in all_cfg:
+                    tab_k = str(item.get("tabName") or item.get("name") or "").strip()
+                    if tab_k in cid_by_tab and not item.get("customerId"):
+                        item["customerId"] = cid_by_tab[tab_k]
             clients_to_push = all_cfg if all_cfg else targets
             upserted = push_all_clients_to_d1(cf_worker_url, cf_trigger_key, clients_to_push)
             print(f"  [D1] Synced {upserted} client metadata record(s) (full_meta={bool(all_cfg)}).")

@@ -139,6 +139,11 @@ async function ensureSchema(db) {
   for (const sql of SCHEMA_STATEMENTS) {
     await db.prepare(sql).run();
   }
+  try {
+    await db.prepare(`ALTER TABLE clients ADD COLUMN customer_id TEXT DEFAULT ''`).run();
+  } catch (_) {
+    // Column already exists
+  }
 }
 
 function nowIsoKst() {
@@ -163,6 +168,175 @@ async function runBatches(db, stmts, chunkSize = 80) {
   }
 }
 
+const NAVER_API_BASE = 'https://api.searchad.naver.com';
+const NAVER_CAMPAIGN_TP_MAP = {
+  WEB_SITE: '파워링크',
+  SHOPPING: '쇼핑검색',
+  BRAND_SEARCH: '브랜드검색',
+  POWER_CONTENTS: '파워컨텐츠',
+  PLACE: '플레이스',
+  NEW_SEARCH: '신규검색',
+  CATALOG: '카탈로그',
+};
+
+function sleepMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function naverSign(timestamp, method, uri, secretKey) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secretKey),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(`${timestamp}.${method.toUpperCase()}.${uri}`));
+  const bytes = new Uint8Array(sigBuf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function naverApiFetch(method, uri, customerId, apiKey, secretKey, opts = {}) {
+  const { params = null, body = null, rawUrl = null, asText = false, retries = 2 } = opts;
+  let targetUrl = rawUrl || (NAVER_API_BASE + uri);
+  if (!rawUrl && params && typeof params === 'object') {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    }
+    const q = qs.toString();
+    if (q) targetUrl += '?' + q;
+  }
+  const signUri = rawUrl ? new URL(rawUrl).pathname : uri;
+  const payload = body !== null && body !== undefined ? JSON.stringify(body) : undefined;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const ts = String(Date.now());
+    const sig = await naverSign(ts, method, signUri, secretKey);
+    const headers = {
+      'X-Timestamp': ts,
+      'X-API-KEY': apiKey,
+      'X-Customer': String(customerId),
+      'X-Signature': sig,
+    };
+    if (payload !== undefined) headers['Content-Type'] = 'application/json; charset=UTF-8';
+    const res = await fetch(targetUrl, { method: method.toUpperCase(), headers, body: payload });
+    if ((res.status === 429 || res.status >= 500) && attempt < retries) {
+      await sleepMs(300 * (attempt + 1) + Math.floor(Math.random() * 200));
+      continue;
+    }
+    const text = await res.text();
+    if (!res.ok) {
+      const err = new Error(`Naver API HTTP ${res.status} (${signUri}): ${text.slice(0, 220)}`);
+      err.status = res.status;
+      err.body = text.slice(0, 400);
+      throw err;
+    }
+    if (asText) return text;
+    if (!text.trim()) return {};
+    try { return JSON.parse(text); } catch (_) { return { raw: text }; }
+  }
+  throw new Error('Naver API 호출 재시도 초과');
+}
+
+async function runPool(items, limit, workerFn) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const idx = cursor++;
+      results[idx] = await workerFn(items[idx], idx);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
+function mapExpMatchType(code) {
+  const c = String(code ?? '').trim();
+  if (c === '0' || c === '5') return '일치';
+  if (c === '2') return '유사';
+  if (c === '1') return '확장';
+  return c ? `기타(${c})` : '기타';
+}
+
+function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
+  if (!tsvText) return;
+  const lines = tsvText.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    const cols = line.split('\t');
+    if (reportTp === 'EXPKEYWORD') {
+      if (cols.length < 11) continue;
+      const cid = String(cols[2] || '').trim();
+      const gid = String(cols[3] || '').trim();
+      const term = String(cols[4] || '').trim();
+      if (!term || term === '-') continue;
+      const matchType = mapExpMatchType(cols[7]);
+      const imp = toNum(cols[8], 0);
+      const clk = toNum(cols[9], 0);
+      const cost = toNum(cols[10], 0);
+      if (imp === 0 && clk === 0 && cost === 0) continue;
+      const key = `${cid}\u0001${gid}\u0001${term}\u0001${matchType}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { cid, gid, term, matchType, imp: 0, clk: 0, cost: 0 };
+        aggMap.set(key, cur);
+      }
+      cur.imp += imp;
+      cur.clk += clk;
+      cur.cost += cost;
+    } else if (reportTp === 'SHOPPINGKEYWORD_DETAIL') {
+      if (cols.length < 15) continue;
+      const cid = String(cols[2] || '').trim();
+      const gid = String(cols[3] || '').trim();
+      const term = String(cols[4] || '').trim();
+      if (!term || term === '-') continue;
+      const imp = toNum(cols[11], 0);
+      const clk = toNum(cols[12], 0);
+      const cost = toNum(cols[13], 0);
+      const rankSum = toNum(cols[14], 0);
+      if (imp === 0 && clk === 0 && cost === 0) continue;
+      const key = `${cid}\u0001${gid}\u0001${term}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { cid, gid, term, imp: 0, clk: 0, cost: 0, rankSum: 0 };
+        aggMap.set(key, cur);
+      }
+      cur.imp += imp;
+      cur.clk += clk;
+      cur.cost += cost;
+      cur.rankSum += rankSum;
+    } else if (reportTp === 'SHOPPINGKEYWORD_CONVERSION_DETAIL') {
+      if (cols.length < 15) continue;
+      const cid = String(cols[2] || '').trim();
+      const gid = String(cols[3] || '').trim();
+      const term = String(cols[4] || '').trim();
+      if (!term || term === '-') continue;
+      const convType = String(cols[12] || '').trim();
+      const cnt = toNum(cols[13], 0);
+      const rev = toNum(cols[14], 0);
+      if (cnt === 0 && rev === 0) continue;
+      const key = `${cid}\u0001${gid}\u0001${term}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { cid, gid, term, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+        aggMap.set(key, cur);
+      }
+      if (convType === '1') {
+        cur.conv += cnt;
+        cur.rev += rev;
+      }
+      cur.totalConv += cnt;
+      cur.totalRev += rev;
+    }
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -175,6 +349,8 @@ export default {
     const workflow = env.WORKFLOW_FILE || 'sync-naver-ads.yml';
     const ghToken = String(env.GITHUB_TOKEN || '').trim();
     const triggerKey = String(env.TRIGGER_KEY || '').trim();
+    const naverApiKey = String(env.NAVER_API_KEY || '').trim();
+    const naverSecretKey = String(env.NAVER_SECRET_KEY || '').trim();
     const db = env.DB || null;
 
     if (url.pathname === '/' || url.pathname === '/health') {
@@ -189,6 +365,7 @@ export default {
         tokenConfigured: Boolean(ghToken),
         keyRequired: Boolean(triggerKey),
         d1Configured: Boolean(db),
+        naverConfigured: Boolean(naverApiKey && naverSecretKey),
         originRestricted: !parseAllowedOrigins(env).includes('*'),
       }, 200, env, request);
     }
@@ -238,8 +415,8 @@ export default {
                 INSERT INTO clients (
                   tab_name, name, target_roas, daily_budget, manager, status,
                   alert_enabled, memo, grp, bizmoney, auto_sync, has_customer_id,
-                  customer_id_masked, has_sheet, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  customer_id_masked, customer_id, has_sheet, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(tab_name) DO UPDATE SET
                   name = excluded.name,
                   target_roas = excluded.target_roas,
@@ -251,8 +428,9 @@ export default {
                   grp = excluded.grp,
                   bizmoney = COALESCE(excluded.bizmoney, clients.bizmoney),
                   auto_sync = excluded.auto_sync,
-                  has_customer_id = excluded.has_customer_id,
+                  has_customer_id = CASE WHEN excluded.has_customer_id = 1 THEN 1 ELSE clients.has_customer_id END,
                   customer_id_masked = CASE WHEN excluded.customer_id_masked != '' THEN excluded.customer_id_masked ELSE clients.customer_id_masked END,
+                  customer_id = CASE WHEN excluded.customer_id != '' THEN excluded.customer_id ELSE clients.customer_id END,
                   has_sheet = excluded.has_sheet,
                   updated_at = excluded.updated_at
               `).bind(
@@ -269,6 +447,7 @@ export default {
                 c.autoSync ? 1 : 0,
                 hasCid ? 1 : 0,
                 masked,
+                cid,
                 c.hasSheet === false ? 0 : 1,
                 nowStr
               );
@@ -672,6 +851,303 @@ export default {
         return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);
       } catch (err) {
         return jsonResp({ ok: false, error: 'D1 오류: ' + String(err && err.message ? err.message : err) }, 500, env, request);
+      }
+    }
+
+    // =========================================================
+    // Naver Search Ads On-Demand Proxy (/naver/*)
+    // - 파워링크 등록 키워드 + EXPKEYWORD(일치/확장/유사)
+    // - 쇼핑검색 검색어(SHOPPINGKEYWORD_DETAIL + CONVERSION_DETAIL)
+    // =========================================================
+    if (url.pathname.startsWith('/naver/')) {
+      if (!naverApiKey || !naverSecretKey) {
+        return jsonResp({
+          ok: false,
+          code: 'NAVER_KEY_MISSING',
+          error: 'Cloudflare Worker Secret에 NAVER_API_KEY 및 NAVER_SECRET_KEY가 설정되지 않았습니다.',
+        }, 503, env, request);
+      }
+
+      try {
+        const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
+        let customerId = String(body.customerId || url.searchParams.get('customerId') || '').trim();
+        const tabName = String(body.tabName || url.searchParams.get('tabName') || '').trim();
+        if (!/^\d{3,15}$/.test(customerId) && tabName && db) {
+          await ensureSchema(db);
+          const row = await db.prepare(`SELECT customer_id FROM clients WHERE tab_name = ? OR name = ? LIMIT 1`).bind(tabName, tabName).first();
+          if (row && row.customer_id) {
+            customerId = String(row.customer_id).replace(/[^\d]/g, '');
+          }
+        }
+        if (!/^\d{3,15}$/.test(customerId)) {
+          return jsonResp({
+            ok: false,
+            error: tabName
+              ? `[${tabName}] 업체의 네이버 CUSTOMER_ID가 D1에 아직 동기화되지 않았습니다. 상단 [동기화]를 1회 실행해 주세요.`
+              : '올바른 네이버 CUSTOMER_ID 또는 업체명(tabName)이 필요합니다.',
+          }, 400, env, request);
+        }
+
+        // POST /naver/structure — 캠페인(파워링크·쇼핑검색) 및 광고그룹 목록 조회
+        if (request.method === 'POST' && url.pathname === '/naver/structure') {
+          const allowedTypes = Array.isArray(body.campaignTypes) && body.campaignTypes.length
+            ? new Set(body.campaignTypes.map(String))
+            : new Set(['WEB_SITE', 'SHOPPING']);
+          const requestedCids = Array.isArray(body.campaignIds) ? body.campaignIds.map(String).filter(Boolean) : null;
+
+          let campaigns = [];
+          let targetCids = [];
+          if (!requestedCids) {
+            const rawCamps = await naverApiFetch('GET', '/ncc/campaigns', customerId, naverApiKey, naverSecretKey);
+            const campList = Array.isArray(rawCamps) ? rawCamps : [];
+            campaigns = campList
+              .filter(c => c && c.nccCampaignId && allowedTypes.has(String(c.campaignTp || '')))
+              .map(c => ({
+                id: String(c.nccCampaignId),
+                name: String(c.name || c.nccCampaignId),
+                campaignTp: String(c.campaignTp || ''),
+                typeName: NAVER_CAMPAIGN_TP_MAP[c.campaignTp] || String(c.campaignTp || '기타'),
+                status: String(c.status || ''),
+                userLock: Boolean(c.userLock),
+              }));
+            targetCids = campaigns.map(c => c.id);
+          } else {
+            targetCids = requestedCids;
+          }
+
+          const batchCids = targetCids.slice(0, 24);
+          const remainingCampaignIds = targetCids.slice(24);
+          const adgroups = [];
+
+          await runPool(batchCids, 4, async (cid) => {
+            try {
+              const rawGroups = await naverApiFetch('GET', '/ncc/adgroups', customerId, naverApiKey, naverSecretKey, {
+                params: { nccCampaignId: cid },
+              });
+              if (Array.isArray(rawGroups)) {
+                for (const g of rawGroups) {
+                  if (!g || !g.nccAdgroupId) continue;
+                  adgroups.push({
+                    id: String(g.nccAdgroupId),
+                    campaignId: String(g.nccCampaignId || cid),
+                    name: String(g.name || g.nccAdgroupId),
+                    bidAmt: toNum(g.bidAmt, 0),
+                    status: String(g.status || ''),
+                    userLock: Boolean(g.userLock),
+                    adgroupType: String(g.adgroupType || ''),
+                    useKeywordPlus: Boolean(g.useKeywordPlus),
+                  });
+                }
+              }
+            } catch (_) {
+              // 개별 캠페인 실패 시 전체 중단 방지
+            }
+          });
+
+          return jsonResp({
+            ok: true,
+            campaigns: requestedCids ? undefined : campaigns,
+            adgroups,
+            remainingCampaignIds,
+          }, 200, env, request);
+        }
+
+        // POST /naver/keywords — 광고그룹별 등록 키워드(현재 입찰가·상태·품질지수) 조회
+        if (request.method === 'POST' && url.pathname === '/naver/keywords') {
+          const adgroupIds = Array.isArray(body.adgroupIds)
+            ? body.adgroupIds.map(String).filter(Boolean).slice(0, 18)
+            : [];
+          if (!adgroupIds.length) {
+            return jsonResp({ ok: true, keywords: [] }, 200, env, request);
+          }
+
+          const keywords = [];
+          await runPool(adgroupIds, 5, async (gid) => {
+            try {
+              const rawKws = await naverApiFetch('GET', '/ncc/keywords', customerId, naverApiKey, naverSecretKey, {
+                params: { nccAdgroupId: gid },
+              });
+              if (Array.isArray(rawKws)) {
+                for (const k of rawKws) {
+                  if (!k || !k.nccKeywordId) continue;
+                  keywords.push({
+                    id: String(k.nccKeywordId),
+                    adgroupId: String(k.nccAdgroupId || gid),
+                    campaignId: String(k.nccCampaignId || ''),
+                    keyword: String(k.keyword || ''),
+                    bidAmt: toNum(k.bidAmt, 0),
+                    useGroupBidAmt: Boolean(k.useGroupBidAmt),
+                    status: String(k.status || ''),
+                    userLock: Boolean(k.userLock),
+                    qiGrade: toNum(k && k.nccQi ? k.nccQi.qiGrade : 0, 0),
+                  });
+                }
+              }
+            } catch (_) {
+              // 개별 광고그룹 실패 무시
+            }
+          });
+
+          return jsonResp({ ok: true, keywords }, 200, env, request);
+        }
+
+        // POST /naver/stats — 기간 합산 성과(/stats, 최대 1000개 ID = 10배치)
+        if (request.method === 'POST' && url.pathname === '/naver/stats') {
+          const ids = Array.isArray(body.ids) ? body.ids.map(String).filter(Boolean).slice(0, 1000) : [];
+          const since = String(body.since || '').trim();
+          const until = String(body.until || '').trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(since) || !/^\d{4}-\d{2}-\d{2}$/.test(until)) {
+            return jsonResp({ ok: false, error: 'since/until 날짜 형식(YYYY-MM-DD)이 필요합니다.' }, 400, env, request);
+          }
+          if (!ids.length) {
+            return jsonResp({ ok: true, stats: {} }, 200, env, request);
+          }
+
+          const fields = JSON.stringify([
+            'impCnt', 'clkCnt', 'salesAmt', 'avgRnk',
+            'ccnt', 'convAmt', 'purchaseCcnt', 'purchaseConvAmt',
+          ]);
+          const timeRange = JSON.stringify({ since, until });
+          const chunks = [];
+          for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+
+          const stats = {};
+          await runPool(chunks, 3, async (batch) => {
+            const res = await naverApiFetch('GET', '/stats', customerId, naverApiKey, naverSecretKey, {
+              params: {
+                ids: batch.join(','),
+                fields,
+                timeRange,
+                timeIncrement: 'allDays',
+              },
+            });
+            const list = (res && Array.isArray(res.data)) ? res.data : [];
+            for (const item of list) {
+              const id = String(item && item.id || '');
+              if (!id) continue;
+              const imp = Math.round(toNum(item.impCnt, 0));
+              const clk = Math.round(toNum(item.clkCnt, 0));
+              const cost = Math.round(toNum(item.salesAmt, 0));
+              const avgRnk = toNum(item.avgRnk, 0);
+              const conv = toNum(item.purchaseCcnt, 0);
+              const rev = Math.round(toNum(item.purchaseConvAmt, 0));
+              const totalConv = toNum(item.ccnt, 0);
+              const totalRev = Math.round(toNum(item.convAmt, 0));
+              if (imp === 0 && clk === 0 && cost === 0 && conv === 0 && rev === 0 && totalConv === 0) continue;
+              stats[id] = { imp, clk, cost, avgRnk, conv, rev, totalConv, totalRev };
+            }
+          });
+
+          return jsonResp({ ok: true, stats }, 200, env, request);
+        }
+
+        // POST /naver/stat-report/create — 일별 검색어 대용량 리포트 생성 (최대 12일/호출)
+        if (request.method === 'POST' && url.pathname === '/naver/stat-report/create') {
+          const reportTp = String(body.reportTp || '').trim();
+          const validTps = new Set(['EXPKEYWORD', 'SHOPPINGKEYWORD_DETAIL', 'SHOPPINGKEYWORD_CONVERSION_DETAIL']);
+          if (!validTps.has(reportTp)) {
+            return jsonResp({ ok: false, error: '지원하지 않는 reportTp입니다.' }, 400, env, request);
+          }
+          const dates = Array.isArray(body.dates)
+            ? body.dates.map(String).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 12)
+            : [];
+          if (!dates.length) {
+            return jsonResp({ ok: true, jobs: [] }, 200, env, request);
+          }
+
+          const jobs = await runPool(dates, 4, async (date) => {
+            try {
+              const res = await naverApiFetch('POST', '/stat-reports', customerId, naverApiKey, naverSecretKey, {
+                body: { reportTp, statDt: date },
+              });
+              return {
+                date,
+                reportJobId: res && res.reportJobId ? String(res.reportJobId) : '',
+                status: String((res && res.status) || 'REGIST'),
+                downloadUrl: String((res && res.downloadUrl) || ''),
+              };
+            } catch (err) {
+              const expired = err && err.status === 400 && String(err.body || '').includes('10004');
+              return {
+                date,
+                reportJobId: '',
+                status: expired ? 'EXPIRED' : 'ERROR',
+                error: String(err && err.message ? err.message : err).slice(0, 160),
+              };
+            }
+          });
+
+          return jsonResp({ ok: true, reportTp, jobs }, 200, env, request);
+        }
+
+        // POST /naver/stat-report/fetch — 생성된 리포트 폴링 + 다운로드 + 서버사이드 TSV 집계 (최대 8건/호출)
+        if (request.method === 'POST' && url.pathname === '/naver/stat-report/fetch') {
+          const reportTp = String(body.reportTp || '').trim();
+          const validTps = new Set(['EXPKEYWORD', 'SHOPPINGKEYWORD_DETAIL', 'SHOPPINGKEYWORD_CONVERSION_DETAIL']);
+          if (!validTps.has(reportTp)) {
+            return jsonResp({ ok: false, error: '지원하지 않는 reportTp입니다.' }, 400, env, request);
+          }
+          const jobs = Array.isArray(body.jobs) ? body.jobs.slice(0, 8) : [];
+          const aggMap = new Map();
+          const pending = [];
+          let doneCount = 0;
+          let noneCount = 0;
+          let errorCount = 0;
+
+          await runPool(jobs, 4, async (job) => {
+            const jobId = String(job && job.reportJobId || '').trim();
+            const date = String(job && job.date || '');
+            if (!jobId) {
+              errorCount++;
+              return;
+            }
+            try {
+              let status = String(job.status || '');
+              let downloadUrl = String(job.downloadUrl || '');
+              if (status !== 'BUILT' || !downloadUrl) {
+                const st = await naverApiFetch('GET', `/stat-reports/${jobId}`, customerId, naverApiKey, naverSecretKey);
+                status = String((st && st.status) || '');
+                downloadUrl = String((st && st.downloadUrl) || '');
+              }
+              if (status === 'BUILT' && downloadUrl) {
+                const tsv = await naverApiFetch('GET', '/report-download', customerId, naverApiKey, naverSecretKey, {
+                  rawUrl: downloadUrl,
+                  asText: true,
+                });
+                accumulateStatReportTsv(reportTp, tsv, aggMap);
+                doneCount++;
+              } else if (status === 'NONE') {
+                noneCount++;
+                doneCount++;
+              } else if (status === 'ERROR' || status === 'AGGREGATING_ERROR') {
+                errorCount++;
+                doneCount++;
+              } else {
+                pending.push({ date, reportJobId: jobId, status: status || 'RUNNING' });
+              }
+            } catch (_) {
+              errorCount++;
+              doneCount++;
+            }
+          });
+
+          return jsonResp({
+            ok: true,
+            reportTp,
+            rows: Array.from(aggMap.values()),
+            pending,
+            doneCount,
+            noneCount,
+            errorCount,
+          }, 200, env, request);
+        }
+
+        return jsonResp({ ok: false, error: '지원하지 않는 Naver 프록시 경로입니다.' }, 404, env, request);
+      } catch (err) {
+        return jsonResp({
+          ok: false,
+          error: 'Naver API 오류: ' + String(err && err.message ? err.message : err),
+        }, err && err.status && err.status >= 400 && err.status < 500 ? err.status : 500, env, request);
       }
     }
 
