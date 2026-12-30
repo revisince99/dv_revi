@@ -124,6 +124,15 @@ const SCHEMA_STATEMENTS = [
     updated_at TEXT DEFAULT ''
   )`,
   `CREATE INDEX IF NOT EXISTS idx_momcafe_ym ON momcafe_tasks (ym)`,
+  `CREATE TABLE IF NOT EXISTS spend_rules (
+    tab_name TEXT PRIMARY KEY,
+    excluded INTEGER DEFAULT 0,
+    split_n REAL DEFAULT 1,
+    excluded_types_json TEXT DEFAULT '[]',
+    campaign_rules_json TEXT DEFAULT '{}',
+    memo TEXT DEFAULT '',
+    updated_at TEXT DEFAULT ''
+  )`,
 ];
 
 async function ensureSchema(db) {
@@ -597,6 +606,67 @@ export default {
           }
           if (stmts.length) await runBatches(db, stmts, 60);
           return jsonResp({ ok: true, fromYm, toYm, cloned: stmts.length, skipped: srcRows.length - stmts.length }, 200, env, request);
+        }
+
+        // GET /d1/spend-rules — 월 광고비 정산 규칙 조회 (업체 제외, 1/N 분배, 광고유형/캠페인별 설정)
+        if (request.method === 'GET' && url.pathname === '/d1/spend-rules') {
+          await ensureSchema(db);
+          const res = await db.prepare(`SELECT * FROM spend_rules ORDER BY tab_name ASC`).all();
+          const rules = {};
+          for (const r of (res.results || [])) {
+            let excludedTypes = [];
+            let campaignRules = {};
+            try { excludedTypes = JSON.parse(String(r.excluded_types_json || '[]')); } catch (_) { excludedTypes = []; }
+            try { campaignRules = JSON.parse(String(r.campaign_rules_json || '{}')); } catch (_) { campaignRules = {}; }
+            const tab = String(r.tab_name);
+            rules[tab] = {
+              tabName: tab,
+              excluded: Number(r.excluded) === 1,
+              splitN: Math.max(0.1, toNum(r.split_n, 1) || 1),
+              excludedTypes: Array.isArray(excludedTypes) ? excludedTypes : [],
+              campaignRules: (campaignRules && typeof campaignRules === 'object' && !Array.isArray(campaignRules)) ? campaignRules : {},
+              memo: String(r.memo || ''),
+              updatedAt: String(r.updated_at || ''),
+            };
+          }
+          return jsonResp({ ok: true, rules }, 200, env, request);
+        }
+
+        // POST /d1/spend-rules — 월 광고비 정산 규칙 저장 (단건 rule 또는 다건 rules, reset:true 지원)
+        if (request.method === 'POST' && url.pathname === '/d1/spend-rules') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          if (body.reset === true) {
+            await db.prepare(`DELETE FROM spend_rules`).run();
+            return jsonResp({ ok: true, reset: true }, 200, env, request);
+          }
+          const incoming = Array.isArray(body.rules)
+            ? body.rules
+            : (body.rule ? [body.rule] : []);
+          const nowStr = nowIsoKst();
+          const stmts = incoming
+            .filter(r => r && String(r.tabName || '').trim())
+            .map(r => {
+              const tab = String(r.tabName).trim();
+              const excluded = r.excluded ? 1 : 0;
+              const splitN = Math.max(0.1, Math.min(100, toNum(r.splitN, 1) || 1));
+              const exTypes = Array.isArray(r.excludedTypes) ? r.excludedTypes.map(String) : [];
+              const campRules = (r.campaignRules && typeof r.campaignRules === 'object' && !Array.isArray(r.campaignRules)) ? r.campaignRules : {};
+              const memo = String(r.memo || '').trim();
+              return db.prepare(`
+                INSERT INTO spend_rules (tab_name, excluded, split_n, excluded_types_json, campaign_rules_json, memo, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(tab_name) DO UPDATE SET
+                  excluded = excluded.excluded,
+                  split_n = excluded.split_n,
+                  excluded_types_json = excluded.excluded_types_json,
+                  campaign_rules_json = excluded.campaign_rules_json,
+                  memo = excluded.memo,
+                  updated_at = excluded.updated_at
+              `).bind(tab, excluded, splitN, JSON.stringify(exTypes), JSON.stringify(campRules), memo, nowStr);
+            });
+          if (stmts.length) await runBatches(db, stmts, 60);
+          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);
