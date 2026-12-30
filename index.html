@@ -574,7 +574,7 @@
       <div class="px-6 pt-3 border-b border-ink-200/70 dark:border-white/10 flex items-center gap-4 text-xs font-bold">
         <button data-stab="sheet" type="button" class="stab-btn pb-2.5 border-b-2 border-revi-500 text-revi-600 dark:text-revi-400 cursor-pointer">시트 연동</button>
         <button data-stab="alerts" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">알림 기준</button>
-        <button data-stab="clients" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">업체 목표 관리</button>
+        <button data-stab="clients" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">업체 선택 · 목표</button>
         <button data-stab="gas" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">Apps Script 코드</button>
       </div>
 
@@ -639,6 +639,10 @@
 
         <!-- Clients config tab -->
         <div id="stab-clients" class="hidden space-y-3">
+          <div id="cfgOutdatedNotice" class="hidden rounded-2xl p-3.5 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+            <b>⚠️ Apps Script 새 버전 배포가 필요합니다.</b><br />
+            현재 배포된 Apps Script가 구버전이라 <code>_설정</code> 탭에 자동 발견된 업체 목록이 아직 전달되지 않고 있습니다. <b>[Apps Script 코드]</b> 탭의 코드를 붙여넣고 <b>[배포 관리] → ✏️ → 새 버전 → [배포]</b> 후 새로고침해 주세요.
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-[11px] text-ink-500 dark:text-zinc-400"><code>자동수집</code>을 체크한 업체만 매일 아침 네이버 검색광고 데이터를 자동 수집합니다. 저장 시 <code>_설정</code> 탭에 반영됩니다.</p>
             <span id="cfgSelectedCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 num"></span>
@@ -864,6 +868,7 @@
       lastSyncedAt: '',
       clients: [],
       configClients: [],
+      hasConfigClients: false,
       cfgSearch: '',
       rowsByClient: {},
       allDates: [],
@@ -1138,7 +1143,8 @@
         state.connected = true;
         state.lastSyncedAt = data.updatedAt || new Date().toLocaleTimeString('ko-KR');
         state.clients = Array.isArray(data.clients) ? data.clients : [];
-        state.configClients = Array.isArray(data.configClients) && data.configClients.length
+        state.hasConfigClients = Array.isArray(data.configClients);
+        state.configClients = state.hasConfigClients && data.configClients.length
           ? data.configClients
           : state.clients.map(c => ({ ...c, autoSync: Boolean(c.autoSync), hasSheet: true }));
         state.rowsByClient = data.rowsByClient || {};
@@ -1345,7 +1351,7 @@
       const selectHtml = `<select id="clientQuickSelect" aria-label="업체 선택" class="dv-input h-8 px-2.5 pr-7 rounded-full text-xs font-bold flex-shrink-0 cursor-pointer max-w-[180px]">
         ${items.map(it => `<option value="${esc(it.tabName)}" ${state.selectedClient === it.tabName ? 'selected' : ''}>${it.sevLabel}${esc(it.name)}</option>`).join('')}
       </select>`;
-      const pills = state.clients.length <= 6
+      const pills = state.clients.length <= 5
         ? items.map(it => {
             const active = state.selectedClient === it.tabName;
             return `<button type="button" data-client="${esc(it.tabName)}" class="client-pill h-8 px-3 rounded-full text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 transition cursor-pointer ${
@@ -1357,9 +1363,15 @@
               <span>${esc(it.name)}</span>
             </button>`;
           }).join('')
-        : `<button type="button" id="btnManageClientsShortcut" class="h-8 px-3 rounded-full text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 bg-white/90 dark:bg-white/5 text-ink-600 dark:text-zinc-300 border border-ink-200/70 dark:border-white/10 hover:border-revi-400 cursor-pointer">업체 관리 (${state.configClients.length})</button>`;
+        : '';
+      const cfgList = state.configClients.length ? state.configClients : state.clients;
+      const syncOnCount = cfgList.filter(c => c.autoSync).length;
+      const manageBtnHtml = `<button type="button" id="btnManageClientsShortcut" class="h-8 px-3 rounded-full text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 bg-ink-900 text-white dark:bg-revi-500 hover:opacity-90 shadow-sm cursor-pointer">
+        <span>업체 선택</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] num">${syncOnCount}/${cfgList.length}</span>
+      </button>`;
 
-      bar.innerHTML = selectHtml + pills;
+      bar.innerHTML = selectHtml + pills + manageBtnHtml;
       const sel = document.getElementById('clientQuickSelect');
       if (sel) {
         sel.addEventListener('change', () => {
@@ -1858,6 +1870,9 @@
     }
 
     function renderClientConfigEditor() {
+      const notice = document.getElementById('cfgOutdatedNotice');
+      if (notice) notice.classList.toggle('hidden', !(state.connected && !state.hasConfigClients));
+
       const list = state.configClients.length ? state.configClients : state.clients;
       const q = (state.cfgSearch || '').trim().toLowerCase();
       const selectedCnt = list.filter(c => c.autoSync).length;
