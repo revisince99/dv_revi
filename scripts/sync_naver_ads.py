@@ -422,8 +422,15 @@ def main() -> int:
         try:
             rows = fetch_client_rows(cid, api_key, secret_key, dates)
             total_rows += len(rows)
+            bizmoney = None
+            try:
+                bm = naver_request("GET", "/billing/bizmoney", cid, api_key, secret_key)
+                if isinstance(bm, dict) and bm.get("bizmoney") is not None:
+                    bizmoney = int(round(float(bm.get("bizmoney"))))
+            except Exception as bm_err:
+                print(f"    (bizmoney skipped for {name}: {str(bm_err)[:80]})")
             if dry_run:
-                print(f"  [{idx}/{len(targets)}] {name} (DRY_RUN): {len(rows)} rows")
+                print(f"  [{idx}/{len(targets)}] {name} (DRY_RUN): {len(rows)} rows, bizmoney={bizmoney}")
             else:
                 res = gas_post(gas_url, {
                     "action": "upsert_client_rows",
@@ -433,7 +440,19 @@ def main() -> int:
                 })
                 if not res.get("ok"):
                     raise RuntimeError(res.get("error", "GAS upsert failed"))
-                print(f"  [{idx}/{len(targets)}] OK {name}: collected={len(rows)} inserted={res.get('inserted', 0)} updated={res.get('updated', 0)}")
+                if bizmoney is not None:
+                    try:
+                        bm_res = gas_post(gas_url, {
+                            "action": "update_client_meta",
+                            "secret": sync_secret,
+                            "tabName": tab,
+                            "bizmoney": bizmoney,
+                        })
+                        if not bm_res.get("ok"):
+                            print(f"    (bizmoney sheet update skipped: {bm_res.get('error', 'unknown')})")
+                    except Exception as bm_post_err:
+                        print(f"    (bizmoney sheet update error: {str(bm_post_err)[:80]})")
+                print(f"  [{idx}/{len(targets)}] OK {name}: collected={len(rows)} inserted={res.get('inserted', 0)} updated={res.get('updated', 0)} bizmoney={bizmoney}")
             ok_count += 1
         except Exception as e:
             msg = str(e)[:180]

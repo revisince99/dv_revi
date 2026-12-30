@@ -597,71 +597,49 @@
       </div>
     </section>
 
-    <!-- ============ TAB 4: CLIENT SELECTION & MANAGEMENT (NEW TOP-LEVEL TAB!) ============ -->
-    <section id="view-clients" class="hidden space-y-5">
-      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">업체 선택 · 자동수집 관리</h2>
-              <span id="cfgSelectedCount" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 border border-revi-200/70 dark:border-revi-400/20 num">0 / 0</span>
-            </div>
-            <p class="text-xs text-ink-500 dark:text-zinc-400"><code>자동수집</code> 스위치를 켠 업체만 매일 아침 네이버 검색광고 데이터를 자동 수집하고 대시보드에 표시합니다. 변경 후 오른쪽 <b>[변경사항 저장]</b>을 눌러 주세요.</p>
+    <!-- ============ TAB 4: ACCOUNTS (내 계정 / 전체 계정) ============ -->
+    <section id="view-clients" class="hidden space-y-4">
+      <div class="surface-card rounded-3xl overflow-hidden">
+        <!-- Top Row: 내 계정 / 전체 계정 underline tabs + search + actions -->
+        <div class="px-5 sm:px-6 border-b border-ink-200/70 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-6 -mb-px">
+            <button data-acct-mode="mine" type="button" class="acct-mode-btn relative h-14 text-[15px] font-extrabold inline-flex items-center gap-2 text-revi-600 dark:text-revi-400 cursor-pointer">
+              <span>내 계정</span>
+              <span id="acctMineCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-revi-50 dark:bg-revi-500/20 text-revi-700 dark:text-revi-300 num">0</span>
+              <span class="acct-bar absolute left-0 right-0 bottom-0 h-[3px] rounded-full bg-revi-500"></span>
+            </button>
+            <button data-acct-mode="all" type="button" class="acct-mode-btn relative h-14 text-[15px] font-bold inline-flex items-center gap-2 text-ink-500 dark:text-zinc-400 hover:text-ink-900 dark:hover:text-white cursor-pointer">
+              <span>전체 계정</span>
+              <span id="acctAllCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300 num">0</span>
+              <span class="acct-bar hidden absolute left-0 right-0 bottom-0 h-[3px] rounded-full bg-revi-500"></span>
+            </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-            <a href="https://docs.google.com/spreadsheets/d/1-U3s2YgSANLccnyXG3TcVxRcgcXJEH60iTACPy6-VuI/edit" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
-              <i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>시트 열기</span>
+
+          <div class="flex flex-wrap items-center gap-2 pb-3 lg:pb-0">
+            <div class="relative flex-1 sm:flex-none sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
+              <input id="inputCfgSearch" type="text" placeholder="계정명 또는 ID 검색" class="dv-input w-full h-9 pl-8 pr-3 rounded-xl text-xs" />
+            </div>
+            <a href="https://github.com/revisince99/dv_revi/actions/workflows/sync-naver-ads.yml" target="_blank" rel="noopener" title="GitHub Actions에서 지금 즉시 데이터 수집 실행" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
+              <i data-lucide="refresh-ccw" class="w-3.5 h-3.5 text-revi-500"></i>
+              <span>동기화</span>
             </a>
-            <a href="https://github.com/revisince99/dv_revi/actions/workflows/sync-naver-ads.yml" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
-              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-revi-500"></i>
-              <span>수집 실행(Actions)</span>
-            </a>
-            <button id="btnSaveClientConfigs" type="button" class="h-9 px-4 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white shadow-sm shadow-blue-600/20 inline-flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="save" class="w-3.5 h-3.5"></i>
-              <span>변경사항 저장</span>
+            <button id="btnOpenSettingsFromAccts" type="button" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5 cursor-pointer">
+              <span>설정</span>
             </button>
           </div>
         </div>
 
-        <!-- Filter & Search Bar -->
-        <div class="pt-3 border-t border-ink-200/60 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative w-full sm:w-64">
-              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
-              <input id="inputCfgSearch" type="text" placeholder="업체명·탭명·담당자 검색..." class="dv-input w-full h-9 pl-8 pr-3 rounded-xl text-xs" />
-            </div>
-            <div class="seg-track inline-flex items-center gap-0.5">
-              <button data-cf-filter="all" type="button" class="cfg-filter-btn seg-active px-2.5 py-1 rounded-full text-[11px] cursor-pointer">전체</button>
-              <button data-cf-filter="on" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">자동수집 ON</button>
-              <button data-cf-filter="off" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">OFF</button>
-              <button data-cf-filter="pending" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">수집 대기</button>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btnCfgSelectAll" type="button" class="h-8 px-3 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 hover:text-revi-600 cursor-pointer">표시 항목 전체 ON</button>
-            <button id="btnCfgClearAll" type="button" class="h-8 px-3 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-rose-400 hover:text-rose-600 cursor-pointer">표시 항목 전체 OFF</button>
-          </div>
+        <!-- Second Row: Group pills (in 내 계정) or Register Guide (in 전체 계정) -->
+        <div class="px-5 sm:px-6 py-3 bg-ink-50/50 dark:bg-white/[0.02] border-b border-ink-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div id="acctGroupBar" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="acctBulkBar" class="flex flex-wrap items-center gap-2"></div>
         </div>
-      </div>
 
-      <!-- Client Management Table -->
-      <div class="surface-card rounded-3xl overflow-hidden">
+        <!-- Clean Accounts Table -->
         <div class="overflow-x-auto scroll-thin">
-          <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-ink-50 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
-              <tr>
-                <th class="px-5 py-3.5 font-bold">자동수집</th>
-                <th class="px-3 py-3.5 font-bold min-w-[200px]">업체명 / 시트 탭</th>
-                <th class="px-3 py-3.5 font-bold">Customer ID</th>
-                <th class="px-3 py-3.5 font-bold">데이터 상태</th>
-                <th class="px-3 py-3.5 font-bold">목표 ROAS(%)</th>
-                <th class="px-3 py-3.5 font-bold">일예산(원)</th>
-                <th class="px-3 py-3.5 font-bold">담당자</th>
-                <th class="px-3 py-3.5 font-bold">운영 상태</th>
-                <th class="px-5 py-3.5 font-bold text-right">보기</th>
-              </tr>
-            </thead>
+          <table class="w-full text-[13px] text-left whitespace-nowrap">
+            <thead id="acctTableHead" class="bg-ink-50/80 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 text-xs border-b border-ink-200/70 dark:border-white/10"></thead>
             <tbody id="clientConfigEditor" class="divide-y divide-ink-100 dark:divide-white/5"></tbody>
           </table>
         </div>
@@ -868,6 +846,65 @@
     </div>
   </div>
 
+  <!-- ============ CLIENT EDIT MODAL ============ -->
+  <div id="modalClientEdit" class="hidden fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-3xl w-full max-w-md overflow-hidden bg-white dark:bg-[#121724]">
+      <div class="px-6 py-4 border-b border-ink-200/70 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold">계정 설정</h2>
+          <p id="ceSubtitle" class="text-[11px] text-ink-500 dark:text-zinc-400 num"></p>
+        </div>
+        <button id="btnCloseClientEdit" type="button" class="w-8 h-8 rounded-full hover:bg-ink-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="formClientEdit" class="p-6 space-y-3.5 text-xs">
+        <input id="ceTabName" type="hidden" />
+        <label class="block space-y-1">
+          <span class="font-bold">표시 업체명</span>
+          <input id="ceName" type="text" required class="dv-input w-full h-9 px-3 rounded-xl font-bold" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold">그룹</span>
+            <input id="ceGroup" type="text" list="groupDatalist" placeholder="예: 운영, 고려은단" class="dv-input w-full h-9 px-3 rounded-xl" />
+            <datalist id="groupDatalist"></datalist>
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold">담당자</span>
+            <input id="ceManager" type="text" placeholder="예: 민수" class="dv-input w-full h-9 px-3 rounded-xl" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold">목표 ROAS (%)</span>
+            <input id="ceRoas" type="number" min="0" class="dv-input w-full h-9 px-3 rounded-xl num" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold">일예산 (원)</span>
+            <input id="ceBudget" type="number" min="0" step="10000" class="dv-input w-full h-9 px-3 rounded-xl num" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3 items-center pt-1">
+          <label class="space-y-1">
+            <span class="font-bold">운영 상태</span>
+            <select id="ceStatus" class="dv-input w-full h-9 px-3 rounded-xl">
+              <option value="활성">활성</option>
+              <option value="일시정지">일시정지</option>
+            </select>
+          </label>
+          <label class="dv-switch gap-2 pt-5">
+            <input id="ceAutoSync" type="checkbox" />
+            <span class="dv-switch-track"></span>
+            <span class="font-bold">내 계정 (자동수집)</span>
+          </label>
+        </div>
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button id="btnCancelClientEdit" type="button" class="h-9 px-4 rounded-xl font-bold border border-ink-200 dark:border-white/10 cursor-pointer">취소</button>
+          <button type="submit" class="h-9 px-4 rounded-xl font-bold bg-revi-500 hover:bg-revi-600 text-white cursor-pointer">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -875,7 +912,7 @@
     // ============================================================
     // 1. CONSTANTS, DEFAULT URL & EMBEDDED APPS SCRIPT TEMPLATE
     // ============================================================
-    const APP_VERSION = '2026-12-30.1';
+    const APP_VERSION = '2026-12-30.2';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
     const STORAGE_KEYS = {
       sheetUrl: 'dv_revi_sheet_url_v1',
@@ -883,10 +920,11 @@
       calendar: 'dv_revi_calendar_v1',
       alerts: 'dv_revi_alerts_v1',
       lastMorningDate: 'dv_revi_last_morning_date_v1',
-      clientConfigs: 'dv_revi_client_cfgs_v1'
+      clientConfigs: 'dv_revi_client_cfgs_v1',
+      customGroups: 'dv_revi_custom_groups_v1'
     };
 
-    const GAS_CODE_TEMPLATE = "/**\n * DV REVI - \uc5c5\uccb4\ubcc4 \ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc131\uacfc \ub300\uc2dc\ubcf4\ub4dc (Google Apps Script)\n *\n * \uc0ac\uc6a9\ubc95:\n * 1. Google \uc2a4\ud504\ub808\ub4dc\uc2dc\ud2b8 \uc0c1\ub2e8 \uba54\ub274 [\ud655\uc7a5 \ud504\ub85c\uadf8\ub7a8] -> [Apps Script]\n * 2. \uae30\uc874 \ucf54\ub4dc\ub97c \ubaa8\ub450 \uc9c0\uc6b0\uace0 \uc774 \ud30c\uc77c \ub0b4\uc6a9\uc744 \ubd99\uc5ec\ub123\uae30 \ud6c4 \uc800\uc7a5\n * 3. \uc6b0\uce21 \uc0c1\ub2e8 [\ubc30\ud3ec] -> [\uc0c8 \ubc30\ud3ec] -> \uc720\ud615: [\uc6f9 \uc571]\n *    - \uc2e4\ud589 \uc0ac\uc6a9\uc790: \ub098\n *    - \uc561\uc138\uc2a4 \uad8c\ud55c: \ubaa8\ub4e0 \uc0ac\uc6a9\uc790 (\ub610\ub294 \uc870\uc9c1 \ub0b4 \uc0ac\uc6a9\uc790)\n * 4. \uc0dd\uc131\ub41c \uc6f9 \uc571 URL(.../exec)\uc744 DV REVI \ub300\uc2dc\ubcf4\ub4dc [\uc124\uc815]\uc5d0 \uc785\ub825\n *\n * \uc120\ud0dd: \ub9e4\uc77c \uc544\uce68 \uc790\ub3d9 \uc774\uc288 \uac10\uc9c0 \ud2b8\ub9ac\uac70\n * - \uc88c\uce21 [\ud2b8\ub9ac\uac70] \uba54\ub274 -> \ud2b8\ub9ac\uac70 \ucd94\uac00\n * - \uc2e4\ud589\ud560 \ud568\uc218: sendMorningBriefingTrigger / \uc2dc\uac04 \uae30\ubc18 / \uc77c \ud0c0\uc774\uba38 / \uc624\uc804 8\uc2dc~9\uc2dc\n * - \ud504\ub85c\uc81d\ud2b8 \uc124\uc815 -> \uc2a4\ud06c\ub9bd\ud2b8 \uc18d\uc131\uc5d0 \uc544\ub798 \uac12\uc744 \ucd94\uac00\ud558\uba74 \uc774\uba54\uc77c/\uc6f9\ud6c5\ub3c4 \uc790\ub3d9 \ubc1c\uc1a1\ub429\ub2c8\ub2e4.\n *   - ALERT_EMAIL: \uc218\uc2e0 \uc774\uba54\uc77c (\uc27c\ud45c\ub85c \ubcf5\uc218 \uc9c0\uc815 \uac00\ub2a5)\n *   - ALERT_WEBHOOK_URL: Slack/Discord/Dooray/Google Chat \ub4f1 Incoming Webhook URL\n */\n\nconst SYSTEM_TABS = {\n  config: {\n    name: '_\uc124\uc815',\n    headers: ['\uc5c5\uccb4\uba85', '\uc2dc\ud2b8\ud0ed\uba85', '\ubaa9\ud45cROAS(%)', '\uc77c\uc608\uc0b0(\uc6d0)', '\ub2f4\ub2f9\uc790', '\uc0c1\ud0dc', '\uc54c\ub9bc\ud65c\uc131', '\uba54\ubaa8', 'CUSTOMER_ID', '\uc790\ub3d9\uc218\uc9d1']\n  },\n  calendar: {\n    name: '_\uce98\ub9b0\ub354',\n    headers: ['event_id', 'date', 'client', 'title', 'category', 'assignee', 'is_done', 'done_by', 'done_at', 'memo']\n  },\n  alerts: {\n    name: '_\uc54c\ub9bc\ub85c\uadf8',\n    headers: ['alert_id', 'created_at', 'date', 'client', 'severity', 'title', 'body', 'read']\n  }\n};\n\nconst AD_HEADERS = ['\ub0a0\uc9dc', '\ucea0\ud398\uc778\uc720\ud615', '\ucea0\ud398\uc778', '\uad11\uace0\uadf8\ub8f9', '\ub178\ucd9c\uc218', '\ud074\ub9ad\uc218', '\ucd1d\ube44\uc6a9', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\uc218', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc5c5\ub370\uc774\ud2b8\uc77c\uc2dc'];\nconst IGNORED_TAB_NAMES = ['\uc0ac\uc6a9\uc548\ub0b4', '\uac00\uc774\ub4dc', 'guide', 'README', 'readme'];\nconst DEFAULT_TARGET_ROAS = 300;\nconst TIMEZONE = 'Asia/Seoul';\n\nfunction verifySyncSecret(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');\n  if (!expected) return true; // Optional if not configured\n  return String(supplied || '') === String(expected);\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) {\n      sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n      sh.setFrozenRows(1);\n    }\n  }\n  return sh;\n}\n\nfunction isClientTab(name) {\n  if (!name) return false;\n  const trimmed = String(name).trim();\n  if (trimmed.startsWith('_')) return false;\n  if (IGNORED_TAB_NAMES.indexOf(trimmed) !== -1) return false;\n  return true;\n}\n\nfunction normDate(v) {\n  if (!v && v !== 0) return '';\n  if (v instanceof Date && !isNaN(v.getTime())) {\n    return Utilities.formatDate(v, TIMEZONE, 'yyyy-MM-dd');\n  }\n  const s = String(v).trim()\n    .replace(/\\./g, '-')\n    .replace(/\\//g, '-')\n    .replace(/\\s+/g, '')\n    .replace(/-$/, '');\n  const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return '';\n  return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');\n}\n\nfunction toNum(v) {\n  if (typeof v === 'number') return isFinite(v) ? v : 0;\n  if (v === null || v === undefined || v === '') return 0;\n  const cleaned = String(v).replace(/[,\uc6d0%\\s\u20a9]/g, '').trim();\n  const n = Number(cleaned);\n  return isFinite(n) ? n : 0;\n}\n\nfunction findHeaderIndex(headers, candidates) {\n  const norm = headers.map(h => String(h || '').replace(/\\s+/g, '').toLowerCase());\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    const exact = norm.indexOf(target);\n    if (exact !== -1) return exact;\n  }\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    for (let j = 0; j < norm.length; j++) {\n      if (norm[j] && norm[j].indexOf(target) !== -1) return j;\n    }\n  }\n  return -1;\n}\n\nfunction readConfigMap() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n  const lastRow = sh.getLastRow();\n  const map = {};\n  if (lastRow <= 1) return map;\n  const colCount = Math.max(8, Math.min(SYSTEM_TABS.config.headers.length, sh.getLastColumn()));\n  const rows = sh.getRange(2, 1, lastRow - 1, colCount).getValues();\n  rows.forEach(r => {\n    const name = String(r[0] || '').trim();\n    const tab = String(r[1] || name).trim();\n    if (!tab) return;\n    map[tab] = {\n      name: name || tab,\n      tabName: tab,\n      targetRoas: toNum(r[2]) || DEFAULT_TARGET_ROAS,\n      dailyBudget: toNum(r[3]) || 0,\n      manager: String(r[4] || '').trim(),\n      status: String(r[5] || '\ud65c\uc131').trim() || '\ud65c\uc131',\n      alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',\n      memo: String(r[7] || '').trim(),\n      customerId: r.length > 8 ? String(r[8] || '').replace(/[^\\d]/g, '').trim() : '',\n      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false\n    };\n  });\n  return map;\n}\n\nfunction readClientSheetRows(sh, days, startCut, endCut) {\n  const lastRow = sh.getLastRow();\n  const lastCol = sh.getLastColumn();\n  if (lastRow <= 1 || lastCol < 5) return [];\n\n  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 25)).getValues();\n  // Detect header row within first 5 rows (handles Naver CSV title row)\n  let headerIdx = 0;\n  for (let i = 0; i < Math.min(5, allVals.length); i++) {\n    const joined = allVals[i].join(' ');\n    if (joined.indexOf('\ucea0\ud398\uc778') !== -1 || joined.indexOf('\ub178\ucd9c') !== -1 || joined.indexOf('\ud074\ub9ad') !== -1) {\n      headerIdx = i;\n      break;\n    }\n  }\n  const headers = allVals[headerIdx];\n  const iDate = findHeaderIndex(headers, ['\ub0a0\uc9dc', '\uc77c\ubcc4', '\uc77c\uc790', 'date']);\n  const iType = findHeaderIndex(headers, ['\ucea0\ud398\uc778\uc720\ud615', '\uc720\ud615', '\ub9e4\uccb4\uad6c\ubd84', 'type']);\n  const iCamp = findHeaderIndex(headers, ['\ucea0\ud398\uc778', '\ucea0\ud398\uc778\uba85', 'campaign']);\n  const iGrp  = findHeaderIndex(headers, ['\uad11\uace0\uadf8\ub8f9', '\uad11\uace0\uadf8\ub8f9\uba85', '\uadf8\ub8f9', 'adgroup']);\n  const iImp  = findHeaderIndex(headers, ['\ub178\ucd9c\uc218', '\ub178\ucd9c', 'impressions']);\n  const iClk  = findHeaderIndex(headers, ['\ud074\ub9ad\uc218', '\ud074\ub9ad', 'clicks']);\n  const iCost = findHeaderIndex(headers, ['\ucd1d\ube44\uc6a9', '\ucd1d\ube44\uc6a9(vat\ud3ec\ud568,\uc6d0)', '\ube44\uc6a9', '\uad11\uace0\ube44', 'cost']);\n  const iConv = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\uc218', '\uad6c\ub9e4\uc804\ud658\uc218', '\uc804\ud658\uc218', 'conversions']);\n  const iRev  = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561', '\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc804\ud658\ub9e4\ucd9c\uc561', '\ub9e4\ucd9c\uc561', 'revenue']);\n\n  if (iDate === -1 || iCost === -1) return [];\n\n  const rows = [];\n  const dateSet = {};\n  for (let i = headerIdx + 1; i < allVals.length; i++) {\n    const r = allVals[i];\n    const d = normDate(r[iDate]);\n    if (!d) continue;\n    dateSet[d] = true;\n    rows.push([\n      d,\n      iType !== -1 ? String(r[iType] || '').trim() : '',\n      iCamp !== -1 ? String(r[iCamp] || '').trim() : '',\n      iGrp !== -1 ? String(r[iGrp] || '').trim() : '',\n      iImp !== -1 ? toNum(r[iImp]) : 0,\n      iClk !== -1 ? toNum(r[iClk]) : 0,\n      iCost !== -1 ? toNum(r[iCost]) : 0,\n      iConv !== -1 ? toNum(r[iConv]) : 0,\n      iRev !== -1 ? toNum(r[iRev]) : 0\n    ]);\n  }\n\n  if (!rows.length) return [];\n  const dates = Object.keys(dateSet).sort();\n  let minD = startCut || '';\n  if (!minD && days > 0) {\n    const cutIdx = Math.max(0, dates.length - days);\n    minD = dates[cutIdx];\n  }\n  const maxD = endCut || dates[dates.length - 1];\n  return rows.filter(r => (!minD || r[0] >= minD) && (!maxD || r[0] <= maxD));\n}\n\nfunction readCalendar() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.calendar.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      date: normDate(r[1]),\n      client: String(r[2] || '\uc804\uccb4').trim(),\n      title: String(r[3] || '').trim(),\n      category: String(r[4] || '\uae30\ud0c0').trim(),\n      assignee: String(r[5] || '').trim(),\n      isDone: String(r[6]).toUpperCase() === 'TRUE',\n      doneBy: String(r[7] || '').trim(),\n      doneAt: String(r[8] || '').trim(),\n      memo: String(r[9] || '').trim()\n    }));\n}\n\nfunction readAlerts() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      createdAt: String(r[1] || ''),\n      date: normDate(r[2]),\n      client: String(r[3] || '\uc804\uccb4'),\n      severity: String(r[4] || 'info'),\n      title: String(r[5] || ''),\n      body: String(r[6] || ''),\n      read: String(r[7]).toUpperCase() === 'TRUE'\n    }))\n    .reverse();\n}\n\nfunction buildMetaAndData(days, includeRows) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  const configMap = readConfigMap();\n  const sheets = ss.getSheets();\n  const clients = [];\n  const rowsByClient = {};\n  const allDatesSet = {};\n  let totalRows = 0;\n\n  sheets.forEach(sh => {\n    const tabName = sh.getName();\n    if (!isClientTab(tabName)) return;\n    const rows = readClientSheetRows(sh, days || 90, '', '');\n    const dSet = {};\n    rows.forEach(r => { dSet[r[0]] = true; allDatesSet[r[0]] = true; });\n    const dates = Object.keys(dSet).sort();\n    const cfg = configMap[tabName] || {\n      name: tabName,\n      tabName,\n      targetRoas: DEFAULT_TARGET_ROAS,\n      dailyBudget: 0,\n      manager: '',\n      status: '\ud65c\uc131',\n      alertEnabled: true,\n      memo: ''\n    };\n    clients.push({\n      tabName,\n      name: cfg.name || tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      rowCount: rows.length,\n      dateCount: dates.length,\n      minDate: dates[0] || '',\n      maxDate: dates[dates.length - 1] || ''\n    });\n    totalRows += rows.length;\n    if (includeRows) rowsByClient[tabName] = rows;\n  });\n\n  const configClients = Object.values(configMap).map(cfg => {\n    const hasSheet = Boolean(ss.getSheetByName(cfg.tabName));\n    const cid = String(cfg.customerId || '');\n    return {\n      tabName: cfg.tabName,\n      name: cfg.name || cfg.tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cid),\n      customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',\n      hasSheet\n    };\n  });\n\n  const allDates = Object.keys(allDatesSet).sort();\n  return {\n    spreadsheetTitle: ss.getName(),\n    spreadsheetUrl: ss.getUrl(),\n    updatedAt: Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),\n    totalRows,\n    minDate: allDates[0] || '',\n    maxDate: allDates[allDates.length - 1] || '',\n    dates: allDates,\n    clients,\n    configClients,\n    rowsByClient: includeRows ? rowsByClient : undefined\n  };\n}\n\nfunction summarizeDay(rows, dateStr) {\n  let imp = 0, click = 0, cost = 0, conv = 0, rev = 0;\n  rows.forEach(r => {\n    if (r[0] !== dateStr) return;\n    imp += r[4]; click += r[5]; cost += r[6]; conv += r[7]; rev += r[8];\n  });\n  return {\n    imp, click, cost, conv, rev,\n    roas: cost > 0 ? (rev / cost) * 100 : 0,\n    ctr: imp > 0 ? (click / imp) * 100 : 0,\n    cpc: click > 0 ? cost / click : 0\n  };\n}\n\nfunction detectIssuesFromData(bundle) {\n  const issues = [];\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const todayMs = new Date(todayStr + 'T00:00:00+09:00').getTime();\n\n  bundle.clients.forEach(c => {\n    if (c.status !== '\ud65c\uc131' || !c.alertEnabled) return;\n    const rows = (bundle.rowsByClient && bundle.rowsByClient[c.tabName]) || [];\n    if (!rows.length) {\n      issues.push({\n        client: c.name, severity: 'warning', date: todayStr,\n        title: '\ub370\uc774\ud130 \uc5c6\uc74c',\n        body: `${c.tabName} \ud0ed\uc5d0 \uc778\uc2dd \uac00\ub2a5\ud55c \uad11\uace0 \ub370\uc774\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.`\n      });\n      return;\n    }\n\n    const dates = Array.from(new Set(rows.map(r => r[0]))).sort();\n    const latestDate = dates[dates.length - 1];\n    const prevDate = dates.length > 1 ? dates[dates.length - 2] : '';\n\n    // Stale data check (> 2 days old)\n    const latestMs = new Date(latestDate + 'T00:00:00+09:00').getTime();\n    const diffDays = Math.floor((todayMs - latestMs) / 86400000);\n    if (diffDays >= 2) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ub370\uc774\ud130 \ubbf8\uac31\uc2e0 (${diffDays}\uc77c \uacbd\uacfc)`,\n        body: `\ucd5c\uadfc \ub370\uc774\ud130\uac00 ${latestDate} \uae30\uc900\uc785\ub2c8\ub2e4. \uc2dc\ud2b8 \uc5c5\ub370\uc774\ud2b8 \uc5ec\ubd80\ub97c \ud655\uc778\ud558\uc138\uc694.`\n      });\n    }\n\n    const cur = summarizeDay(rows, latestDate);\n    const prev = prevDate ? summarizeDay(rows, prevDate) : null;\n\n    if (cur.cost > 0 && cur.roas < c.targetRoas * 0.8) {\n      issues.push({\n        client: c.name, severity: 'critical', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ud06c\uac8c \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \ube44\uc6a9 ${Math.round(cur.cost).toLocaleString()}\uc6d0, \ub9e4\ucd9c ${Math.round(cur.rev).toLocaleString()}\uc6d0`\n      });\n    } else if (cur.cost > 0 && cur.roas < c.targetRoas) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \uc804\uc77c \ube44\uc6a9 \ub300\ube44 \ub9e4\ucd9c \ud6a8\uc728 \uc810\uac80\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.`\n      });\n    }\n\n    if (prev && prev.cost > 0) {\n      const costChg = ((cur.cost - prev.cost) / prev.cost) * 100;\n      if (costChg >= 30) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 \ube44\uc6a9 \uae09\uc99d (+${Math.round(costChg)}%)`,\n          body: `${Math.round(prev.cost).toLocaleString()}\uc6d0 \u2192 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n        });\n      }\n      if (prev.roas > 0 && ((cur.roas - prev.roas) / prev.roas) * 100 <= -25) {\n        issues.push({\n          client: c.name, severity: 'critical', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 ROAS \uae09\ub77d (${Math.round(prev.roas)}% \u2192 ${Math.round(cur.roas)}%)`,\n          body: `\uc804\ud658\uc218 ${prev.conv}\uac74 \u2192 ${cur.conv}\uac74`\n        });\n      }\n    }\n\n    if (c.dailyBudget > 0 && cur.cost > c.dailyBudget * 1.15) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\uc77c\uc608\uc0b0 \ucd08\uacfc \uc9d1\ud589 (${Math.round((cur.cost / c.dailyBudget) * 100)}%)`,\n        body: `\uc124\uc815 \uc77c\uc608\uc0b0 ${Math.round(c.dailyBudget).toLocaleString()}\uc6d0 / \uc9d1\ud589 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n      });\n    }\n\n    // Campaign zero conversion warning\n    const campMap = {};\n    rows.filter(r => r[0] === latestDate).forEach(r => {\n      const key = r[2] || '\uae30\ud0c0';\n      if (!campMap[key]) campMap[key] = { cost: 0, conv: 0 };\n      campMap[key].cost += r[6];\n      campMap[key].conv += r[7];\n    });\n    Object.keys(campMap).forEach(camp => {\n      const v = campMap[camp];\n      if (v.cost >= 100000 && v.conv === 0) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `${camp} \ucea0\ud398\uc778 \ubb34\uc804\ud658`,\n          body: `\ube44\uc6a9 ${Math.round(v.cost).toLocaleString()}\uc6d0 \uc9d1\ud589 \ub300\ube44 \uad6c\ub9e4 \uc804\ud658 0\uac74`\n        });\n      }\n    });\n  });\n\n  return issues;\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    const action = p.action || 'bundle';\n    const days = Math.min(180, Math.max(7, Number(p.days) || 60));\n\n    if (action === 'meta') {\n      const meta = buildMetaAndData(days, false);\n      return jsonOut(Object.assign({ ok: true }, meta));\n    }\n\n    if (action === 'sync_targets') {\n      if (!verifySyncSecret(p.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const cfgMap = readConfigMap();\n      const targets = Object.values(cfgMap).filter(c => c.autoSync && c.customerId && c.status !== '\uc77c\uc2dc\uc815\uc9c0');\n      return jsonOut({ ok: true, count: targets.length, targets });\n    }\n\n    if (action === 'calendar_get') {\n      return jsonOut({ ok: true, events: readCalendar() });\n    }\n\n    if (action === 'alerts_get') {\n      return jsonOut({ ok: true, alerts: readAlerts() });\n    }\n\n    if (action === 'client_rows') {\n      const clientTab = String(p.client || '').trim();\n      const ss = SpreadsheetApp.getActiveSpreadsheet();\n      const sh = ss.getSheetByName(clientTab);\n      if (!sh || !isClientTab(clientTab)) {\n        return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc2dc\ud2b8 \ud0ed\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: ' + clientTab });\n      }\n      const rows = readClientSheetRows(sh, days, p.start || '', p.end || '');\n      return jsonOut({ ok: true, client: clientTab, rows });\n    }\n\n    if (action === 'all_rows') {\n      const data = buildMetaAndData(days, true);\n      return jsonOut(Object.assign({ ok: true }, data));\n    }\n\n    if (action === 'issues') {\n      const data = buildMetaAndData(days, true);\n      const issues = detectIssuesFromData(data);\n      return jsonOut({ ok: true, date: data.maxDate, count: issues.length, issues });\n    }\n\n    // Default: full bootstrap bundle (single fast HTTP round-trip)\n    const data = buildMetaAndData(days, true);\n    const calendar = readCalendar();\n    const alerts = readAlerts();\n    const issues = detectIssuesFromData(data);\n    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues }, data));\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n\nfunction replaceRows(tabCfg, rows) {\n  const sh = getOrCreateSheet(tabCfg.name, tabCfg.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, tabCfg.headers.length).clearContent();\n  if (rows.length > 0) sh.getRange(2, 1, rows.length, tabCfg.headers.length).setValues(rows);\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const action = body.action || '';\n\n    if (action === 'calendar_save') {\n      const rows = (body.events || []).map(ev => [\n        ev.id || ('ev_' + Date.now()),\n        normDate(ev.date),\n        ev.client || '\uc804\uccb4',\n        ev.title || '',\n        ev.category || '\uae30\ud0c0',\n        ev.assignee || '',\n        Boolean(ev.isDone),\n        ev.doneBy || '',\n        ev.doneAt || '',\n        ev.memo || ''\n      ]);\n      replaceRows(SYSTEM_TABS.calendar, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'calendar_upsert') {\n      const ev = body.event || {};\n      const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n      const events = readCalendar();\n      const idx = events.findIndex(x => x.id === ev.id);\n      const record = {\n        id: ev.id || ('ev_' + Date.now()),\n        date: normDate(ev.date),\n        client: ev.client || '\uc804\uccb4',\n        title: ev.title || '',\n        category: ev.category || '\uae30\ud0c0',\n        assignee: ev.assignee || '',\n        isDone: Boolean(ev.isDone),\n        doneBy: ev.doneBy || '',\n        doneAt: ev.doneAt || '',\n        memo: ev.memo || ''\n      };\n      if (idx >= 0) events[idx] = record; else events.push(record);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, event: record, count: events.length });\n    }\n\n    if (action === 'calendar_delete') {\n      const targetId = String(body.id || '');\n      const events = readCalendar().filter(x => x.id !== targetId);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, count: events.length });\n    }\n\n    if (action === 'alert_ack') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const lastRow = sh.getLastRow();\n      if (lastRow <= 1) return jsonOut({ ok: true, updated: 0 });\n      const vals = sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getValues();\n      const targetId = body.id ? String(body.id) : '';\n      let updated = 0;\n      vals.forEach(r => {\n        if (!targetId || String(r[0]) === targetId) {\n          if (String(r[7]).toUpperCase() !== 'TRUE') {\n            r[7] = true;\n            updated++;\n          }\n        }\n      });\n      sh.getRange(2, 1, vals.length, SYSTEM_TABS.alerts.headers.length).setValues(vals);\n      return jsonOut({ ok: true, updated });\n    }\n\n    if (action === 'config_save') {\n      const existing = readConfigMap();\n      (body.clients || []).forEach(c => {\n        if (!c || !c.tabName) return;\n        const prev = existing[c.tabName] || {};\n        const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\\d]/g, '') : String(prev.customerId || '');\n        existing[c.tabName] = {\n          name: c.name !== undefined ? String(c.name || c.tabName) : (prev.name || c.tabName),\n          tabName: String(c.tabName),\n          targetRoas: c.targetRoas !== undefined ? (toNum(c.targetRoas) || DEFAULT_TARGET_ROAS) : (prev.targetRoas || DEFAULT_TARGET_ROAS),\n          dailyBudget: c.dailyBudget !== undefined ? toNum(c.dailyBudget) : (prev.dailyBudget || 0),\n          manager: c.manager !== undefined ? String(c.manager || '') : (prev.manager || ''),\n          status: c.status !== undefined ? String(c.status || '\ud65c\uc131') : (prev.status || '\ud65c\uc131'),\n          alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),\n          memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),\n          customerId: cid,\n          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync)\n        };\n      });\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName,\n        c.tabName,\n        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,\n        toNum(c.dailyBudget) || 0,\n        c.manager || '',\n        c.status || '\ud65c\uc131',\n        c.alertEnabled !== false,\n        c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '',\n        Boolean(c.autoSync)\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'upsert_client_rows') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const tabName = String(body.tabName || body.client || '').trim();\n      if (!tabName || !isClientTab(tabName)) {\n        return jsonOut({ ok: false, error: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \uc5c5\uccb4 \ud0ed\uba85: ' + tabName });\n      }\n      const inRows = Array.isArray(body.rows) ? body.rows : [];\n      if (!inRows.length) return jsonOut({ ok: true, tabName, inserted: 0, updated: 0, totalRows: 0 });\n\n      const sh = getOrCreateSheet(tabName, AD_HEADERS);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const lastRow = sh.getLastRow();\n      const existing = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).getValues() : [];\n      const map = {};\n      existing.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const k = d + '|||' + String(r[1] || '') + '|||' + String(r[2] || '') + '|||' + String(r[3] || '');\n        map[k] = [d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), String(r[9] || nowStr)];\n      });\n      let inserted = 0, updated = 0;\n      inRows.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const type = String(r[1] || ''), camp = String(r[2] || ''), grp = String(r[3] || '');\n        const k = d + '|||' + type + '|||' + camp + '|||' + grp;\n        if (map[k]) updated++; else inserted++;\n        map[k] = [d, type, camp, grp, toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), nowStr];\n      });\n      const out = Object.values(map).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]));\n      if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).clearContent();\n      if (out.length > 0) sh.getRange(2, 1, out.length, AD_HEADERS.length).setValues(out);\n      return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });\n    }\n\n    if (action === 'merge_discovered_clients') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const incoming = Array.isArray(body.clients) ? body.clients : [];\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      // Ensure headers include CUSTOMER_ID & \uc790\ub3d9\uc218\uc9d1\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existingMap = readConfigMap();\n      const existingIds = {};\n      Object.values(existingMap).forEach(c => { if (c.customerId) existingIds[String(c.customerId)] = true; });\n      const existingTabs = {};\n      Object.keys(existingMap).forEach(t => { existingTabs[t] = true; });\n\n      const toAppend = [];\n      let skipped = 0;\n      incoming.forEach(item => {\n        const cid = String(item.customerId || '').replace(/[^\\d]/g, '').trim();\n        if (!cid || existingIds[cid]) { skipped++; return; }\n        existingIds[cid] = true;\n        const rawLabel = String(item.name || item.loginId || ('\uc5c5\uccb4_' + cid)).trim().replace(/[\\\\/?*[\\]:]/g, '_').slice(0, 40);\n        let tabName = rawLabel || ('\uc5c5\uccb4_' + cid);\n        if (existingTabs[tabName] || !isClientTab(tabName)) tabName = `${rawLabel}_${cid.slice(-4)}`;\n        existingTabs[tabName] = true;\n        toAppend.push([\n          rawLabel || tabName,\n          tabName,\n          DEFAULT_TARGET_ROAS,\n          0,\n          '',\n          '\ud65c\uc131',\n          true,\n          item.memo || 'API \uc790\ub3d9 \ubc1c\uacac (\uc218\uc9d1\ud558\ub824\uba74 \uc790\ub3d9\uc218\uc9d1\uc744 TRUE\ub85c \ubcc0\uacbd)',\n          \"'\" + cid,\n          false\n        ]);\n      });\n      if (toAppend.length > 0) {\n        sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, SYSTEM_TABS.config.headers.length).setValues(toAppend);\n      }\n      return jsonOut({ ok: true, added: toAppend.length, skipped, totalClients: Object.keys(existingIds).length });\n    }\n\n    if (action === 'log_sync_status') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n      const severity = String(body.severity || 'good');\n      const title = String(body.title || '\uc790\ub3d9 \uc218\uc9d1 \uc644\ub8cc');\n      const text = String(body.body || '');\n      sh.getRange(sh.getLastRow() + 1, 1, 1, SYSTEM_TABS.alerts.headers.length).setValues([[\n        'al_sync_' + Date.now(), nowStr, String(body.date || todayStr), '\uc790\ub3d9\uc218\uc9d1', severity, title, text, severity === 'good'\n      ]]);\n      return jsonOut({ ok: true });\n    }\n\n    return jsonOut({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uc694\uccad\uc785\ub2c8\ub2e4: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * \ub9e4\uc77c \uc544\uce68 \uc2dc\uac04 \uae30\ubc18 \ud2b8\ub9ac\uac70\uc6a9 \ud568\uc218\n * Apps Script [\ud2b8\ub9ac\uac70]\uc5d0\uc11c \ub9e4\uc77c \uc624\uc804 8~9\uc2dc \uc2e4\ud589\uc73c\ub85c \ub4f1\ub85d\ud558\uc138\uc694.\n */\nfunction sendMorningBriefingTrigger() {\n  const data = buildMetaAndData(30, true);\n  const issues = detectIssuesFromData(data);\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n\n  const newRows = [];\n  if (issues.length === 0) {\n    newRows.push(['al_' + Date.now(), nowStr, data.maxDate || todayStr, '\uc804\uccb4', 'good', '\uc804 \uc5c5\uccb4 \ud2b9\uc774 \uc774\uc288 \uc5c6\uc74c', '\ubaa8\ub4e0 \ud65c\uc131 \uc5c5\uccb4\uac00 \uc815\uc0c1 \ubc94\uc704 \ub0b4 \uc131\uacfc\uc785\ub2c8\ub2e4.', false]);\n  } else {\n    issues.slice(0, 30).forEach((it, idx) => {\n      newRows.push([\n        'al_' + Date.now() + '_' + idx,\n        nowStr,\n        it.date || todayStr,\n        it.client,\n        it.severity,\n        it.title,\n        it.body,\n        false\n      ]);\n    });\n  }\n  if (newRows.length) {\n    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, SYSTEM_TABS.alerts.headers.length).setValues(newRows);\n  }\n\n  // Optional: Calendar items due today\n  const todayEvents = readCalendar().filter(ev => ev.date === todayStr && !ev.isDone);\n  const critCount = issues.filter(i => i.severity === 'critical').length;\n  const warnCount = issues.filter(i => i.severity === 'warning').length;\n\n  const lines = [\n    `[DV REVI \uc544\uce68 \ube0c\ub9ac\ud551 \u00b7 ${todayStr}]`,\n    `\ub370\uc774\ud130 \uae30\uc900\uc77c: ${data.maxDate || '-'} | \uae34\uae09 ${critCount}\uac74 \u00b7 \uc8fc\uc758 ${warnCount}\uac74 | \uc624\ub298 \uc77c\uc815 ${todayEvents.length}\uac74`,\n    ''\n  ];\n  issues.slice(0, 10).forEach(i => {\n    const tag = i.severity === 'critical' ? '\ud83d\udea8' : (i.severity === 'warning' ? '\u26a0\ufe0f' : '\u2705');\n    lines.push(`${tag} [${i.client}] ${i.title} \u2014 ${i.body}`);\n  });\n  if (todayEvents.length) {\n    lines.push('', '\ud83d\udcc5 \uc624\ub298\uc758 \uc8fc\uc694 \uc77c\uc815:');\n    todayEvents.forEach(ev => lines.push(`- [${ev.client}] ${ev.title} (${ev.assignee || '\ubbf8\uc9c0\uc815'})`));\n  }\n  const summaryText = lines.join('\\n');\n\n  const props = PropertiesService.getScriptProperties();\n  const webhookUrl = props.getProperty('ALERT_WEBHOOK_URL');\n  if (webhookUrl) {\n    try {\n      UrlFetchApp.fetch(webhookUrl, {\n        method: 'post',\n        contentType: 'application/json',\n        payload: JSON.stringify({ text: summaryText, content: summaryText }),\n        muteHttpExceptions: true\n      });\n    } catch (err) {\n      Logger.log('Webhook error: ' + err);\n    }\n  }\n\n  const emailTo = props.getProperty('ALERT_EMAIL');\n  if (emailTo) {\n    try {\n      MailApp.sendEmail({\n        to: emailTo,\n        subject: `[DV REVI] ${todayStr} \uc544\uce68 \uc774\uc288 \ube0c\ub9ac\ud551 (\uae34\uae09 ${critCount} \u00b7 \uc8fc\uc758 ${warnCount})`,\n        body: summaryText\n      });\n    } catch (err) {\n      Logger.log('Email error: ' + err);\n    }\n  }\n}\n";
+    const GAS_CODE_TEMPLATE = "/**\n * DV REVI - \uc5c5\uccb4\ubcc4 \ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc131\uacfc \ub300\uc2dc\ubcf4\ub4dc (Google Apps Script)\n *\n * \uc0ac\uc6a9\ubc95:\n * 1. Google \uc2a4\ud504\ub808\ub4dc\uc2dc\ud2b8 \uc0c1\ub2e8 \uba54\ub274 [\ud655\uc7a5 \ud504\ub85c\uadf8\ub7a8] -> [Apps Script]\n * 2. \uae30\uc874 \ucf54\ub4dc\ub97c \ubaa8\ub450 \uc9c0\uc6b0\uace0 \uc774 \ud30c\uc77c \ub0b4\uc6a9\uc744 \ubd99\uc5ec\ub123\uae30 \ud6c4 \uc800\uc7a5\n * 3. \uc6b0\uce21 \uc0c1\ub2e8 [\ubc30\ud3ec] -> [\uc0c8 \ubc30\ud3ec] -> \uc720\ud615: [\uc6f9 \uc571]\n *    - \uc2e4\ud589 \uc0ac\uc6a9\uc790: \ub098\n *    - \uc561\uc138\uc2a4 \uad8c\ud55c: \ubaa8\ub4e0 \uc0ac\uc6a9\uc790 (\ub610\ub294 \uc870\uc9c1 \ub0b4 \uc0ac\uc6a9\uc790)\n * 4. \uc0dd\uc131\ub41c \uc6f9 \uc571 URL(.../exec)\uc744 DV REVI \ub300\uc2dc\ubcf4\ub4dc [\uc124\uc815]\uc5d0 \uc785\ub825\n *\n * \uc120\ud0dd: \ub9e4\uc77c \uc544\uce68 \uc790\ub3d9 \uc774\uc288 \uac10\uc9c0 \ud2b8\ub9ac\uac70\n * - \uc88c\uce21 [\ud2b8\ub9ac\uac70] \uba54\ub274 -> \ud2b8\ub9ac\uac70 \ucd94\uac00\n * - \uc2e4\ud589\ud560 \ud568\uc218: sendMorningBriefingTrigger / \uc2dc\uac04 \uae30\ubc18 / \uc77c \ud0c0\uc774\uba38 / \uc624\uc804 8\uc2dc~9\uc2dc\n * - \ud504\ub85c\uc81d\ud2b8 \uc124\uc815 -> \uc2a4\ud06c\ub9bd\ud2b8 \uc18d\uc131\uc5d0 \uc544\ub798 \uac12\uc744 \ucd94\uac00\ud558\uba74 \uc774\uba54\uc77c/\uc6f9\ud6c5\ub3c4 \uc790\ub3d9 \ubc1c\uc1a1\ub429\ub2c8\ub2e4.\n *   - ALERT_EMAIL: \uc218\uc2e0 \uc774\uba54\uc77c (\uc27c\ud45c\ub85c \ubcf5\uc218 \uc9c0\uc815 \uac00\ub2a5)\n *   - ALERT_WEBHOOK_URL: Slack/Discord/Dooray/Google Chat \ub4f1 Incoming Webhook URL\n */\n\nconst SYSTEM_TABS = {\n  config: {\n    name: '_\uc124\uc815',\n    headers: ['\uc5c5\uccb4\uba85', '\uc2dc\ud2b8\ud0ed\uba85', '\ubaa9\ud45cROAS(%)', '\uc77c\uc608\uc0b0(\uc6d0)', '\ub2f4\ub2f9\uc790', '\uc0c1\ud0dc', '\uc54c\ub9bc\ud65c\uc131', '\uba54\ubaa8', 'CUSTOMER_ID', '\uc790\ub3d9\uc218\uc9d1', '\uadf8\ub8f9', '\ube44\uc988\uba38\ub2c8']\n  },\n  calendar: {\n    name: '_\uce98\ub9b0\ub354',\n    headers: ['event_id', 'date', 'client', 'title', 'category', 'assignee', 'is_done', 'done_by', 'done_at', 'memo']\n  },\n  alerts: {\n    name: '_\uc54c\ub9bc\ub85c\uadf8',\n    headers: ['alert_id', 'created_at', 'date', 'client', 'severity', 'title', 'body', 'read']\n  }\n};\n\nconst AD_HEADERS = ['\ub0a0\uc9dc', '\ucea0\ud398\uc778\uc720\ud615', '\ucea0\ud398\uc778', '\uad11\uace0\uadf8\ub8f9', '\ub178\ucd9c\uc218', '\ud074\ub9ad\uc218', '\ucd1d\ube44\uc6a9', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\uc218', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc5c5\ub370\uc774\ud2b8\uc77c\uc2dc'];\nconst IGNORED_TAB_NAMES = ['\uc0ac\uc6a9\uc548\ub0b4', '\uac00\uc774\ub4dc', 'guide', 'README', 'readme'];\nconst DEFAULT_TARGET_ROAS = 300;\nconst TIMEZONE = 'Asia/Seoul';\n\nfunction verifySyncSecret(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');\n  if (!expected) return true; // Optional if not configured\n  return String(supplied || '') === String(expected);\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) {\n      sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n      sh.setFrozenRows(1);\n    }\n  }\n  return sh;\n}\n\nfunction isClientTab(name) {\n  if (!name) return false;\n  const trimmed = String(name).trim();\n  if (trimmed.startsWith('_')) return false;\n  if (IGNORED_TAB_NAMES.indexOf(trimmed) !== -1) return false;\n  return true;\n}\n\nfunction normDate(v) {\n  if (!v && v !== 0) return '';\n  if (v instanceof Date && !isNaN(v.getTime())) {\n    return Utilities.formatDate(v, TIMEZONE, 'yyyy-MM-dd');\n  }\n  const s = String(v).trim()\n    .replace(/\\./g, '-')\n    .replace(/\\//g, '-')\n    .replace(/\\s+/g, '')\n    .replace(/-$/, '');\n  const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return '';\n  return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');\n}\n\nfunction toNum(v) {\n  if (typeof v === 'number') return isFinite(v) ? v : 0;\n  if (v === null || v === undefined || v === '') return 0;\n  const cleaned = String(v).replace(/[,\uc6d0%\\s\u20a9]/g, '').trim();\n  const n = Number(cleaned);\n  return isFinite(n) ? n : 0;\n}\n\nfunction findHeaderIndex(headers, candidates) {\n  const norm = headers.map(h => String(h || '').replace(/\\s+/g, '').toLowerCase());\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    const exact = norm.indexOf(target);\n    if (exact !== -1) return exact;\n  }\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    for (let j = 0; j < norm.length; j++) {\n      if (norm[j] && norm[j].indexOf(target) !== -1) return j;\n    }\n  }\n  return -1;\n}\n\nfunction readConfigMap() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n  const lastRow = sh.getLastRow();\n  const map = {};\n  if (lastRow <= 1) return map;\n  const colCount = Math.max(8, Math.min(SYSTEM_TABS.config.headers.length, sh.getLastColumn()));\n  const rows = sh.getRange(2, 1, lastRow - 1, colCount).getValues();\n  rows.forEach(r => {\n    const name = String(r[0] || '').trim();\n    const tab = String(r[1] || name).trim();\n    if (!tab) return;\n    map[tab] = {\n      name: name || tab,\n      tabName: tab,\n      targetRoas: toNum(r[2]) || DEFAULT_TARGET_ROAS,\n      dailyBudget: toNum(r[3]) || 0,\n      manager: String(r[4] || '').trim(),\n      status: String(r[5] || '\ud65c\uc131').trim() || '\ud65c\uc131',\n      alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',\n      memo: String(r[7] || '').trim(),\n      customerId: r.length > 8 ? String(r[8] || '').replace(/[^\\d]/g, '').trim() : '',\n      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false,\n      group: r.length > 10 ? String(r[10] || '').trim() : '',\n      bizmoney: r.length > 11 && r[11] !== '' ? toNum(r[11]) : null\n    };\n  });\n  return map;\n}\n\nfunction readClientSheetRows(sh, days, startCut, endCut) {\n  const lastRow = sh.getLastRow();\n  const lastCol = sh.getLastColumn();\n  if (lastRow <= 1 || lastCol < 5) return [];\n\n  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 25)).getValues();\n  // Detect header row within first 5 rows (handles Naver CSV title row)\n  let headerIdx = 0;\n  for (let i = 0; i < Math.min(5, allVals.length); i++) {\n    const joined = allVals[i].join(' ');\n    if (joined.indexOf('\ucea0\ud398\uc778') !== -1 || joined.indexOf('\ub178\ucd9c') !== -1 || joined.indexOf('\ud074\ub9ad') !== -1) {\n      headerIdx = i;\n      break;\n    }\n  }\n  const headers = allVals[headerIdx];\n  const iDate = findHeaderIndex(headers, ['\ub0a0\uc9dc', '\uc77c\ubcc4', '\uc77c\uc790', 'date']);\n  const iType = findHeaderIndex(headers, ['\ucea0\ud398\uc778\uc720\ud615', '\uc720\ud615', '\ub9e4\uccb4\uad6c\ubd84', 'type']);\n  const iCamp = findHeaderIndex(headers, ['\ucea0\ud398\uc778', '\ucea0\ud398\uc778\uba85', 'campaign']);\n  const iGrp  = findHeaderIndex(headers, ['\uad11\uace0\uadf8\ub8f9', '\uad11\uace0\uadf8\ub8f9\uba85', '\uadf8\ub8f9', 'adgroup']);\n  const iImp  = findHeaderIndex(headers, ['\ub178\ucd9c\uc218', '\ub178\ucd9c', 'impressions']);\n  const iClk  = findHeaderIndex(headers, ['\ud074\ub9ad\uc218', '\ud074\ub9ad', 'clicks']);\n  const iCost = findHeaderIndex(headers, ['\ucd1d\ube44\uc6a9', '\ucd1d\ube44\uc6a9(vat\ud3ec\ud568,\uc6d0)', '\ube44\uc6a9', '\uad11\uace0\ube44', 'cost']);\n  const iConv = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\uc218', '\uad6c\ub9e4\uc804\ud658\uc218', '\uc804\ud658\uc218', 'conversions']);\n  const iRev  = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561', '\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc804\ud658\ub9e4\ucd9c\uc561', '\ub9e4\ucd9c\uc561', 'revenue']);\n\n  if (iDate === -1 || iCost === -1) return [];\n\n  const rows = [];\n  const dateSet = {};\n  for (let i = headerIdx + 1; i < allVals.length; i++) {\n    const r = allVals[i];\n    const d = normDate(r[iDate]);\n    if (!d) continue;\n    dateSet[d] = true;\n    rows.push([\n      d,\n      iType !== -1 ? String(r[iType] || '').trim() : '',\n      iCamp !== -1 ? String(r[iCamp] || '').trim() : '',\n      iGrp !== -1 ? String(r[iGrp] || '').trim() : '',\n      iImp !== -1 ? toNum(r[iImp]) : 0,\n      iClk !== -1 ? toNum(r[iClk]) : 0,\n      iCost !== -1 ? toNum(r[iCost]) : 0,\n      iConv !== -1 ? toNum(r[iConv]) : 0,\n      iRev !== -1 ? toNum(r[iRev]) : 0\n    ]);\n  }\n\n  if (!rows.length) return [];\n  const dates = Object.keys(dateSet).sort();\n  let minD = startCut || '';\n  if (!minD && days > 0) {\n    const cutIdx = Math.max(0, dates.length - days);\n    minD = dates[cutIdx];\n  }\n  const maxD = endCut || dates[dates.length - 1];\n  return rows.filter(r => (!minD || r[0] >= minD) && (!maxD || r[0] <= maxD));\n}\n\nfunction readCalendar() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.calendar.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      date: normDate(r[1]),\n      client: String(r[2] || '\uc804\uccb4').trim(),\n      title: String(r[3] || '').trim(),\n      category: String(r[4] || '\uae30\ud0c0').trim(),\n      assignee: String(r[5] || '').trim(),\n      isDone: String(r[6]).toUpperCase() === 'TRUE',\n      doneBy: String(r[7] || '').trim(),\n      doneAt: String(r[8] || '').trim(),\n      memo: String(r[9] || '').trim()\n    }));\n}\n\nfunction readAlerts() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      createdAt: String(r[1] || ''),\n      date: normDate(r[2]),\n      client: String(r[3] || '\uc804\uccb4'),\n      severity: String(r[4] || 'info'),\n      title: String(r[5] || ''),\n      body: String(r[6] || ''),\n      read: String(r[7]).toUpperCase() === 'TRUE'\n    }))\n    .reverse();\n}\n\nfunction buildMetaAndData(days, includeRows) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  const configMap = readConfigMap();\n  const sheets = ss.getSheets();\n  const clients = [];\n  const rowsByClient = {};\n  const allDatesSet = {};\n  let totalRows = 0;\n\n  sheets.forEach(sh => {\n    const tabName = sh.getName();\n    if (!isClientTab(tabName)) return;\n    const rows = readClientSheetRows(sh, days || 90, '', '');\n    const dSet = {};\n    rows.forEach(r => { dSet[r[0]] = true; allDatesSet[r[0]] = true; });\n    const dates = Object.keys(dSet).sort();\n    const cfg = configMap[tabName] || {\n      name: tabName,\n      tabName,\n      targetRoas: DEFAULT_TARGET_ROAS,\n      dailyBudget: 0,\n      manager: '',\n      status: '\ud65c\uc131',\n      alertEnabled: true,\n      memo: ''\n    };\n    clients.push({\n      tabName,\n      name: cfg.name || tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cfg.customerId),\n      customerIdMasked: cfg.customerId ? ('****' + String(cfg.customerId).slice(-4)) : '',\n      rowCount: rows.length,\n      dateCount: dates.length,\n      minDate: dates[0] || '',\n      maxDate: dates[dates.length - 1] || ''\n    });\n    totalRows += rows.length;\n    if (includeRows) rowsByClient[tabName] = rows;\n  });\n\n  const configClients = Object.values(configMap).map(cfg => {\n    const hasSheet = Boolean(ss.getSheetByName(cfg.tabName));\n    const cid = String(cfg.customerId || '');\n    return {\n      tabName: cfg.tabName,\n      name: cfg.name || cfg.tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cid),\n      customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',\n      hasSheet\n    };\n  });\n\n  const allDates = Object.keys(allDatesSet).sort();\n  return {\n    spreadsheetTitle: ss.getName(),\n    spreadsheetUrl: ss.getUrl(),\n    updatedAt: Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),\n    totalRows,\n    minDate: allDates[0] || '',\n    maxDate: allDates[allDates.length - 1] || '',\n    dates: allDates,\n    clients,\n    configClients,\n    rowsByClient: includeRows ? rowsByClient : undefined\n  };\n}\n\nfunction summarizeDay(rows, dateStr) {\n  let imp = 0, click = 0, cost = 0, conv = 0, rev = 0;\n  rows.forEach(r => {\n    if (r[0] !== dateStr) return;\n    imp += r[4]; click += r[5]; cost += r[6]; conv += r[7]; rev += r[8];\n  });\n  return {\n    imp, click, cost, conv, rev,\n    roas: cost > 0 ? (rev / cost) * 100 : 0,\n    ctr: imp > 0 ? (click / imp) * 100 : 0,\n    cpc: click > 0 ? cost / click : 0\n  };\n}\n\nfunction detectIssuesFromData(bundle) {\n  const issues = [];\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const todayMs = new Date(todayStr + 'T00:00:00+09:00').getTime();\n\n  bundle.clients.forEach(c => {\n    if (c.status !== '\ud65c\uc131' || !c.alertEnabled) return;\n    const rows = (bundle.rowsByClient && bundle.rowsByClient[c.tabName]) || [];\n    if (!rows.length) {\n      issues.push({\n        client: c.name, severity: 'warning', date: todayStr,\n        title: '\ub370\uc774\ud130 \uc5c6\uc74c',\n        body: `${c.tabName} \ud0ed\uc5d0 \uc778\uc2dd \uac00\ub2a5\ud55c \uad11\uace0 \ub370\uc774\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.`\n      });\n      return;\n    }\n\n    const dates = Array.from(new Set(rows.map(r => r[0]))).sort();\n    const latestDate = dates[dates.length - 1];\n    const prevDate = dates.length > 1 ? dates[dates.length - 2] : '';\n\n    // Stale data check (> 2 days old)\n    const latestMs = new Date(latestDate + 'T00:00:00+09:00').getTime();\n    const diffDays = Math.floor((todayMs - latestMs) / 86400000);\n    if (diffDays >= 2) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ub370\uc774\ud130 \ubbf8\uac31\uc2e0 (${diffDays}\uc77c \uacbd\uacfc)`,\n        body: `\ucd5c\uadfc \ub370\uc774\ud130\uac00 ${latestDate} \uae30\uc900\uc785\ub2c8\ub2e4. \uc2dc\ud2b8 \uc5c5\ub370\uc774\ud2b8 \uc5ec\ubd80\ub97c \ud655\uc778\ud558\uc138\uc694.`\n      });\n    }\n\n    const cur = summarizeDay(rows, latestDate);\n    const prev = prevDate ? summarizeDay(rows, prevDate) : null;\n\n    if (cur.cost > 0 && cur.roas < c.targetRoas * 0.8) {\n      issues.push({\n        client: c.name, severity: 'critical', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ud06c\uac8c \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \ube44\uc6a9 ${Math.round(cur.cost).toLocaleString()}\uc6d0, \ub9e4\ucd9c ${Math.round(cur.rev).toLocaleString()}\uc6d0`\n      });\n    } else if (cur.cost > 0 && cur.roas < c.targetRoas) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \uc804\uc77c \ube44\uc6a9 \ub300\ube44 \ub9e4\ucd9c \ud6a8\uc728 \uc810\uac80\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.`\n      });\n    }\n\n    if (prev && prev.cost > 0) {\n      const costChg = ((cur.cost - prev.cost) / prev.cost) * 100;\n      if (costChg >= 30) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 \ube44\uc6a9 \uae09\uc99d (+${Math.round(costChg)}%)`,\n          body: `${Math.round(prev.cost).toLocaleString()}\uc6d0 \u2192 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n        });\n      }\n      if (prev.roas > 0 && ((cur.roas - prev.roas) / prev.roas) * 100 <= -25) {\n        issues.push({\n          client: c.name, severity: 'critical', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 ROAS \uae09\ub77d (${Math.round(prev.roas)}% \u2192 ${Math.round(cur.roas)}%)`,\n          body: `\uc804\ud658\uc218 ${prev.conv}\uac74 \u2192 ${cur.conv}\uac74`\n        });\n      }\n    }\n\n    if (c.dailyBudget > 0 && cur.cost > c.dailyBudget * 1.15) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\uc77c\uc608\uc0b0 \ucd08\uacfc \uc9d1\ud589 (${Math.round((cur.cost / c.dailyBudget) * 100)}%)`,\n        body: `\uc124\uc815 \uc77c\uc608\uc0b0 ${Math.round(c.dailyBudget).toLocaleString()}\uc6d0 / \uc9d1\ud589 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n      });\n    }\n\n    // Campaign zero conversion warning\n    const campMap = {};\n    rows.filter(r => r[0] === latestDate).forEach(r => {\n      const key = r[2] || '\uae30\ud0c0';\n      if (!campMap[key]) campMap[key] = { cost: 0, conv: 0 };\n      campMap[key].cost += r[6];\n      campMap[key].conv += r[7];\n    });\n    Object.keys(campMap).forEach(camp => {\n      const v = campMap[camp];\n      if (v.cost >= 100000 && v.conv === 0) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `${camp} \ucea0\ud398\uc778 \ubb34\uc804\ud658`,\n          body: `\ube44\uc6a9 ${Math.round(v.cost).toLocaleString()}\uc6d0 \uc9d1\ud589 \ub300\ube44 \uad6c\ub9e4 \uc804\ud658 0\uac74`\n        });\n      }\n    });\n  });\n\n  return issues;\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    const action = p.action || 'bundle';\n    const days = Math.min(180, Math.max(7, Number(p.days) || 60));\n\n    if (action === 'meta') {\n      const meta = buildMetaAndData(days, false);\n      return jsonOut(Object.assign({ ok: true }, meta));\n    }\n\n    if (action === 'sync_targets') {\n      if (!verifySyncSecret(p.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const cfgMap = readConfigMap();\n      const targets = Object.values(cfgMap).filter(c => c.autoSync && c.customerId && c.status !== '\uc77c\uc2dc\uc815\uc9c0');\n      return jsonOut({ ok: true, count: targets.length, targets });\n    }\n\n    if (action === 'calendar_get') {\n      return jsonOut({ ok: true, events: readCalendar() });\n    }\n\n    if (action === 'alerts_get') {\n      return jsonOut({ ok: true, alerts: readAlerts() });\n    }\n\n    if (action === 'client_rows') {\n      const clientTab = String(p.client || '').trim();\n      const ss = SpreadsheetApp.getActiveSpreadsheet();\n      const sh = ss.getSheetByName(clientTab);\n      if (!sh || !isClientTab(clientTab)) {\n        return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc2dc\ud2b8 \ud0ed\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: ' + clientTab });\n      }\n      const rows = readClientSheetRows(sh, days, p.start || '', p.end || '');\n      return jsonOut({ ok: true, client: clientTab, rows });\n    }\n\n    if (action === 'all_rows') {\n      const data = buildMetaAndData(days, true);\n      return jsonOut(Object.assign({ ok: true }, data));\n    }\n\n    if (action === 'issues') {\n      const data = buildMetaAndData(days, true);\n      const issues = detectIssuesFromData(data);\n      return jsonOut({ ok: true, date: data.maxDate, count: issues.length, issues });\n    }\n\n    // Default: full bootstrap bundle (single fast HTTP round-trip)\n    const data = buildMetaAndData(days, true);\n    const calendar = readCalendar();\n    const alerts = readAlerts();\n    const issues = detectIssuesFromData(data);\n    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues }, data));\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n\nfunction replaceRows(tabCfg, rows) {\n  const sh = getOrCreateSheet(tabCfg.name, tabCfg.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, tabCfg.headers.length).clearContent();\n  if (rows.length > 0) sh.getRange(2, 1, rows.length, tabCfg.headers.length).setValues(rows);\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const action = body.action || '';\n\n    if (action === 'calendar_save') {\n      const rows = (body.events || []).map(ev => [\n        ev.id || ('ev_' + Date.now()),\n        normDate(ev.date),\n        ev.client || '\uc804\uccb4',\n        ev.title || '',\n        ev.category || '\uae30\ud0c0',\n        ev.assignee || '',\n        Boolean(ev.isDone),\n        ev.doneBy || '',\n        ev.doneAt || '',\n        ev.memo || ''\n      ]);\n      replaceRows(SYSTEM_TABS.calendar, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'calendar_upsert') {\n      const ev = body.event || {};\n      const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n      const events = readCalendar();\n      const idx = events.findIndex(x => x.id === ev.id);\n      const record = {\n        id: ev.id || ('ev_' + Date.now()),\n        date: normDate(ev.date),\n        client: ev.client || '\uc804\uccb4',\n        title: ev.title || '',\n        category: ev.category || '\uae30\ud0c0',\n        assignee: ev.assignee || '',\n        isDone: Boolean(ev.isDone),\n        doneBy: ev.doneBy || '',\n        doneAt: ev.doneAt || '',\n        memo: ev.memo || ''\n      };\n      if (idx >= 0) events[idx] = record; else events.push(record);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, event: record, count: events.length });\n    }\n\n    if (action === 'calendar_delete') {\n      const targetId = String(body.id || '');\n      const events = readCalendar().filter(x => x.id !== targetId);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, count: events.length });\n    }\n\n    if (action === 'alert_ack') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const lastRow = sh.getLastRow();\n      if (lastRow <= 1) return jsonOut({ ok: true, updated: 0 });\n      const vals = sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getValues();\n      const targetId = body.id ? String(body.id) : '';\n      let updated = 0;\n      vals.forEach(r => {\n        if (!targetId || String(r[0]) === targetId) {\n          if (String(r[7]).toUpperCase() !== 'TRUE') {\n            r[7] = true;\n            updated++;\n          }\n        }\n      });\n      sh.getRange(2, 1, vals.length, SYSTEM_TABS.alerts.headers.length).setValues(vals);\n      return jsonOut({ ok: true, updated });\n    }\n\n    if (action === 'config_save') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existing = readConfigMap();\n      (body.clients || []).forEach(c => {\n        if (!c || !c.tabName) return;\n        const prev = existing[c.tabName] || {};\n        const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\\d]/g, '') : String(prev.customerId || '');\n        existing[c.tabName] = {\n          name: c.name !== undefined ? String(c.name || c.tabName) : (prev.name || c.tabName),\n          tabName: String(c.tabName),\n          targetRoas: c.targetRoas !== undefined ? (toNum(c.targetRoas) || DEFAULT_TARGET_ROAS) : (prev.targetRoas || DEFAULT_TARGET_ROAS),\n          dailyBudget: c.dailyBudget !== undefined ? toNum(c.dailyBudget) : (prev.dailyBudget || 0),\n          manager: c.manager !== undefined ? String(c.manager || '') : (prev.manager || ''),\n          status: c.status !== undefined ? String(c.status || '\ud65c\uc131') : (prev.status || '\ud65c\uc131'),\n          alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),\n          memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),\n          customerId: cid,\n          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync),\n          group: c.group !== undefined ? String(c.group || '').trim() : String(prev.group || ''),\n          bizmoney: c.bizmoney !== undefined && c.bizmoney !== null ? toNum(c.bizmoney) : (prev.bizmoney !== undefined ? prev.bizmoney : null)\n        };\n      });\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName,\n        c.tabName,\n        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,\n        toNum(c.dailyBudget) || 0,\n        c.manager || '',\n        c.status || '\ud65c\uc131',\n        c.alertEnabled !== false,\n        c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '',\n        Boolean(c.autoSync),\n        c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'update_client_meta') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const tabName = String(body.tabName || '').trim();\n      const existing = readConfigMap();\n      if (!tabName || !existing[tabName]) return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc124\uc815 \uc5c6\uc74c: ' + tabName });\n      if (body.bizmoney !== undefined && body.bizmoney !== null) existing[tabName].bizmoney = toNum(body.bizmoney);\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName, c.tabName, toNum(c.targetRoas) || DEFAULT_TARGET_ROAS, toNum(c.dailyBudget) || 0,\n        c.manager || '', c.status || '\ud65c\uc131', c.alertEnabled !== false, c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '', Boolean(c.autoSync), c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, tabName, bizmoney: existing[tabName].bizmoney });\n    }\n\n    if (action === 'upsert_client_rows') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const tabName = String(body.tabName || body.client || '').trim();\n      if (!tabName || !isClientTab(tabName)) {\n        return jsonOut({ ok: false, error: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \uc5c5\uccb4 \ud0ed\uba85: ' + tabName });\n      }\n      const inRows = Array.isArray(body.rows) ? body.rows : [];\n      if (!inRows.length) return jsonOut({ ok: true, tabName, inserted: 0, updated: 0, totalRows: 0 });\n\n      const sh = getOrCreateSheet(tabName, AD_HEADERS);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const lastRow = sh.getLastRow();\n      const existing = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).getValues() : [];\n      const map = {};\n      existing.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const k = d + '|||' + String(r[1] || '') + '|||' + String(r[2] || '') + '|||' + String(r[3] || '');\n        map[k] = [d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), String(r[9] || nowStr)];\n      });\n      let inserted = 0, updated = 0;\n      inRows.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const type = String(r[1] || ''), camp = String(r[2] || ''), grp = String(r[3] || '');\n        const k = d + '|||' + type + '|||' + camp + '|||' + grp;\n        if (map[k]) updated++; else inserted++;\n        map[k] = [d, type, camp, grp, toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), nowStr];\n      });\n      const out = Object.values(map).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]));\n      if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).clearContent();\n      if (out.length > 0) sh.getRange(2, 1, out.length, AD_HEADERS.length).setValues(out);\n      return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });\n    }\n\n    if (action === 'merge_discovered_clients') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const incoming = Array.isArray(body.clients) ? body.clients : [];\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      // Ensure headers include CUSTOMER_ID, \uc790\ub3d9\uc218\uc9d1, \uadf8\ub8f9, \ube44\uc988\uba38\ub2c8\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existingMap = readConfigMap();\n      const existingIds = {};\n      Object.values(existingMap).forEach(c => { if (c.customerId) existingIds[String(c.customerId)] = true; });\n      const existingTabs = {};\n      Object.keys(existingMap).forEach(t => { existingTabs[t] = true; });\n\n      const toAppend = [];\n      let skipped = 0;\n      incoming.forEach(item => {\n        const cid = String(item.customerId || '').replace(/[^\\d]/g, '').trim();\n        if (!cid || existingIds[cid]) { skipped++; return; }\n        existingIds[cid] = true;\n        const rawLabel = String(item.name || item.loginId || ('\uc5c5\uccb4_' + cid)).trim().replace(/[\\\\/?*[\\]:]/g, '_').slice(0, 40);\n        let tabName = rawLabel || ('\uc5c5\uccb4_' + cid);\n        if (existingTabs[tabName] || !isClientTab(tabName)) tabName = `${rawLabel}_${cid.slice(-4)}`;\n        existingTabs[tabName] = true;\n        toAppend.push([\n          rawLabel || tabName,\n          tabName,\n          DEFAULT_TARGET_ROAS,\n          0,\n          '',\n          '\ud65c\uc131',\n          true,\n          item.memo || 'API \uc790\ub3d9 \ubc1c\uacac (\ub0b4 \uacc4\uc815\uc73c\ub85c \ub4f1\ub85d\ud558\uba74 \ub9e4\uc77c \uc790\ub3d9 \uc218\uc9d1)',\n          \"'\" + cid,\n          false,\n          '',\n          ''\n        ]);\n      });\n      if (toAppend.length > 0) {\n        sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, SYSTEM_TABS.config.headers.length).setValues(toAppend);\n      }\n      return jsonOut({ ok: true, added: toAppend.length, skipped, totalClients: Object.keys(existingIds).length });\n    }\n\n    if (action === 'log_sync_status') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n      const severity = String(body.severity || 'good');\n      const title = String(body.title || '\uc790\ub3d9 \uc218\uc9d1 \uc644\ub8cc');\n      const text = String(body.body || '');\n      sh.getRange(sh.getLastRow() + 1, 1, 1, SYSTEM_TABS.alerts.headers.length).setValues([[\n        'al_sync_' + Date.now(), nowStr, String(body.date || todayStr), '\uc790\ub3d9\uc218\uc9d1', severity, title, text, severity === 'good'\n      ]]);\n      return jsonOut({ ok: true });\n    }\n\n    return jsonOut({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uc694\uccad\uc785\ub2c8\ub2e4: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * \ub9e4\uc77c \uc544\uce68 \uc2dc\uac04 \uae30\ubc18 \ud2b8\ub9ac\uac70\uc6a9 \ud568\uc218\n * Apps Script [\ud2b8\ub9ac\uac70]\uc5d0\uc11c \ub9e4\uc77c \uc624\uc804 8~9\uc2dc \uc2e4\ud589\uc73c\ub85c \ub4f1\ub85d\ud558\uc138\uc694.\n */\nfunction sendMorningBriefingTrigger() {\n  const data = buildMetaAndData(30, true);\n  const issues = detectIssuesFromData(data);\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n\n  const newRows = [];\n  if (issues.length === 0) {\n    newRows.push(['al_' + Date.now(), nowStr, data.maxDate || todayStr, '\uc804\uccb4', 'good', '\uc804 \uc5c5\uccb4 \ud2b9\uc774 \uc774\uc288 \uc5c6\uc74c', '\ubaa8\ub4e0 \ud65c\uc131 \uc5c5\uccb4\uac00 \uc815\uc0c1 \ubc94\uc704 \ub0b4 \uc131\uacfc\uc785\ub2c8\ub2e4.', false]);\n  } else {\n    issues.slice(0, 30).forEach((it, idx) => {\n      newRows.push([\n        'al_' + Date.now() + '_' + idx,\n        nowStr,\n        it.date || todayStr,\n        it.client,\n        it.severity,\n        it.title,\n        it.body,\n        false\n      ]);\n    });\n  }\n  if (newRows.length) {\n    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, SYSTEM_TABS.alerts.headers.length).setValues(newRows);\n  }\n\n  // Optional: Calendar items due today\n  const todayEvents = readCalendar().filter(ev => ev.date === todayStr && !ev.isDone);\n  const critCount = issues.filter(i => i.severity === 'critical').length;\n  const warnCount = issues.filter(i => i.severity === 'warning').length;\n\n  const lines = [\n    `[DV REVI \uc544\uce68 \ube0c\ub9ac\ud551 \u00b7 ${todayStr}]`,\n    `\ub370\uc774\ud130 \uae30\uc900\uc77c: ${data.maxDate || '-'} | \uae34\uae09 ${critCount}\uac74 \u00b7 \uc8fc\uc758 ${warnCount}\uac74 | \uc624\ub298 \uc77c\uc815 ${todayEvents.length}\uac74`,\n    ''\n  ];\n  issues.slice(0, 10).forEach(i => {\n    const tag = i.severity === 'critical' ? '\ud83d\udea8' : (i.severity === 'warning' ? '\u26a0\ufe0f' : '\u2705');\n    lines.push(`${tag} [${i.client}] ${i.title} \u2014 ${i.body}`);\n  });\n  if (todayEvents.length) {\n    lines.push('', '\ud83d\udcc5 \uc624\ub298\uc758 \uc8fc\uc694 \uc77c\uc815:');\n    todayEvents.forEach(ev => lines.push(`- [${ev.client}] ${ev.title} (${ev.assignee || '\ubbf8\uc9c0\uc815'})`));\n  }\n  const summaryText = lines.join('\\n');\n\n  const props = PropertiesService.getScriptProperties();\n  const webhookUrl = props.getProperty('ALERT_WEBHOOK_URL');\n  if (webhookUrl) {\n    try {\n      UrlFetchApp.fetch(webhookUrl, {\n        method: 'post',\n        contentType: 'application/json',\n        payload: JSON.stringify({ text: summaryText, content: summaryText }),\n        muteHttpExceptions: true\n      });\n    } catch (err) {\n      Logger.log('Webhook error: ' + err);\n    }\n  }\n\n  const emailTo = props.getProperty('ALERT_EMAIL');\n  if (emailTo) {\n    try {\n      MailApp.sendEmail({\n        to: emailTo,\n        subject: `[DV REVI] ${todayStr} \uc544\uce68 \uc774\uc288 \ube0c\ub9ac\ud551 (\uae34\uae09 ${critCount} \u00b7 \uc8fc\uc758 ${warnCount})`,\n        body: summaryText\n      });\n    } catch (err) {\n      Logger.log('Email error: ' + err);\n    }\n  }\n}\n";
 
     const CATEGORY_META = {
       '보고':     { bg: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300', dot: 'bg-blue-500' },
@@ -941,8 +979,8 @@
       ], true);
       return {
         clients: [
-          { tabName: '샘플업체A', name: '샘플업체A', targetRoas: 350, dailyBudget: 450000, manager: '민수', status: '활성', alertEnabled: true, autoSync: false, hasSheet: true, memo: '주력 브랜드·쇼핑 안정 운영 중', rowCount: rowsA.length, minDate: dates[0], maxDate: dates[dates.length - 1] },
-          { tabName: '샘플업체B', name: '샘플업체B', targetRoas: 300, dailyBudget: 600000, manager: '서연', status: '활성', alertEnabled: true, autoSync: false, hasSheet: true, memo: '겨울 시즌 프로모션 집중 모니터링 중', rowCount: rowsB.length, minDate: dates[0], maxDate: dates[dates.length - 1] }
+          { tabName: '샘플업체A', name: '샘플업체A', targetRoas: 350, dailyBudget: 450000, manager: '민수', status: '활성', alertEnabled: true, autoSync: true, group: '운영', bizmoney: 1580000, hasSheet: true, memo: '주력 브랜드·쇼핑 안정 운영 중', rowCount: rowsA.length, minDate: dates[0], maxDate: dates[dates.length - 1] },
+          { tabName: '샘플업체B', name: '샘플업체B', targetRoas: 300, dailyBudget: 600000, manager: '서연', status: '활성', alertEnabled: true, autoSync: false, group: '', bizmoney: 420000, hasSheet: true, memo: '겨울 시즌 프로모션 집중 모니터링 중', rowCount: rowsB.length, minDate: dates[0], maxDate: dates[dates.length - 1] }
         ],
         rowsByClient: { '샘플업체A': rowsA, '샘플업체B': rowsB },
         dates,
@@ -978,6 +1016,10 @@
       hasConfigClients: false,
       cfgSearch: '',
       cfgFilter: 'all',
+      acctMode: 'mine',
+      acctGroup: '__ALL__',
+      acctChecked: new Set(),
+      customGroups: loadJson(STORAGE_KEYS.customGroups, ['운영']),
       issueFilter: 'all',
       rowsByClient: {},
       allDates: [],
@@ -1349,7 +1391,8 @@
       const cfgBadge = document.getElementById('navClientsCountBadge');
       if (cfgBadge) {
         const list = state.configClients.length ? state.configClients : state.clients;
-        cfgBadge.textContent = `${list.length}`;
+        const mineCnt = list.filter(c => c.autoSync).length;
+        cfgBadge.textContent = `${mineCnt}/${list.length}`;
       }
       if (window.dvDesktop && typeof window.dvDesktop.setUnread === 'function') window.dvDesktop.setUnread(unread + critWarn);
     }
@@ -1623,62 +1666,305 @@
       }).join('') || `<tr><td colspan="10" class="py-10 text-center text-ink-400">표시할 데이터가 없습니다.</td></tr>`;
     }
 
+    function getAllGroupNames() {
+      const list = state.configClients.length ? state.configClients : state.clients;
+      const set = new Set(state.customGroups || ['운영']);
+      list.forEach(c => { if (c.group && c.group.trim()) set.add(c.group.trim()); });
+      return Array.from(set);
+    }
+
+    async function saveClientConfigsNow(list, toastMsg = '') {
+      const byTab = {};
+      list.forEach(c => { byTab[c.tabName] = c; });
+      state.clients.forEach(c => {
+        if (byTab[c.tabName]) {
+          Object.assign(c, {
+            name: byTab[c.tabName].name,
+            targetRoas: byTab[c.tabName].targetRoas,
+            dailyBudget: byTab[c.tabName].dailyBudget,
+            manager: byTab[c.tabName].manager,
+            status: byTab[c.tabName].status,
+            autoSync: Boolean(byTab[c.tabName].autoSync),
+            group: byTab[c.tabName].group || ''
+          });
+        }
+      });
+      const map = {};
+      list.forEach(c => {
+        map[c.tabName] = {
+          name: c.name, targetRoas: c.targetRoas, dailyBudget: c.dailyBudget,
+          manager: c.manager, status: c.status, autoSync: Boolean(c.autoSync), group: c.group || ''
+        };
+      });
+      saveJson(STORAGE_KEYS.clientConfigs, map);
+      detectClientIssues();
+      renderAll();
+      if (state.sheetUrl) {
+        try {
+          const r = await postToSheet({ action: 'config_save', clients: list });
+          if (!r || !r.ok) throw new Error(r?.error || '저장 실패');
+          showToast(toastMsg || '구글 시트 _설정 탭에 저장했습니다.', 'success');
+        } catch (err) {
+          showToast('로컬에만 저장됨: ' + err.message, 'error');
+        }
+      } else {
+        showToast(toastMsg || '업체 설정을 저장했습니다.', 'success');
+      }
+    }
+
+    function openClientEditModal(tabName) {
+      const list = state.configClients.length ? state.configClients : state.clients;
+      const c = list.find(x => x.tabName === tabName);
+      if (!c) return;
+      document.getElementById('ceTabName').value = c.tabName;
+      document.getElementById('ceSubtitle').textContent = `탭: ${c.tabName}${c.customerIdMasked ? ' · ID ' + c.customerIdMasked : ''}`;
+      document.getElementById('ceName').value = c.name || c.tabName;
+      document.getElementById('ceGroup').value = c.group || '';
+      document.getElementById('ceManager').value = c.manager || '';
+      document.getElementById('ceRoas').value = c.targetRoas || 300;
+      document.getElementById('ceBudget').value = c.dailyBudget || 0;
+      document.getElementById('ceStatus').value = c.status === '일시정지' ? '일시정지' : '활성';
+      document.getElementById('ceAutoSync').checked = Boolean(c.autoSync);
+      document.getElementById('groupDatalist').innerHTML = getAllGroupNames().map(g => `<option value="${esc(g)}"></option>`).join('');
+      document.getElementById('modalClientEdit').classList.remove('hidden');
+    }
+
+    function getClientPeriodStats(tabName, targetRoas, dailyBudget, status) {
+      const rows = getClientRows(tabName);
+      if (!rows.length) return { hasData: false, cost: 0, rev: 0, roas: 0, statusKind: 'pending', statusLabel: '수집 대기' };
+      const latest = state.allDates[state.allDates.length - 1] || '';
+      const lastDayRows = latest ? rows.filter(r => r[0] === latest) : rows;
+      const dStats = aggRows(lastDayRows);
+      const pStats = aggRows(filterRange(rows, state.startB, state.endB));
+      const useStats = (pStats.cost > 0 || pStats.rev > 0) ? pStats : dStats;
+      let statusKind = 'good', statusLabel = '이상 없음';
+      if (status === '일시정지' || (dStats.cost === 0 && dStats.imp === 0)) {
+        statusKind = 'paused'; statusLabel = '광고 중단';
+      } else if (dailyBudget > 0 && dStats.cost >= dailyBudget * 0.95) {
+        statusKind = 'budget'; statusLabel = '예산 도달';
+      } else if (dStats.cost > 0 && dStats.roas < targetRoas * 0.8) {
+        statusKind = 'critical'; statusLabel = '확인 필요';
+      }
+      return { hasData: true, cost: useStats.cost, rev: useStats.rev, roas: useStats.roas, statusKind, statusLabel };
+    }
+
     function renderClientConfigEditor() {
       const list = state.configClients.length ? state.configClients : state.clients;
+      const mineList = list.filter(c => c.autoSync);
+      document.getElementById('acctMineCount').textContent = mineList.length;
+      document.getElementById('acctAllCount').textContent = list.length;
+
+      // Mode underline tabs
+      document.querySelectorAll('.acct-mode-btn').forEach(btn => {
+        const active = btn.dataset.acctMode === state.acctMode;
+        btn.classList.toggle('text-revi-600', active);
+        btn.classList.toggle('dark:text-revi-400', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-ink-500', !active);
+        btn.classList.toggle('dark:text-zinc-400', !active);
+        btn.classList.toggle('font-bold', !active);
+        const bar = btn.querySelector('.acct-bar');
+        if (bar) bar.classList.toggle('hidden', !active);
+      });
+
       const q = (state.cfgSearch || '').trim().toLowerCase();
-      const selectedCnt = list.filter(c => c.autoSync).length;
-      document.getElementById('cfgSelectedCount').textContent = `자동수집 ON ${selectedCnt} / 전체 ${list.length}개`;
-      document.querySelectorAll('.cfg-filter-btn').forEach(b => {
-        b.className = `cfg-filter-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${b.dataset.cfFilter === state.cfgFilter ? 'seg-active' : 'seg-inactive'}`;
-      });
+      const isMine = state.acctMode === 'mine';
+      const groups = getAllGroupNames();
 
-      const filtered = list.map((c, idx) => ({ c, idx })).filter(({ c }) => {
-        if (state.cfgFilter === 'on' && !c.autoSync) return false;
-        if (state.cfgFilter === 'off' && c.autoSync) return false;
-        if (state.cfgFilter === 'pending' && c.hasSheet !== false) return false;
-        if (q && !(`${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
+      // Second row: group tabs (mine) or helper chip (all)
+      const groupBar = document.getElementById('acctGroupBar');
+      if (isMine) {
+        const countByGroup = g => g === '__ALL__' ? mineList.length : (g === '__NONE__' ? mineList.filter(c => !c.group).length : mineList.filter(c => c.group === g).length);
+        const pillCls = active => active
+          ? 'h-7 px-3 rounded-lg text-xs font-bold bg-white dark:bg-ink-800 text-ink-900 dark:text-white shadow-sm border border-ink-200/80 dark:border-white/15 cursor-pointer'
+          : 'h-7 px-3 rounded-lg text-xs font-semibold text-ink-500 dark:text-zinc-400 hover:text-ink-900 dark:hover:text-white cursor-pointer';
+        groupBar.innerHTML = [
+          `<button type="button" data-grp="__ALL__" class="${pillCls(state.acctGroup === '__ALL__')}">전체 <span class="num opacity-70 ml-0.5">${countByGroup('__ALL__')}</span></button>`,
+          ...groups.map(g => `<button type="button" data-grp="${esc(g)}" class="${pillCls(state.acctGroup === g)}">${esc(g)} <span class="num opacity-70 ml-0.5">${countByGroup(g)}</span></button>`),
+          `<button type="button" data-grp="__NONE__" class="${pillCls(state.acctGroup === '__NONE__')}">미지정 <span class="num opacity-70 ml-0.5">${countByGroup('__NONE__')}</span></button>`,
+          `<button type="button" id="btnAddGroup" class="h-7 px-2.5 rounded-lg text-xs font-bold text-ink-500 hover:text-revi-600 dark:text-zinc-400 dark:hover:text-revi-400 cursor-pointer">+ 그룹</button>`
+        ].join('');
+        groupBar.querySelectorAll('[data-grp]').forEach(b => b.addEventListener('click', () => { state.acctGroup = b.dataset.grp; state.acctChecked.clear(); renderClientConfigEditor(); }));
+        const addBtn = document.getElementById('btnAddGroup');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => {
+            const gName = window.prompt('새 그룹 이름을 입력하세요 (예: 고려은단, 주력업체)');
+            const trimmed = String(gName || '').trim();
+            if (!trimmed) return;
+            if (!state.customGroups.includes(trimmed)) {
+              state.customGroups.push(trimmed);
+              saveJson(STORAGE_KEYS.customGroups, state.customGroups);
+            }
+            state.acctGroup = trimmed;
+            renderClientConfigEditor();
+          });
+        }
+      } else {
+        groupBar.innerHTML = `<span class="text-xs font-semibold text-ink-600 dark:text-zinc-300">전체 발견 계정 중 관리할 업체를 <b>내 계정</b>에 등록하면 매일 아침 자동으로 성과와 비즈머니를 수집합니다.</span>`;
+      }
 
-      const tbody = document.getElementById('clientConfigEditor');
-      tbody.innerHTML = filtered.map(({ c, idx }) => {
-        const statusPill = c.hasSheet === false
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">수집 대기</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">연결 완료</span>';
-        const rowBg = c.autoSync ? 'bg-revi-50/35 dark:bg-revi-500/[0.06]' : '';
-        return `<tr class="hover:bg-ink-50/80 dark:hover:bg-white/[0.03] ${rowBg}">
-          <td class="px-5 py-3">
-            <label class="dv-switch"><input data-ci="${idx}" data-cf="autoSync" type="checkbox" ${c.autoSync ? 'checked' : ''} /><span class="dv-switch-track"></span></label>
-          </td>
-          <td class="px-3 py-3">
-            <input data-ci="${idx}" data-cf="name" type="text" value="${esc(c.name)}" class="dv-input h-8 px-2.5 rounded-lg text-xs font-extrabold w-48" />
-            <div class="text-[10px] text-ink-400 mt-0.5">탭: ${esc(c.tabName)}</div>
-          </td>
-          <td class="px-3 py-3 num text-ink-500 dark:text-zinc-400">${c.customerIdMasked ? `<span class="px-2 py-0.5 rounded-md bg-ink-100 dark:bg-white/10 font-mono text-[11px]">${esc(c.customerIdMasked)}</span>` : '<span class="text-ink-300">-</span>'}</td>
-          <td class="px-3 py-3">${statusPill}</td>
-          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="targetRoas" type="number" value="${c.targetRoas}" class="dv-input h-8 px-2 rounded-lg w-20 text-right num" /></td>
-          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="dailyBudget" type="number" value="${c.dailyBudget || 0}" class="dv-input h-8 px-2 rounded-lg w-28 text-right num" /></td>
-          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="manager" type="text" value="${esc(c.manager || '')}" placeholder="담당자" class="dv-input h-8 px-2 rounded-lg w-24" /></td>
-          <td class="px-3 py-3">
-            <select data-ci="${idx}" data-cf="status" class="dv-input h-8 px-2 rounded-lg text-xs">
-              <option value="활성" ${c.status !== '일시정지' ? 'selected' : ''}>활성</option>
-              <option value="일시정지" ${c.status === '일시정지' ? 'selected' : ''}>일시정지</option>
+      // Filter rows
+      const baseList = isMine
+        ? mineList.filter(c => state.acctGroup === '__ALL__' || (state.acctGroup === '__NONE__' ? !c.group : c.group === state.acctGroup))
+        : list;
+      const filtered = baseList.filter(c => !q || `${c.name} ${c.tabName} ${c.customerIdMasked || ''} ${c.manager || ''} ${c.group || ''}`.toLowerCase().includes(q));
+
+      // Bulk bar
+      const checkedTabs = Array.from(state.acctChecked).filter(t => filtered.some(c => c.tabName === t));
+      const bulkBar = document.getElementById('acctBulkBar');
+      if (checkedTabs.length > 0) {
+        if (isMine) {
+          bulkBar.innerHTML = `
+            <span class="text-xs font-bold text-revi-600 dark:text-revi-400 num">${checkedTabs.length}개 선택</span>
+            <select id="bulkGroupSel" class="dv-input h-7 px-2 rounded-lg text-xs">
+              <option value="">그룹 이동...</option>
+              ${groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}
+              <option value="__CLEAR__">미지정</option>
             </select>
-          </td>
-          <td class="px-5 py-3 text-right">
-            ${c.hasSheet !== false ? `<button type="button" data-cfg-open="${esc(c.tabName)}" class="h-7 px-2.5 rounded-lg text-[11px] font-bold text-revi-600 dark:text-revi-400 bg-revi-50 dark:bg-revi-500/15 hover:bg-revi-100 cursor-pointer">성과 →</button>` : '<span class="text-[10.5px] text-ink-300">-</span>'}
-          </td>
-        </tr>`;
-      }).join('') || `<tr><td colspan="9" class="py-12 text-center text-xs text-ink-400">조건에 맞는 업체가 없습니다.</td></tr>`;
+            <button type="button" id="btnBulkRemoveMine" class="h-7 px-2.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">내 계정 제외</button>
+          `;
+          document.getElementById('bulkGroupSel').addEventListener('change', async e => {
+            const val = e.target.value; if (!val) return;
+            list.forEach(c => { if (checkedTabs.includes(c.tabName)) c.group = val === '__CLEAR__' ? '' : val; });
+            state.acctChecked.clear();
+            await saveClientConfigsNow(list, `${checkedTabs.length}개 계정 그룹을 변경했습니다.`);
+          });
+          document.getElementById('btnBulkRemoveMine').addEventListener('click', async () => {
+            list.forEach(c => { if (checkedTabs.includes(c.tabName)) c.autoSync = false; });
+            state.acctChecked.clear();
+            await saveClientConfigsNow(list, `${checkedTabs.length}개 계정을 내 계정에서 제외했습니다.`);
+          });
+        } else {
+          bulkBar.innerHTML = `
+            <span class="text-xs font-bold text-revi-600 dark:text-revi-400 num">${checkedTabs.length}개 선택</span>
+            <button type="button" id="btnBulkAddMine" class="h-7 px-3 rounded-lg text-[11px] font-bold bg-revi-500 hover:bg-revi-600 text-white cursor-pointer">+ 선택 계정 내 계정 등록</button>
+          `;
+          document.getElementById('btnBulkAddMine').addEventListener('click', async () => {
+            list.forEach(c => { if (checkedTabs.includes(c.tabName)) c.autoSync = true; });
+            state.acctChecked.clear();
+            await saveClientConfigsNow(list, `${checkedTabs.length}개 계정을 내 계정에 등록했습니다.`);
+          });
+        }
+      } else {
+        bulkBar.innerHTML = isMine
+          ? `<span class="text-[11px] text-ink-400">행 클릭: 상세 성과 · <b>설정</b>: 목표/그룹 편집</span>`
+          : `<span class="text-[11px] text-ink-400">우측 버튼으로 1클릭 등록·해제</span>`;
+      }
 
-      tbody.querySelectorAll('[data-ci][data-cf="autoSync"]').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const item = list[Number(chk.dataset.ci)];
-          if (item) item.autoSync = chk.checked;
-          document.getElementById('cfgSelectedCount').textContent = `자동수집 ON ${list.filter(x => x.autoSync).length} / 전체 ${list.length}개`;
+      // Table Head & Body
+      const thead = document.getElementById('acctTableHead');
+      const tbody = document.getElementById('clientConfigEditor');
+      const allChecked = filtered.length > 0 && filtered.every(c => state.acctChecked.has(c.tabName));
+
+      if (isMine) {
+        thead.innerHTML = `<tr>
+          <th class="px-5 py-3 w-10"><input id="acctCheckAll" type="checkbox" ${allChecked ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer" /></th>
+          <th class="px-2 py-3 font-bold">계정</th>
+          <th class="px-3 py-3 font-bold text-right">비즈머니</th>
+          <th class="px-3 py-3 font-bold text-right">총비용</th>
+          <th class="px-3 py-3 font-bold text-right">매출</th>
+          <th class="px-3 py-3 font-bold text-right">ROAS</th>
+          <th class="px-3 py-3 font-bold text-center">상태</th>
+          <th class="px-5 py-3 font-bold text-right">작업</th>
+        </tr>`;
+
+        // Summary totals row
+        let sumBm = 0, hasAnyBm = false, sumCost = 0, sumRev = 0;
+        const rowStats = filtered.map(c => {
+          const st = getClientPeriodStats(c.tabName, c.targetRoas, c.dailyBudget, c.status);
+          if (c.bizmoney !== null && c.bizmoney !== undefined) { sumBm += Number(c.bizmoney) || 0; hasAnyBm = true; }
+          sumCost += st.cost; sumRev += st.rev;
+          return { c, st };
         });
+        const sumRoas = sumCost > 0 ? (sumRev / sumCost) * 100 : 0;
+        const grpTitle = state.acctGroup === '__ALL__' ? '전체' : (state.acctGroup === '__NONE__' ? '미지정' : state.acctGroup);
+        const summaryRow = filtered.length ? `<tr class="bg-ink-50/60 dark:bg-white/[0.02] font-bold text-xs">
+          <td class="px-5 py-3"></td>
+          <td class="px-2 py-3 text-ink-800 dark:text-zinc-200">${esc(grpTitle)} <span class="text-ink-400 font-semibold ml-1 num">${filtered.length}개</span></td>
+          <td class="px-3 py-3 text-right num text-ink-800 dark:text-zinc-200">${hasAnyBm ? fmtWonExact(sumBm) : '-'}</td>
+          <td class="px-3 py-3 text-right num text-ink-800 dark:text-zinc-200">${fmtWonExact(sumCost)}</td>
+          <td class="px-3 py-3 text-right num text-ink-800 dark:text-zinc-200">${fmtWonExact(sumRev)}</td>
+          <td class="px-3 py-3 text-right num text-revi-600 dark:text-revi-400">${sumCost > 0 ? fmtPct(sumRoas, 1) : '-'}</td>
+          <td class="px-3 py-3"></td>
+          <td class="px-5 py-3"></td>
+        </tr>` : '';
+
+        const statusBadge = st => {
+          if (st.statusKind === 'critical') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">확인 필요</span>`;
+          if (st.statusKind === 'budget') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">예산 도달</span>`;
+          if (st.statusKind === 'paused') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-zinc-400">광고 중단</span>`;
+          if (st.statusKind === 'pending') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">수집 대기</span>`;
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">이상 없음</span>`;
+        };
+
+        tbody.innerHTML = summaryRow + (rowStats.map(({ c, st }) => `
+          <tr class="hover:bg-revi-50/40 dark:hover:bg-revi-500/[0.06] transition">
+            <td class="px-5 py-3.5"><input type="checkbox" data-acct-chk="${esc(c.tabName)}" ${state.acctChecked.has(c.tabName) ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer" /></td>
+            <td class="px-2 py-3.5 cursor-pointer" data-open-acct="${esc(c.tabName)}">
+              <div class="font-extrabold text-ink-900 dark:text-white flex items-center gap-1.5">
+                <span>${esc(c.name)}</span>
+                ${c.group ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-ink-100 dark:bg-white/10 text-ink-500 dark:text-zinc-400">${esc(c.group)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-ink-400 num mt-0.5">${c.customerIdMasked ? esc(c.customerIdMasked) + ' · ' : ''}${esc(c.tabName)}</div>
+            </td>
+            <td class="px-3 py-3.5 text-right num font-medium ${c.bizmoney !== null && c.bizmoney < 0 ? 'text-rose-600 font-bold' : ''}">${c.bizmoney !== null && c.bizmoney !== undefined ? fmtWonExact(c.bizmoney) : '-'}</td>
+            <td class="px-3 py-3.5 text-right num font-medium">${st.hasData ? fmtWonExact(st.cost) : '-'}</td>
+            <td class="px-3 py-3.5 text-right num font-semibold">${st.hasData ? fmtWonExact(st.rev) : '-'}</td>
+            <td class="px-3 py-3.5 text-right num font-extrabold ${st.hasData && st.roas >= c.targetRoas ? 'text-emerald-600 dark:text-emerald-400' : (st.hasData && st.cost > 0 ? 'text-rose-600 dark:text-rose-400' : '')}">${st.hasData ? fmtPct(st.roas, 1) : '-'}</td>
+            <td class="px-3 py-3.5 text-center">${statusBadge(st)}</td>
+            <td class="px-5 py-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-edit-acct="${esc(c.tabName)}" class="h-7 px-2.5 rounded-lg text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 text-ink-600 dark:text-zinc-300 cursor-pointer">설정</button>
+                ${st.hasData ? `<button type="button" data-open-acct="${esc(c.tabName)}" class="h-7 px-2.5 rounded-lg text-[11px] font-bold bg-revi-50 dark:bg-revi-500/15 text-revi-600 dark:text-revi-400 hover:bg-revi-100 cursor-pointer">성과 →</button>` : ''}
+              </div>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="8" class="py-14 text-center text-xs text-ink-400">아직 등록된 내 계정이 없습니다. 상단 <b>[전체 계정]</b> 탭에서 원하는 업체를 등록하세요!</td></tr>`);
+      } else {
+        thead.innerHTML = `<tr>
+          <th class="px-5 py-3 w-10"><input id="acctCheckAll" type="checkbox" ${allChecked ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer" /></th>
+          <th class="px-2 py-3 font-bold">계정</th>
+          <th class="px-3 py-3 font-bold">그룹</th>
+          <th class="px-3 py-3 font-bold text-center">데이터</th>
+          <th class="px-3 py-3 font-bold text-center">등록 상태</th>
+          <th class="px-5 py-3 font-bold text-right">작업</th>
+        </tr>`;
+        tbody.innerHTML = filtered.map(c => `
+          <tr class="hover:bg-ink-50/80 dark:hover:bg-white/[0.03] ${c.autoSync ? 'bg-revi-50/35 dark:bg-revi-500/[0.06]' : ''}">
+            <td class="px-5 py-3.5"><input type="checkbox" data-acct-chk="${esc(c.tabName)}" ${state.acctChecked.has(c.tabName) ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer" /></td>
+            <td class="px-2 py-3.5">
+              <div class="font-extrabold text-ink-900 dark:text-white">${esc(c.name)}</div>
+              <div class="text-[11px] text-ink-400 num mt-0.5">${c.customerIdMasked ? esc(c.customerIdMasked) + ' · ' : ''}${esc(c.tabName)}</div>
+            </td>
+            <td class="px-3 py-3.5 text-xs text-ink-500 dark:text-zinc-400">${esc(c.group || '미지정')}</td>
+            <td class="px-3 py-3.5 text-center">${c.hasSheet === false ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">수집 대기</span>' : '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">데이터 있음</span>'}</td>
+            <td class="px-3 py-3.5 text-center">${c.autoSync ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-revi-100 text-revi-700 dark:bg-revi-500/20 dark:text-revi-300">내 계정</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-zinc-400">미등록</span>'}</td>
+            <td class="px-5 py-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-toggle-mine="${esc(c.tabName)}" class="h-8 px-3 rounded-xl text-xs font-bold cursor-pointer ${c.autoSync ? 'border border-ink-200 dark:border-white/15 text-ink-600 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-600' : 'bg-revi-500 hover:bg-revi-600 text-white shadow-sm shadow-blue-600/20'}">${c.autoSync ? '해제' : '+ 내 계정 등록'}</button>
+              </div>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="6" class="py-12 text-center text-xs text-ink-400">검색 결과가 없습니다.</td></tr>`;
+      }
+
+      // Row bindings
+      const chkAll = document.getElementById('acctCheckAll');
+      if (chkAll) chkAll.addEventListener('change', () => {
+        filtered.forEach(c => chkAll.checked ? state.acctChecked.add(c.tabName) : state.acctChecked.delete(c.tabName));
+        renderClientConfigEditor();
       });
-      tbody.querySelectorAll('[data-cfg-open]').forEach(b => b.addEventListener('click', () => { state.selectedClient = b.dataset.cfgOpen; switchTab('detail'); }));
+      tbody.querySelectorAll('[data-acct-chk]').forEach(chk => chk.addEventListener('change', () => {
+        if (chk.checked) state.acctChecked.add(chk.dataset.acctChk); else state.acctChecked.delete(chk.dataset.acctChk);
+        renderClientConfigEditor();
+      }));
+      tbody.querySelectorAll('[data-open-acct]').forEach(el => el.addEventListener('click', () => {
+        if (getClientRows(el.dataset.openAcct).length) { state.selectedClient = el.dataset.openAcct; switchTab('detail'); }
+      }));
+      tbody.querySelectorAll('[data-edit-acct]').forEach(el => el.addEventListener('click', () => openClientEditModal(el.dataset.editAcct)));
+      tbody.querySelectorAll('[data-toggle-mine]').forEach(btn => btn.addEventListener('click', async () => {
+        const c = list.find(x => x.tabName === btn.dataset.toggleMine); if (!c) return;
+        c.autoSync = !c.autoSync;
+        await saveClientConfigsNow(list, c.autoSync ? `✓ '${c.name}'을(를) 내 계정에 등록했습니다.` : `'${c.name}'을(를) 내 계정에서 해제했습니다.`);
+      }));
     }
 
     function renderCalendar() {
@@ -1855,52 +2141,40 @@
         catch { showToast('복사 권한이 없습니다. 직접 드래그해 복사하세요.', 'error'); }
       });
 
-      // Client management tab controls
+      // Client management tab controls (내 계정 / 전체 계정)
       document.getElementById('inputCfgSearch').addEventListener('input', e => { state.cfgSearch = e.target.value; renderClientConfigEditor(); });
-      document.querySelectorAll('.cfg-filter-btn').forEach(b => b.addEventListener('click', () => { state.cfgFilter = b.dataset.cfFilter; renderClientConfigEditor(); }));
-      document.getElementById('btnCfgSelectAll').addEventListener('click', () => {
-        const list = state.configClients.length ? state.configClients : state.clients;
-        const q = (state.cfgSearch || '').trim().toLowerCase();
-        list.forEach(c => {
-          if (state.cfgFilter === 'on' && !c.autoSync) return;
-          if (state.cfgFilter === 'off' && c.autoSync) return;
-          if (state.cfgFilter === 'pending' && c.hasSheet !== false) return;
-          if (!q || `${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q)) c.autoSync = true;
-        });
+      document.querySelectorAll('.acct-mode-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.acctMode = btn.dataset.acctMode;
+        state.acctChecked.clear();
         renderClientConfigEditor();
-      });
-      document.getElementById('btnCfgClearAll').addEventListener('click', () => {
+      }));
+      document.getElementById('btnOpenSettingsFromAccts').addEventListener('click', () => openSettingsTab('sheet'));
+
+      // Client settings modal
+      const closeClientEdit = () => document.getElementById('modalClientEdit').classList.add('hidden');
+      document.getElementById('btnCloseClientEdit').addEventListener('click', closeClientEdit);
+      document.getElementById('btnCancelClientEdit').addEventListener('click', closeClientEdit);
+      document.getElementById('modalClientEdit').addEventListener('click', e => { if (e.target.id === 'modalClientEdit') closeClientEdit(); });
+      document.getElementById('formClientEdit').addEventListener('submit', async e => {
+        e.preventDefault();
         const list = state.configClients.length ? state.configClients : state.clients;
-        const q = (state.cfgSearch || '').trim().toLowerCase();
-        list.forEach(c => {
-          if (state.cfgFilter === 'on' && !c.autoSync) return;
-          if (state.cfgFilter === 'off' && c.autoSync) return;
-          if (state.cfgFilter === 'pending' && c.hasSheet !== false) return;
-          if (!q || `${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q)) c.autoSync = false;
-        });
-        renderClientConfigEditor();
-      });
-      document.getElementById('btnSaveClientConfigs').addEventListener('click', async () => {
-        const list = state.configClients.length ? state.configClients : state.clients;
-        document.querySelectorAll('[data-ci]').forEach(el => {
-          const c = list[Number(el.dataset.ci)]; if (!c) return;
-          const f = el.dataset.cf;
-          if (f === 'autoSync') c.autoSync = Boolean(el.checked);
-          else if (f === 'targetRoas' || f === 'dailyBudget') c[f] = Number(el.value) || 0;
-          else c[f] = el.value.trim();
-        });
-        const byTab = {}; list.forEach(c => { byTab[c.tabName] = c; });
-        state.clients.forEach(c => { if (byTab[c.tabName]) Object.assign(c, { name: byTab[c.tabName].name, targetRoas: byTab[c.tabName].targetRoas, dailyBudget: byTab[c.tabName].dailyBudget, manager: byTab[c.tabName].manager, status: byTab[c.tabName].status, autoSync: byTab[c.tabName].autoSync }); });
-        const map = {}; list.forEach(c => { map[c.tabName] = { name: c.name, targetRoas: c.targetRoas, dailyBudget: c.dailyBudget, manager: c.manager, status: c.status, autoSync: Boolean(c.autoSync) }; });
-        saveJson(STORAGE_KEYS.clientConfigs, map);
-        detectClientIssues(); renderAll();
-        if (state.sheetUrl) {
-          try {
-            const r = await postToSheet({ action: 'config_save', clients: list });
-            if (!r || !r.ok) throw new Error(r?.error || '저장 실패');
-            showToast(`구글 시트 _설정 탭에 저장했습니다 (자동수집 ON ${list.filter(x => x.autoSync).length}개).`, 'success');
-          } catch (err) { showToast('로컬에만 저장됨: ' + err.message, 'error'); }
-        } else showToast('업체 설정을 저장했습니다.', 'success');
+        const tabName = document.getElementById('ceTabName').value;
+        const c = list.find(x => x.tabName === tabName);
+        if (!c) return;
+        const grp = document.getElementById('ceGroup').value.trim();
+        c.name = document.getElementById('ceName').value.trim() || c.tabName;
+        c.group = grp;
+        c.manager = document.getElementById('ceManager').value.trim();
+        c.targetRoas = Number(document.getElementById('ceRoas').value) || 0;
+        c.dailyBudget = Number(document.getElementById('ceBudget').value) || 0;
+        c.status = document.getElementById('ceStatus').value;
+        c.autoSync = Boolean(document.getElementById('ceAutoSync').checked);
+        if (grp && !state.customGroups.includes(grp)) {
+          state.customGroups.push(grp);
+          saveJson(STORAGE_KEYS.customGroups, state.customGroups);
+        }
+        closeClientEdit();
+        await saveClientConfigsNow(list, `'${c.name}' 설정을 저장했습니다.`);
       });
 
       document.getElementById('chkMorningEnabled').addEventListener('change', e => { state.prefs.morningEnabled = e.target.checked; saveJson(STORAGE_KEYS.prefs, state.prefs); renderBriefing(); });

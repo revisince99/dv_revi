@@ -20,7 +20,7 @@
 const SYSTEM_TABS = {
   config: {
     name: '_설정',
-    headers: ['업체명', '시트탭명', '목표ROAS(%)', '일예산(원)', '담당자', '상태', '알림활성', '메모', 'CUSTOMER_ID', '자동수집']
+    headers: ['업체명', '시트탭명', '목표ROAS(%)', '일예산(원)', '담당자', '상태', '알림활성', '메모', 'CUSTOMER_ID', '자동수집', '그룹', '비즈머니']
   },
   calendar: {
     name: '_캘린더',
@@ -129,7 +129,9 @@ function readConfigMap() {
       alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',
       memo: String(r[7] || '').trim(),
       customerId: r.length > 8 ? String(r[8] || '').replace(/[^\d]/g, '').trim() : '',
-      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false
+      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false,
+      group: r.length > 10 ? String(r[10] || '').trim() : '',
+      bizmoney: r.length > 11 && r[11] !== '' ? toNum(r[11]) : null
     };
   });
   return map;
@@ -268,6 +270,11 @@ function buildMetaAndData(days, includeRows) {
       status: cfg.status,
       alertEnabled: cfg.alertEnabled,
       memo: cfg.memo,
+      group: cfg.group || '',
+      bizmoney: cfg.bizmoney,
+      autoSync: Boolean(cfg.autoSync),
+      hasCustomerId: Boolean(cfg.customerId),
+      customerIdMasked: cfg.customerId ? ('****' + String(cfg.customerId).slice(-4)) : '',
       rowCount: rows.length,
       dateCount: dates.length,
       minDate: dates[0] || '',
@@ -289,6 +296,8 @@ function buildMetaAndData(days, includeRows) {
       status: cfg.status,
       alertEnabled: cfg.alertEnabled,
       memo: cfg.memo,
+      group: cfg.group || '',
+      bizmoney: cfg.bizmoney,
       autoSync: Boolean(cfg.autoSync),
       hasCustomerId: Boolean(cid),
       customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',
@@ -566,6 +575,8 @@ function doPost(e) {
     }
 
     if (action === 'config_save') {
+      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);
+      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);
       const existing = readConfigMap();
       (body.clients || []).forEach(c => {
         if (!c || !c.tabName) return;
@@ -581,7 +592,9 @@ function doPost(e) {
           alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),
           memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),
           customerId: cid,
-          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync)
+          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync),
+          group: c.group !== undefined ? String(c.group || '').trim() : String(prev.group || ''),
+          bizmoney: c.bizmoney !== undefined && c.bizmoney !== null ? toNum(c.bizmoney) : (prev.bizmoney !== undefined ? prev.bizmoney : null)
         };
       });
       const rows = Object.values(existing).map(c => [
@@ -594,10 +607,30 @@ function doPost(e) {
         c.alertEnabled !== false,
         c.memo || '',
         c.customerId ? ("'" + c.customerId) : '',
-        Boolean(c.autoSync)
+        Boolean(c.autoSync),
+        c.group || '',
+        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''
       ]);
       replaceRows(SYSTEM_TABS.config, rows);
       return jsonOut({ ok: true, count: rows.length });
+    }
+
+    if (action === 'update_client_meta') {
+      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
+      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);
+      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);
+      const tabName = String(body.tabName || '').trim();
+      const existing = readConfigMap();
+      if (!tabName || !existing[tabName]) return jsonOut({ ok: false, error: '업체 설정 없음: ' + tabName });
+      if (body.bizmoney !== undefined && body.bizmoney !== null) existing[tabName].bizmoney = toNum(body.bizmoney);
+      const rows = Object.values(existing).map(c => [
+        c.name || c.tabName, c.tabName, toNum(c.targetRoas) || DEFAULT_TARGET_ROAS, toNum(c.dailyBudget) || 0,
+        c.manager || '', c.status || '활성', c.alertEnabled !== false, c.memo || '',
+        c.customerId ? ("'" + c.customerId) : '', Boolean(c.autoSync), c.group || '',
+        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''
+      ]);
+      replaceRows(SYSTEM_TABS.config, rows);
+      return jsonOut({ ok: true, tabName, bizmoney: existing[tabName].bizmoney });
     }
 
     if (action === 'upsert_client_rows') {
@@ -637,7 +670,7 @@ function doPost(e) {
       if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
       const incoming = Array.isArray(body.clients) ? body.clients : [];
       const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);
-      // Ensure headers include CUSTOMER_ID & 자동수집
+      // Ensure headers include CUSTOMER_ID, 자동수집, 그룹, 비즈머니
       sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);
       const existingMap = readConfigMap();
       const existingIds = {};
@@ -663,9 +696,11 @@ function doPost(e) {
           '',
           '활성',
           true,
-          item.memo || 'API 자동 발견 (수집하려면 자동수집을 TRUE로 변경)',
+          item.memo || 'API 자동 발견 (내 계정으로 등록하면 매일 자동 수집)',
           "'" + cid,
-          false
+          false,
+          '',
+          ''
         ]);
       });
       if (toAppend.length > 0) {
