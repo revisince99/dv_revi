@@ -1,0 +1,69 @@
+name: Build DV REVI Android App (.apk)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Android APK (release)
+        working-directory: android-app
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk DV-REVI.apk
+          ls -lh DV-REVI.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DV_REVI_Android_APK
+          path: android-app/DV-REVI.apk
+
+      - name: Publish to GitHub Release (android-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="android-latest"
+          NOTES="DV REVI 업체별 네이버 검색광고 성과 Galaxy/Android 앱 (.apk)
+
+          - https://revisince99.github.io/dv_revi/ 실시간 연동 (대시보드 업데이트 시 APK 재설치 없이 자동 반영)
+          - localStorage / IndexedDB 즉시 캐시 지원
+          - 외부 링크(구글 시트 · GitHub Actions 등)는 기본 브라우저로 자동 전환
+          - Android 뒤로 가기 버튼 WebView 탐색 지원
+
+          설치 방법 (갤럭시):
+          1. 아래 DV-REVI.apk 파일 다운로드
+          2. 파일 열기 → '출처를 알 수 없는 앱 설치' 허용 (최초 1회)
+          3. 설치 후 홈 화면의 DV REVI 아이콘 실행"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" android-app/DV-REVI.apk --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" android-app/DV-REVI.apk \
+              --title "DV REVI Android 앱 (.apk)" \
+              --notes "$NOTES"
+          fi
