@@ -205,12 +205,16 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
 
 
 def _extract_items(res) -> tuple[list, bool]:
-    """Handle both plain JSON list and Spring Page dict ({content, last, totalPages, totalElements})."""
+    """Handle both plain JSON list and paginated dict responses."""
     if isinstance(res, list):
         return res, True
     if isinstance(res, dict):
-        items = res.get("content") or res.get("data") or res.get("items") or []
-        if not isinstance(items, list):
+        items = None
+        for k in ("content", "data", "items", "list", "childAdAccounts", "adAccounts", "records", "results"):
+            if isinstance(res.get(k), list):
+                items = res.get(k)
+                break
+        if items is None:
             return [], True
         if "last" in res:
             return items, bool(res.get("last"))
@@ -238,6 +242,11 @@ def _fetch_paginated(uri: str, my_customer_id: str, api_key: str, secret_key: st
             params={"page": page, "size": size},
         )
         items, is_last = _extract_items(res)
+        if page == 0:
+            if isinstance(res, dict):
+                print(f"    [debug] {uri} page=0 keys={list(res.keys())} totalElements={res.get('totalElements')} totalPages={res.get('totalPages')} len={len(items)}")
+            else:
+                print(f"    [debug] {uri} page=0 type={type(res).__name__} len={len(items)}")
         if not items:
             break
         out.extend(items)
