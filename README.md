@@ -41,3 +41,14 @@ dv_revi/
    - 배포 주소: `https://revisince99.github.io/dv_revi/`
 4. **Windows 데스크톱 앱 (.exe)**
    - `main` 브랜치에 `desktop-app/` 변경이 반영되거나 GitHub Actions에서 `Build DV REVI Windows App (.exe)` 워크플로를 수동 실행하면 `DV-REVI-Setup.exe` / `DV-REVI-Portable.exe`가 Releases(`desktop-latest`)에 자동 업로드됩니다.
+5. **매일 아침 네이버 검색광고 데이터 자동 최신화 (30~40개 업체 일괄 수집)**
+   - [sync-naver-ads.yml](.github/workflows/sync-naver-ads.yml)이 매일 오전 **07:30 KST**(22:30 UTC)에 [sync_naver_ads.py](scripts/sync_naver_ads.py)를 실행해 최근 3일치(전환 소급 반영) 데이터를 각 업체 탭에 자동 `upsert` 합니다.
+   - **시트 설정 (`_설정` 탭)**:
+     - I열 `CUSTOMER_ID`에 광고주 숫자 ID 입력
+     - J열 `자동수집`을 `TRUE`로 설정한 업체만 수집 (수집할 30~40개 업체만 시트에서 관리, 저장소에 노출되지 않음)
+     - 아직 탭이 없는 업체도 자동으로 새 탭이 생성됩니다.
+   - **GitHub Secrets 등록** (`Settings → Secrets and variables → Actions`):
+     - `NAVER_API_KEY`: 운영/대행사 계정 액세스 라이선스
+     - `NAVER_SECRET_KEY`: 운영/대행사 계정 비밀키
+     - `GAS_WEBAPP_URL`: Apps Script 웹 앱 URL (`.../exec`)
+     - `SYNC_SECRET` *(선택)*: Apps Script 스크립트 속성에 동일 값을 넣으면 외부 무단 적재를 차단합니다.

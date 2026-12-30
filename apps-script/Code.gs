@@ -20,7 +20,7 @@
 const SYSTEM_TABS = {
   config: {
     name: '_설정',
-    headers: ['업체명', '시트탭명', '목표ROAS(%)', '일예산(원)', '담당자', '상태', '알림활성', '메모']
+    headers: ['업체명', '시트탭명', '목표ROAS(%)', '일예산(원)', '담당자', '상태', '알림활성', '메모', 'CUSTOMER_ID', '자동수집']
   },
   calendar: {
     name: '_캘린더',
@@ -32,9 +32,16 @@ const SYSTEM_TABS = {
   }
 };
 
+const AD_HEADERS = ['날짜', '캠페인유형', '캠페인', '광고그룹', '노출수', '클릭수', '총비용', '구매완료 전환수', '구매완료 전환매출액(원)', '업데이트일시'];
 const IGNORED_TAB_NAMES = ['사용안내', '가이드', 'guide', 'README', 'readme'];
 const DEFAULT_TARGET_ROAS = 300;
 const TIMEZONE = 'Asia/Seoul';
+
+function verifySyncSecret(supplied) {
+  const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');
+  if (!expected) return true; // Optional if not configured
+  return String(supplied || '') === String(expected);
+}
 
 function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
@@ -106,7 +113,8 @@ function readConfigMap() {
   const lastRow = sh.getLastRow();
   const map = {};
   if (lastRow <= 1) return map;
-  const rows = sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.config.headers.length).getValues();
+  const colCount = Math.max(8, Math.min(SYSTEM_TABS.config.headers.length, sh.getLastColumn()));
+  const rows = sh.getRange(2, 1, lastRow - 1, colCount).getValues();
   rows.forEach(r => {
     const name = String(r[0] || '').trim();
     const tab = String(r[1] || name).trim();
@@ -119,7 +127,9 @@ function readConfigMap() {
       manager: String(r[4] || '').trim(),
       status: String(r[5] || '활성').trim() || '활성',
       alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',
-      memo: String(r[7] || '').trim()
+      memo: String(r[7] || '').trim(),
+      customerId: r.length > 8 ? String(r[8] || '').replace(/[^\d]/g, '').trim() : '',
+      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false
     };
   });
   return map;
@@ -404,6 +414,13 @@ function doGet(e) {
       return jsonOut(Object.assign({ ok: true }, meta));
     }
 
+    if (action === 'sync_targets') {
+      if (!verifySyncSecret(p.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
+      const cfgMap = readConfigMap();
+      const targets = Object.values(cfgMap).filter(c => c.autoSync && c.customerId && c.status !== '일시정지');
+      return jsonOut({ ok: true, count: targets.length, targets });
+    }
+
     if (action === 'calendar_get') {
       return jsonOut({ ok: true, events: readCalendar() });
     }
@@ -529,18 +546,71 @@ function doPost(e) {
     }
 
     if (action === 'config_save') {
-      const rows = (body.clients || []).map(c => [
-        c.name || c.tabName,
-        c.tabName,
-        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,
-        toNum(c.dailyBudget) || 0,
-        c.manager || '',
-        c.status || '활성',
-        c.alertEnabled !== false,
-        c.memo || ''
-      ]);
+      const existing = readConfigMap();
+      const rows = (body.clients || []).map(c => {
+        const prev = existing[c.tabName] || {};
+        return [
+          c.name || c.tabName,
+          c.tabName,
+          toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,
+          toNum(c.dailyBudget) || 0,
+          c.manager || '',
+          c.status || '활성',
+          c.alertEnabled !== false,
+          c.memo || '',
+          c.customerId !== undefined ? String(c.customerId || '') : String(prev.customerId || ''),
+          c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync)
+        ];
+      });
       replaceRows(SYSTEM_TABS.config, rows);
       return jsonOut({ ok: true, count: rows.length });
+    }
+
+    if (action === 'upsert_client_rows') {
+      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
+      const tabName = String(body.tabName || body.client || '').trim();
+      if (!tabName || !isClientTab(tabName)) {
+        return jsonOut({ ok: false, error: '유효하지 않은 업체 탭명: ' + tabName });
+      }
+      const inRows = Array.isArray(body.rows) ? body.rows : [];
+      if (!inRows.length) return jsonOut({ ok: true, tabName, inserted: 0, updated: 0, totalRows: 0 });
+
+      const sh = getOrCreateSheet(tabName, AD_HEADERS);
+      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+      const lastRow = sh.getLastRow();
+      const existing = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).getValues() : [];
+      const map = {};
+      existing.forEach(r => {
+        const d = normDate(r[0]); if (!d) return;
+        const k = d + '|||' + String(r[1] || '') + '|||' + String(r[2] || '') + '|||' + String(r[3] || '');
+        map[k] = [d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), String(r[9] || nowStr)];
+      });
+      let inserted = 0, updated = 0;
+      inRows.forEach(r => {
+        const d = normDate(r[0]); if (!d) return;
+        const type = String(r[1] || ''), camp = String(r[2] || ''), grp = String(r[3] || '');
+        const k = d + '|||' + type + '|||' + camp + '|||' + grp;
+        if (map[k]) updated++; else inserted++;
+        map[k] = [d, type, camp, grp, toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), nowStr];
+      });
+      const out = Object.values(map).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]));
+      if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).clearContent();
+      if (out.length > 0) sh.getRange(2, 1, out.length, AD_HEADERS.length).setValues(out);
+      return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });
+    }
+
+    if (action === 'log_sync_status') {
+      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
+      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);
+      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+      const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');
+      const severity = String(body.severity || 'good');
+      const title = String(body.title || '자동 수집 완료');
+      const text = String(body.body || '');
+      sh.getRange(sh.getLastRow() + 1, 1, 1, SYSTEM_TABS.alerts.headers.length).setValues([[
+        'al_sync_' + Date.now(), nowStr, String(body.date || todayStr), '자동수집', severity, title, text, severity === 'good'
+      ]]);
+      return jsonOut({ ok: true });
     }
 
     return jsonOut({ ok: false, error: '지원하지 않는 요청입니다: ' + action });
