@@ -261,10 +261,20 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        <button id="btnSyncNow" type="button" title="시트 새로고침" class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">새로고침</span>
+        <button id="btnUpdateAvailable" type="button" title="새 버전으로 업데이트" class="hidden h-9 px-3 rounded-xl text-xs font-extrabold items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm animate-pulse cursor-pointer">
+          <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+          <span>새 버전 반영</span>
         </button>
+        <div class="inline-flex items-center rounded-xl bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 overflow-hidden">
+          <button id="btnSyncNow" type="button" title="시트 데이터 동기화 + 앱 최신 버전 확인" class="h-9 px-3 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-ink-50 dark:hover:bg-white/10 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">새로고침</span>
+          </button>
+          <button id="btnHardReload" type="button" title="캐시 비우고 앱 전체를 최신 버전으로 강제 새로고침" class="h-9 px-2.5 text-[11px] font-bold inline-flex items-center gap-1 border-l border-ink-200/80 dark:border-white/10 hover:bg-revi-50 dark:hover:bg-revi-500/15 text-revi-600 dark:text-revi-400 transition cursor-pointer">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">최신 버전</span>
+          </button>
+        </div>
         <button id="btnOpenBriefing" type="button" title="알림 센터" class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
           <i data-lucide="bell" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">알림</span>
@@ -865,6 +875,7 @@
     // ============================================================
     // 1. CONSTANTS, DEFAULT URL & EMBEDDED APPS SCRIPT TEMPLATE
     // ============================================================
+    const APP_VERSION = '2026-12-30.1';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
     const STORAGE_KEYS = {
       sheetUrl: 'dv_revi_sheet_url_v1',
@@ -1261,7 +1272,50 @@
       const [hh, mm] = String(state.prefs.morningTime || '09:00').split(':').map(Number);
       if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) sendMorningBriefingNotification(false);
     }
-    window.runBackgroundReviHeartbeat = async function () { if (state.sheetUrl) await fetchSheetBundle(true); checkMorningSchedule(); };
+    function forceReloadLatestApp() {
+      showToast('캐시를 비우고 최신 버전으로 다시 불러옵니다...');
+      if (window.dvDesktop && typeof window.dvDesktop.reloadApp === 'function') {
+        setTimeout(() => window.dvDesktop.reloadApp(), 180);
+        return;
+      }
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_t', String(Date.now()));
+        setTimeout(() => window.location.replace(u.toString()), 180);
+      } catch {
+        setTimeout(() => window.location.reload(), 180);
+      }
+    }
+
+    async function checkAppVersion(autoReload = false) {
+      if (window.location.protocol === 'file:') return false;
+      try {
+        const res = await fetch(`./version.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const info = await res.json();
+        const remoteVer = String(info && info.version || '').trim();
+        if (!remoteVer || remoteVer === APP_VERSION) return false;
+        const btn = document.getElementById('btnUpdateAvailable');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+          btn.title = `새 버전(${remoteVer})이 배포되었습니다. 클릭해 업데이트하세요.`;
+        }
+        if (autoReload) {
+          forceReloadLatestApp();
+          return true;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    window.runBackgroundReviHeartbeat = async function () {
+      if (state.sheetUrl) await fetchSheetBundle(true);
+      await checkAppVersion(false);
+      checkMorningSchedule();
+    };
 
     // ============================================================
     // 6. RENDERING
@@ -1768,7 +1822,13 @@
       document.querySelectorAll('.bf-stat-btn').forEach(b => b.addEventListener('click', () => { state.issueFilter = state.issueFilter === b.dataset.bfFilter ? 'all' : b.dataset.bfFilter; renderBriefing(); }));
       document.querySelectorAll('.issue-filter-btn').forEach(b => b.addEventListener('click', () => { state.issueFilter = b.dataset.if; renderBriefing(); }));
 
-      document.getElementById('btnSyncNow').addEventListener('click', () => fetchSheetBundle(false));
+      document.getElementById('btnSyncNow').addEventListener('click', async () => {
+        const hasNew = await checkAppVersion(true);
+        if (hasNew) return;
+        await fetchSheetBundle(false);
+      });
+      document.getElementById('btnHardReload').addEventListener('click', forceReloadLatestApp);
+      document.getElementById('btnUpdateAvailable').addEventListener('click', forceReloadLatestApp);
       document.getElementById('btnToggleDark').addEventListener('click', () => { state.prefs.dark = !state.prefs.dark; saveJson(STORAGE_KEYS.prefs, state.prefs); applyTheme(state.prefs.dark); });
       document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsTab('sheet'));
       document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.add('hidden'));
@@ -1898,8 +1958,10 @@
 
       if (state.sheetUrl) fetchSheetBundle(true); else loadDemoData();
       setInterval(checkMorningSchedule, 30000);
-      setInterval(() => { if (state.sheetUrl) fetchSheetBundle(true); }, 300000);
+      setInterval(() => { if (state.sheetUrl) fetchSheetBundle(true); checkAppVersion(false); }, 300000);
+      window.addEventListener('focus', () => checkAppVersion(false));
       checkMorningSchedule();
+      setTimeout(() => checkAppVersion(false), 4000);
     }
     init();
   </script>
