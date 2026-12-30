@@ -599,6 +599,47 @@ function doPost(e) {
       return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });
     }
 
+    if (action === 'merge_discovered_clients') {
+      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
+      const incoming = Array.isArray(body.clients) ? body.clients : [];
+      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);
+      // Ensure headers include CUSTOMER_ID & 자동수집
+      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);
+      const existingMap = readConfigMap();
+      const existingIds = {};
+      Object.values(existingMap).forEach(c => { if (c.customerId) existingIds[String(c.customerId)] = true; });
+      const existingTabs = {};
+      Object.keys(existingMap).forEach(t => { existingTabs[t] = true; });
+
+      const toAppend = [];
+      let skipped = 0;
+      incoming.forEach(item => {
+        const cid = String(item.customerId || '').replace(/[^\d]/g, '').trim();
+        if (!cid || existingIds[cid]) { skipped++; return; }
+        existingIds[cid] = true;
+        const rawLabel = String(item.name || item.loginId || ('업체_' + cid)).trim().replace(/[\\/?*[\]:]/g, '_').slice(0, 40);
+        let tabName = rawLabel || ('업체_' + cid);
+        if (existingTabs[tabName] || !isClientTab(tabName)) tabName = `${rawLabel}_${cid.slice(-4)}`;
+        existingTabs[tabName] = true;
+        toAppend.push([
+          rawLabel || tabName,
+          tabName,
+          DEFAULT_TARGET_ROAS,
+          0,
+          '',
+          '활성',
+          true,
+          item.memo || 'API 자동 발견 (수집하려면 자동수집을 TRUE로 변경)',
+          "'" + cid,
+          false
+        ]);
+      });
+      if (toAppend.length > 0) {
+        sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, SYSTEM_TABS.config.headers.length).setValues(toAppend);
+      }
+      return jsonOut({ ok: true, added: toAppend.length, skipped, totalClients: Object.keys(existingIds).length });
+    }
+
     if (action === 'log_sync_status') {
       if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '인증 실패 (SYNC_SECRET 불일치)' });
       const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);

@@ -204,6 +204,33 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
     return rows
 
 
+def discover_clients(my_customer_id: str, api_key: str, secret_key: str) -> list[dict]:
+    """List all client accounts granting access to the caller's own (내계정) account."""
+    res = naver_request(
+        "GET",
+        "/customer-links",
+        my_customer_id,
+        api_key,
+        secret_key,
+        params={"type": "MYCLIENTS"},
+    )
+    items = res if isinstance(res, list) else []
+    out = []
+    seen = set()
+    for it in items:
+        cid = str(it.get("clientCustomerId") or "").strip()
+        if not cid or cid in seen:
+            continue
+        seen.add(cid)
+        login_id = str(it.get("clientLoginId") or it.get("loginId") or "").strip()
+        desc = str(it.get("description") or "").strip()
+        role_id = it.get("roleId", "")
+        label = desc or login_id or f"업체_{cid}"
+        memo = f"API 자동 발견 (loginId: {login_id}, roleId: {role_id})" if login_id else f"API 자동 발견 (roleId: {role_id})"
+        out.append({"customerId": cid, "loginId": login_id, "name": label, "memo": memo})
+    return out
+
+
 def run_self_test() -> int:
     """Offline smoke test for HMAC signature and date range generation."""
     sig = make_signature("1700000000000", "GET", "/ncc/campaigns", "test-secret")
@@ -220,16 +247,47 @@ def main() -> int:
 
     api_key = os.environ.get("NAVER_API_KEY", "").strip()
     secret_key = os.environ.get("NAVER_SECRET_KEY", "").strip()
+    my_customer_id = os.environ.get("NAVER_CUSTOMER_ID", "").strip()
     gas_url = os.environ.get("GAS_WEBAPP_URL", "").strip()
     sync_secret = os.environ.get("SYNC_SECRET", "").strip()
     lookback_days = int(os.environ.get("LOOKBACK_DAYS", "3") or "3")
     target_date = os.environ.get("TARGET_DATE", "").strip() or None
     dry_run = os.environ.get("DRY_RUN", "").strip() == "1"
+    is_discover = "--discover" in sys.argv or os.environ.get("SYNC_MODE", "").strip().lower() == "discover"
 
     missing = [k for k, v in [("NAVER_API_KEY", api_key), ("NAVER_SECRET_KEY", secret_key), ("GAS_WEBAPP_URL", gas_url)] if not v]
+    if is_discover and not my_customer_id:
+        missing.append("NAVER_CUSTOMER_ID")
     if missing:
         print(f"ERROR: Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
         return 1
+
+    if is_discover:
+        print(f"[DV REVI] Discovering MYCLIENTS for own account (dry_run={dry_run})...")
+        clients = discover_clients(my_customer_id, api_key, secret_key)
+        print(f"Found {len(clients)} linked client account(s).")
+        if dry_run or not clients:
+            return 0
+        res = gas_post(gas_url, {
+            "action": "merge_discovered_clients",
+            "secret": sync_secret,
+            "clients": clients,
+        })
+        if not res.get("ok"):
+            print(f"ERROR: merge_discovered_clients failed: {res.get('error')}", file=sys.stderr)
+            return 1
+        print(f"[DV REVI] Discovery done | added={res.get('added', 0)} skipped={res.get('skipped', 0)} total={res.get('totalClients', 0)}")
+        try:
+            gas_post(gas_url, {
+                "action": "log_sync_status",
+                "secret": sync_secret,
+                "severity": "good",
+                "title": f"연결 업체 목록 자동 불러오기 완료 (신규 {res.get('added', 0)}건)",
+                "body": f"총 {len(clients)}개 연결 계정 확인 · 신규 {res.get('added', 0)}개 추가 (기본 자동수집=FALSE). `_설정` 탭에서 수집할 업체만 TRUE로 변경하세요.",
+            })
+        except Exception:
+            pass
+        return 0
 
     dates = target_dates(target_date, lookback_days)
     print(f"[DV REVI] Sync start | dates={dates[0]}..{dates[-1]} ({len(dates)}d) | dry_run={dry_run}")

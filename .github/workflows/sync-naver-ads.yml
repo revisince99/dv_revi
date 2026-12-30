@@ -6,12 +6,20 @@ on:
     - cron: '30 22 * * *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: '실행 모드 (discover: 전체 연결 업체 목록을 _설정 탭에 불러오기 / sync: TRUE 업체 성과 수집)'
+        required: true
+        default: 'sync'
+        type: choice
+        options:
+          - sync
+          - discover
       lookback_days:
-        description: '최근 며칠치 데이터를 갱신할까요? (기본 3일: 전환 소급 반영)'
+        description: '[sync 전용] 최근 며칠치 데이터를 갱신할까요? (기본 3일: 전환 소급 반영)'
         required: false
         default: '3'
       target_date:
-        description: '기준 종료일 (YYYY-MM-DD, 비워두면 어제 KST)'
+        description: '[sync 전용] 기준 종료일 (YYYY-MM-DD, 비워두면 어제 KST)'
         required: false
         default: ''
 
@@ -31,12 +39,14 @@ jobs:
       - name: Run Naver Ads collector self-test
         run: python3 scripts/sync_naver_ads.py --self-test
 
-      - name: Collect & upsert Naver Search Ads data
+      - name: Execute Naver Search Ads task
         env:
+          NAVER_CUSTOMER_ID: ${{ secrets.NAVER_CUSTOMER_ID }}
           NAVER_API_KEY: ${{ secrets.NAVER_API_KEY }}
           NAVER_SECRET_KEY: ${{ secrets.NAVER_SECRET_KEY }}
           GAS_WEBAPP_URL: ${{ secrets.GAS_WEBAPP_URL }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          SYNC_MODE: ${{ github.event.inputs.mode || 'sync' }}
           LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '3' }}
           TARGET_DATE: ${{ github.event.inputs.target_date || '' }}
         run: python3 scripts/sync_naver_ads.py
