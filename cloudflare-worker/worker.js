@@ -28,16 +28,17 @@ function parseAllowedOrigins(env) {
 function corsHeaders(env, request) {
   const list = parseAllowedOrigins(env);
   const reqOrigin = request.headers.get('Origin') || '';
+  const isLocalDev = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(reqOrigin);
   let allowOrigin = list[0] || 'https://revisince99.github.io';
   if (list.includes('*')) {
     allowOrigin = '*';
-  } else if (reqOrigin && list.includes(reqOrigin)) {
+  } else if (reqOrigin && (list.includes(reqOrigin) || isLocalDev)) {
     allowOrigin = reqOrigin;
   }
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Trigger-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Trigger-Key, Authorization',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
     'X-Content-Type-Options': 'nosniff',
@@ -120,6 +121,8 @@ const SCHEMA_STATEMENTS = [
     keyword TEXT DEFAULT '',
     post_url TEXT DEFAULT '',
     memo TEXT DEFAULT '',
+    owner_user_id INTEGER DEFAULT 0,
+    owner_name TEXT DEFAULT '',
     created_at TEXT DEFAULT '',
     updated_at TEXT DEFAULT ''
   )`,
@@ -133,17 +136,86 @@ const SCHEMA_STATEMENTS = [
     memo TEXT DEFAULT '',
     updated_at TEXT DEFAULT ''
   )`,
+  `CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    display_name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'member',
+    pw_salt TEXT NOT NULL,
+    pw_hash TEXT NOT NULL,
+    avatar_color TEXT NOT NULL DEFAULT '#E07A1F',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    last_login_at TEXT DEFAULT '',
+    created_at TEXT DEFAULT '',
+    updated_at TEXT DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    device_label TEXT DEFAULT '',
+    expires_at INTEGER NOT NULL,
+    created_at TEXT DEFAULT '',
+    last_seen_at TEXT DEFAULT ''
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions (user_id)`,
+  `CREATE TABLE IF NOT EXISTS user_settings (
+    user_id INTEGER PRIMARY KEY,
+    my_clients_json TEXT DEFAULT '[]',
+    client_overrides_json TEXT DEFAULT '{}',
+    prefs_json TEXT DEFAULT '{}',
+    custom_groups_json TEXT DEFAULT '["운영"]',
+    monthly_budgets_json TEXT DEFAULT '{}',
+    kw_defaults_json TEXT DEFAULT '{}',
+    theme TEXT DEFAULT '',
+    sidebar_pinned INTEGER DEFAULT 0,
+    view_scope TEXT DEFAULT 'mine',
+    updated_at TEXT DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_spend_rules (
+    user_id INTEGER NOT NULL,
+    tab_name TEXT NOT NULL,
+    excluded INTEGER DEFAULT 0,
+    split_n REAL DEFAULT 1,
+    excluded_types_json TEXT DEFAULT '[]',
+    campaign_rules_json TEXT DEFAULT '{}',
+    memo TEXT DEFAULT '',
+    updated_at TEXT DEFAULT '',
+    PRIMARY KEY (user_id, tab_name)
+  )`,
+  `CREATE TABLE IF NOT EXISTS calendar_events (
+    id TEXT PRIMARY KEY,
+    owner_user_id INTEGER DEFAULT 0,
+    owner_name TEXT DEFAULT '',
+    event_date TEXT NOT NULL DEFAULT '',
+    client TEXT DEFAULT '전체',
+    title TEXT NOT NULL DEFAULT '',
+    category TEXT DEFAULT '기타',
+    assignee TEXT DEFAULT '',
+    is_done INTEGER DEFAULT 0,
+    done_by TEXT DEFAULT '',
+    done_at TEXT DEFAULT '',
+    memo TEXT DEFAULT '',
+    updated_at TEXT DEFAULT ''
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_calendar_date ON calendar_events (event_date)`,
 ];
 
-async function ensureSchema(db) {
+let _schemaReady = false;
+
+async function ensureSchema(db, force = false) {
+  if (_schemaReady && !force) return;
   for (const sql of SCHEMA_STATEMENTS) {
     await db.prepare(sql).run();
   }
-  try {
-    await db.prepare(`ALTER TABLE clients ADD COLUMN customer_id TEXT DEFAULT ''`).run();
-  } catch (_) {
-    // Column already exists
+  const alters = [
+    `ALTER TABLE clients ADD COLUMN customer_id TEXT DEFAULT ''`,
+    `ALTER TABLE momcafe_tasks ADD COLUMN owner_user_id INTEGER DEFAULT 0`,
+    `ALTER TABLE momcafe_tasks ADD COLUMN owner_name TEXT DEFAULT ''`,
+  ];
+  for (const sql of alters) {
+    try { await db.prepare(sql).run(); } catch (_) { /* already exists */ }
   }
+  _schemaReady = true;
 }
 
 function nowIsoKst() {
@@ -166,6 +238,207 @@ async function runBatches(db, stmts, chunkSize = 80) {
   for (let i = 0; i < stmts.length; i += chunkSize) {
     await db.batch(stmts.slice(i, i + chunkSize));
   }
+}
+
+function bytesToHex(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i].toString(16).padStart(2, '0');
+  }
+  return out;
+}
+
+function hexToBytes(hex) {
+  const clean = String(hex || '').trim();
+  const arr = new Uint8Array(Math.floor(clean.length / 2));
+  for (let i = 0; i < arr.length; i++) {
+    arr[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16) || 0;
+  }
+  return arr;
+}
+
+function randomHex(byteLen = 32) {
+  const buf = new Uint8Array(byteLen);
+  crypto.getRandomValues(buf);
+  return bytesToHex(buf);
+}
+
+async function sha256Hex(input) {
+  const enc = new TextEncoder();
+  const digest = await crypto.subtle.digest('SHA-256', enc.encode(String(input || '')));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function hashPasswordPbkdf2(password, saltHex, iterations = 100000) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(String(password || '')),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: hexToBytes(saltHex),
+      iterations,
+      hash: 'SHA-256',
+    },
+    baseKey,
+    256
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+
+function safeJsonParse(raw, fallback) {
+  try {
+    const v = JSON.parse(String(raw || ''));
+    return v !== null && v !== undefined ? v : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function normalizeUsername(raw) {
+  return String(raw || '').trim().toLowerCase();
+}
+
+function parseUserSettingsRow(row) {
+  const r = row || {};
+  const myClients = safeJsonParse(r.my_clients_json, []);
+  const clientOverrides = safeJsonParse(r.client_overrides_json, {});
+  const prefs = safeJsonParse(r.prefs_json, {});
+  const customGroups = safeJsonParse(r.custom_groups_json, ['운영']);
+  const monthlyBudgets = safeJsonParse(r.monthly_budgets_json, {});
+  const kwDefaults = safeJsonParse(r.kw_defaults_json, {});
+  return {
+    myClients: Array.isArray(myClients) ? Array.from(new Set(myClients.map(String).filter(Boolean))) : [],
+    clientOverrides: (clientOverrides && typeof clientOverrides === 'object' && !Array.isArray(clientOverrides)) ? clientOverrides : {},
+    prefs: (prefs && typeof prefs === 'object' && !Array.isArray(prefs)) ? prefs : {},
+    customGroups: Array.isArray(customGroups) && customGroups.length ? Array.from(new Set(customGroups.map(String).filter(Boolean))) : ['운영'],
+    monthlyBudgets: (monthlyBudgets && typeof monthlyBudgets === 'object' && !Array.isArray(monthlyBudgets)) ? monthlyBudgets : {},
+    kwDefaults: (kwDefaults && typeof kwDefaults === 'object' && !Array.isArray(kwDefaults)) ? kwDefaults : {},
+    theme: String(r.theme || ''),
+    sidebarPinned: Number(r.sidebar_pinned) === 1,
+    viewScope: String(r.view_scope || 'mine') === 'team' ? 'team' : 'mine',
+    updatedAt: String(r.updated_at || ''),
+  };
+}
+
+async function getOrCreateUserSettings(db, userId) {
+  let row = await db.prepare(`SELECT * FROM user_settings WHERE user_id = ?`).bind(userId).first();
+  if (!row) {
+    const nowStr = nowIsoKst();
+    await db.prepare(`
+      INSERT INTO user_settings (user_id, my_clients_json, client_overrides_json, prefs_json, custom_groups_json, monthly_budgets_json, kw_defaults_json, theme, sidebar_pinned, view_scope, updated_at)
+      VALUES (?, '[]', '{}', '{}', '["운영"]', '{}', '{}', '', 0, 'mine', ?)
+    `).bind(userId, nowStr).run();
+    row = await db.prepare(`SELECT * FROM user_settings WHERE user_id = ?`).bind(userId).first();
+  }
+  return parseUserSettingsRow(row);
+}
+
+async function getTeamClientOwnersMap(db) {
+  const res = await db.prepare(`
+    SELECT u.id, u.username, u.display_name, u.role, u.avatar_color, u.is_active, u.last_login_at, u.created_at, s.my_clients_json
+    FROM users u
+    LEFT JOIN user_settings s ON s.user_id = u.id
+    ORDER BY u.id ASC
+  `).all();
+  const unionSet = new Set();
+  const ownersByTab = {};
+  const members = [];
+  for (const r of (res.results || [])) {
+    const list = safeJsonParse(r.my_clients_json, []);
+    const cleanList = Array.isArray(list) ? Array.from(new Set(list.map(String).filter(Boolean))) : [];
+    const active = Number(r.is_active) === 1;
+    const disp = String(r.display_name || r.username || '');
+    if (active) {
+      for (const tab of cleanList) {
+        unionSet.add(tab);
+        if (!ownersByTab[tab]) ownersByTab[tab] = [];
+        if (!ownersByTab[tab].includes(disp)) ownersByTab[tab].push(disp);
+      }
+    }
+    members.push({
+      id: Number(r.id),
+      username: String(r.username || ''),
+      displayName: disp,
+      role: String(r.role || 'member') === 'admin' ? 'admin' : 'member',
+      avatarColor: String(r.avatar_color || '#E07A1F'),
+      isActive: active,
+      clientCount: cleanList.length,
+      lastLoginAt: String(r.last_login_at || ''),
+      createdAt: String(r.created_at || ''),
+    });
+  }
+  return { unionSet, ownersByTab, members };
+}
+
+async function recomputeGlobalAutoSync(db) {
+  const info = await getTeamClientOwnersMap(db);
+  if (info.members.length === 0) return info;
+  await db.prepare(`UPDATE clients SET auto_sync = 0 WHERE auto_sync != 0`).run();
+  const tabs = Array.from(info.unionSet);
+  if (tabs.length > 0) {
+    const stmts = tabs.map(t => db.prepare(`UPDATE clients SET auto_sync = 1 WHERE tab_name = ?`).bind(t));
+    await runBatches(db, stmts, 80);
+  }
+  return info;
+}
+
+async function createSessionForUser(db, userId, remember = true, deviceLabel = '') {
+  const rawToken = randomHex(32);
+  const tokenHash = await sha256Hex(rawToken);
+  const ttlMs = (remember ? 30 : 2) * 86400 * 1000;
+  const expiresAt = Date.now() + ttlMs;
+  const nowStr = nowIsoKst();
+  // Clean up expired sessions opportunistically
+  await db.prepare(`DELETE FROM user_sessions WHERE expires_at < ?`).bind(Date.now()).run();
+  await db.prepare(`
+    INSERT INTO user_sessions (token_hash, user_id, device_label, expires_at, created_at, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(tokenHash, userId, String(deviceLabel || '').slice(0, 120), expiresAt, nowStr, nowStr).run();
+  await db.prepare(`UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?`).bind(nowStr, nowStr, userId).run();
+  return { token: rawToken, expiresAt };
+}
+
+async function authenticateRequest(request, env, db, triggerKey) {
+  const gotKey = String(request.headers.get('X-Trigger-Key') || '').trim();
+  if (triggerKey && gotKey && safeEqual(gotKey, triggerKey)) {
+    return { ok: true, mode: 'trigger_key', isAdmin: true, user: null, tokenHash: '' };
+  }
+  const authHdr = String(request.headers.get('Authorization') || '').trim();
+  const m = authHdr.match(/^Bearer\s+([a-fA-F0-9]{32,128})$/);
+  if (m && db) {
+    await ensureSchema(db);
+    const tokenHash = await sha256Hex(m[1]);
+    const row = await db.prepare(`
+      SELECT s.token_hash, s.expires_at, u.id, u.username, u.display_name, u.role, u.avatar_color, u.is_active
+      FROM user_sessions s
+      JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ?
+      LIMIT 1
+    `).bind(tokenHash).first();
+    if (row && Number(row.is_active) === 1 && Number(row.expires_at) > Date.now()) {
+      const role = String(row.role || 'member') === 'admin' ? 'admin' : 'member';
+      return {
+        ok: true,
+        mode: 'session',
+        isAdmin: role === 'admin',
+        tokenHash,
+        user: {
+          id: Number(row.id),
+          username: String(row.username || ''),
+          displayName: String(row.display_name || row.username || ''),
+          role,
+          avatarColor: String(row.avatar_color || '#E07A1F'),
+        },
+      };
+    }
+  }
+  return { ok: false, mode: 'none', isAdmin: false, user: null, tokenHash: '' };
 }
 
 const NAVER_API_BASE = 'https://api.searchad.naver.com';
@@ -480,6 +753,14 @@ export default {
       if (request.method !== 'GET') {
         return jsonResp({ ok: false, error: 'Method Not Allowed' }, 405, env, request);
       }
+      let hasUsers = false;
+      if (db) {
+        try {
+          await ensureSchema(db);
+          const cntRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users`).first();
+          hasUsers = Number(cntRow && cntRow.cnt) > 0;
+        } catch (_) {}
+      }
       return jsonResp({
         ok: true,
         service: 'dv-revi-sync-worker',
@@ -489,6 +770,8 @@ export default {
         keyRequired: Boolean(triggerKey),
         d1Configured: Boolean(db),
         naverConfigured: Boolean(naverApiKey && naverSecretKey),
+        authConfigured: true,
+        hasUsers,
         originRestricted: !parseAllowedOrigins(env).includes('*'),
       }, 200, env, request);
     }
@@ -498,13 +781,524 @@ export default {
       return jsonResp({ ok: false, error: '보안상 Worker Secret에 TRIGGER_KEY를 반드시 설정해야 합니다.' }, 500, env, request);
     }
 
-    const gotKey = String(request.headers.get('X-Trigger-Key') || '').trim();
-    if (!safeEqual(gotKey, triggerKey)) {
-      return jsonResp({ ok: false, error: '인증 키(TRIGGER_KEY)가 일치하지 않습니다.' }, 401, env, request);
+    // =========================================================
+    // Public Auth Endpoints (/auth/status, /auth/bootstrap, /auth/login)
+    // =========================================================
+    if (url.pathname === '/auth/status' && request.method === 'GET') {
+      if (!db) {
+        return jsonResp({ ok: false, error: 'D1 데이터베이스가 연결되지 않았습니다.' }, 500, env, request);
+      }
+      await ensureSchema(db);
+      const cntRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users`).first();
+      const userCount = Number(cntRow && cntRow.cnt) || 0;
+      return jsonResp({
+        ok: true,
+        d1Configured: true,
+        hasUsers: userCount > 0,
+        bootstrapRequired: userCount === 0,
+      }, 200, env, request);
+    }
+
+    if (url.pathname === '/auth/bootstrap' && request.method === 'POST') {
+      if (!db) {
+        return jsonResp({ ok: false, error: 'D1 데이터베이스가 연결되지 않았습니다.' }, 500, env, request);
+      }
+      await ensureSchema(db);
+      const cntRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users`).first();
+      if (Number(cntRow && cntRow.cnt) > 0) {
+        return jsonResp({ ok: false, error: '이미 관리자 계정이 생성되어 있습니다. 로그인 화면을 이용해 주세요.' }, 403, env, request);
+      }
+      const body = await request.json().catch(() => ({}));
+      const suppliedKey = String(body.triggerKey || request.headers.get('X-Trigger-Key') || '').trim();
+      if (!safeEqual(suppliedKey, triggerKey)) {
+        return jsonResp({ ok: false, error: '초기 관리자 인증키(TRIGGER_KEY)가 일치하지 않습니다.' }, 401, env, request);
+      }
+      const username = normalizeUsername(body.username);
+      const displayName = String(body.displayName || username).trim().slice(0, 40);
+      const password = String(body.password || '');
+      const avatarColor = /^#[0-9a-fA-F]{6}$/.test(String(body.avatarColor || '')) ? String(body.avatarColor) : '#E07A1F';
+      if (!/^[a-z0-9_.-]{2,30}$/.test(username)) {
+        return jsonResp({ ok: false, error: '아이디는 영문 소문자, 숫자, _, ., - 조합 2~30자로 입력해 주세요.' }, 400, env, request);
+      }
+      if (password.length < 4) {
+        return jsonResp({ ok: false, error: '비밀번호는 최소 4자 이상 입력해 주세요.' }, 400, env, request);
+      }
+
+      const saltHex = randomHex(16);
+      const pwHash = await hashPasswordPbkdf2(password, saltHex);
+      const nowStr = nowIsoKst();
+      const ins = await db.prepare(`
+        INSERT INTO users (username, display_name, role, pw_salt, pw_hash, avatar_color, is_active, last_login_at, created_at, updated_at)
+        VALUES (?, ?, 'admin', ?, ?, ?, 1, ?, ?, ?)
+      `).bind(username, displayName || username, saltHex, pwHash, avatarColor, nowStr, nowStr, nowStr).run();
+      const userId = Number(ins.meta && ins.meta.last_row_id ? ins.meta.last_row_id : 1);
+
+      // Migrate existing auto_sync=1 clients & overrides to initial admin
+      const autoRes = await db.prepare(`SELECT tab_name, grp, target_roas, daily_budget, status, alert_enabled FROM clients WHERE auto_sync = 1 ORDER BY name ASC`).all();
+      const myClients = [];
+      const clientOverrides = {};
+      for (const c of (autoRes.results || [])) {
+        const tab = String(c.tab_name || '').trim();
+        if (!tab) continue;
+        myClients.push(tab);
+        clientOverrides[tab] = {
+          group: String(c.grp || ''),
+          targetRoas: toNum(c.target_roas, 300),
+          dailyBudget: toNum(c.daily_budget, 0),
+          status: String(c.status || '활성'),
+          alertEnabled: Number(c.alert_enabled) !== 0,
+        };
+      }
+
+      const initSet = (body.initialSettings && typeof body.initialSettings === 'object') ? body.initialSettings : {};
+      const prefs = (initSet.prefs && typeof initSet.prefs === 'object') ? initSet.prefs : {};
+      const customGroups = Array.isArray(initSet.customGroups) && initSet.customGroups.length
+        ? Array.from(new Set(initSet.customGroups.map(String).filter(Boolean)))
+        : ['운영'];
+      const monthlyBudgets = (initSet.monthlyBudgets && typeof initSet.monthlyBudgets === 'object') ? initSet.monthlyBudgets : {};
+      const kwDefaults = (initSet.kwDefaults && typeof initSet.kwDefaults === 'object') ? initSet.kwDefaults : {};
+      const theme = String(initSet.theme || '');
+      const sidebarPinned = initSet.sidebarPinned ? 1 : 0;
+
+      await db.prepare(`
+        INSERT INTO user_settings (
+          user_id, my_clients_json, client_overrides_json, prefs_json,
+          custom_groups_json, monthly_budgets_json, kw_defaults_json,
+          theme, sidebar_pinned, view_scope, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'mine', ?)
+      `).bind(
+        userId,
+        JSON.stringify(myClients),
+        JSON.stringify(clientOverrides),
+        JSON.stringify(prefs),
+        JSON.stringify(customGroups),
+        JSON.stringify(monthlyBudgets),
+        JSON.stringify(kwDefaults),
+        theme,
+        sidebarPinned,
+        nowStr
+      ).run();
+
+      // Migrate legacy global spend_rules into user_spend_rules for first admin
+      const legacyRules = await db.prepare(`SELECT * FROM spend_rules`).all();
+      const ruleStmts = (legacyRules.results || []).map(r => db.prepare(`
+        INSERT OR IGNORE INTO user_spend_rules (user_id, tab_name, excluded, split_n, excluded_types_json, campaign_rules_json, memo, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        userId,
+        String(r.tab_name),
+        Number(r.excluded) || 0,
+        toNum(r.split_n, 1) || 1,
+        String(r.excluded_types_json || '[]'),
+        String(r.campaign_rules_json || '{}'),
+        String(r.memo || ''),
+        nowStr
+      ));
+      if (ruleStmts.length) await runBatches(db, ruleStmts, 60);
+
+      // Optional initial calendar import
+      if (Array.isArray(initSet.calendar) && initSet.calendar.length > 0) {
+        const calStmts = initSet.calendar
+          .filter(ev => ev && (ev.title || ev.date))
+          .slice(0, 500)
+          .map((ev, idx) => db.prepare(`
+            INSERT OR IGNORE INTO calendar_events (
+              id, owner_user_id, owner_name, event_date, client, title, category, assignee, is_done, done_by, done_at, memo, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).bind(
+            String(ev.id || `ev_${Date.now()}_${idx}`),
+            userId,
+            displayName || username,
+            String(ev.date || ''),
+            String(ev.client || '전체'),
+            String(ev.title || ''),
+            String(ev.category || '기타'),
+            String(ev.assignee || displayName || username),
+            ev.isDone ? 1 : 0,
+            String(ev.doneBy || ''),
+            String(ev.doneAt || ''),
+            String(ev.memo || ''),
+            nowStr
+          ));
+        if (calStmts.length) await runBatches(db, calStmts, 60);
+      }
+
+      const sess = await createSessionForUser(db, userId, body.remember !== false, body.deviceLabel || '');
+      const settings = await getOrCreateUserSettings(db, userId);
+      const teamInfo = await getTeamClientOwnersMap(db);
+      return jsonResp({
+        ok: true,
+        token: sess.token,
+        expiresAt: sess.expiresAt,
+        user: {
+          id: userId,
+          username,
+          displayName: displayName || username,
+          role: 'admin',
+          avatarColor,
+        },
+        settings,
+        teamMembers: teamInfo.members,
+      }, 200, env, request);
+    }
+
+    if (url.pathname === '/auth/login' && request.method === 'POST') {
+      if (!db) {
+        return jsonResp({ ok: false, error: 'D1 데이터베이스가 연결되지 않았습니다.' }, 500, env, request);
+      }
+      await ensureSchema(db);
+      const body = await request.json().catch(() => ({}));
+      const username = normalizeUsername(body.username);
+      const password = String(body.password || '');
+      if (!username || !password) {
+        return jsonResp({ ok: false, error: '아이디와 비밀번호를 모두 입력해 주세요.' }, 400, env, request);
+      }
+      const row = await db.prepare(`SELECT * FROM users WHERE username = ? LIMIT 1`).bind(username).first();
+      if (!row) {
+        await sleepMs(180);
+        return jsonResp({ ok: false, error: '아이디 또는 비밀번호가 일치하지 않습니다.' }, 401, env, request);
+      }
+      if (Number(row.is_active) !== 1) {
+        return jsonResp({ ok: false, error: '비활성화된 계정입니다. 관리자에게 문의해 주세요.' }, 403, env, request);
+      }
+      const computed = await hashPasswordPbkdf2(password, String(row.pw_salt || ''));
+      if (!safeEqual(computed, String(row.pw_hash || ''))) {
+        await sleepMs(180);
+        return jsonResp({ ok: false, error: '아이디 또는 비밀번호가 일치하지 않습니다.' }, 401, env, request);
+      }
+      const userId = Number(row.id);
+      const role = String(row.role || 'member') === 'admin' ? 'admin' : 'member';
+      const sess = await createSessionForUser(db, userId, body.remember !== false, body.deviceLabel || '');
+      const settings = await getOrCreateUserSettings(db, userId);
+      const teamInfo = await getTeamClientOwnersMap(db);
+      const teamMembers = role === 'admin'
+        ? teamInfo.members
+        : teamInfo.members.filter(m => m.isActive).map(m => ({
+            id: m.id,
+            username: m.username,
+            displayName: m.displayName,
+            role: m.role,
+            avatarColor: m.avatarColor,
+            clientCount: m.clientCount,
+          }));
+      return jsonResp({
+        ok: true,
+        token: sess.token,
+        expiresAt: sess.expiresAt,
+        user: {
+          id: userId,
+          username: String(row.username),
+          displayName: String(row.display_name || row.username),
+          role,
+          avatarColor: String(row.avatar_color || '#E07A1F'),
+        },
+        settings,
+        teamMembers,
+      }, 200, env, request);
     }
 
     // =========================================================
-    // Cloudflare D1 endpoints (/d1/init, /d1/clients, /d1/ingest, /d1/data)
+    // Authenticate All Protected Routes (Session Bearer OR X-Trigger-Key)
+    // =========================================================
+    const auth = await authenticateRequest(request, env, db, triggerKey);
+    if (!auth.ok) {
+      return jsonResp({ ok: false, code: 'AUTH_REQUIRED', error: '로그인이 필요하거나 세션이 만료되었습니다.' }, 401, env, request);
+    }
+
+    // =========================================================
+    // Protected Auth & Team Management Endpoints (/auth/*)
+    // =========================================================
+    if (url.pathname.startsWith('/auth/')) {
+      if (!db) {
+        return jsonResp({ ok: false, error: 'D1 데이터베이스가 연결되지 않았습니다.' }, 500, env, request);
+      }
+      await ensureSchema(db);
+
+      if (request.method === 'GET' && url.pathname === '/auth/me') {
+        if (!auth.user) {
+          return jsonResp({ ok: false, error: '세션 로그인이 필요합니다.' }, 401, env, request);
+        }
+        const settings = await getOrCreateUserSettings(db, auth.user.id);
+        const teamInfo = await getTeamClientOwnersMap(db);
+        const teamMembers = auth.isAdmin
+          ? teamInfo.members
+          : teamInfo.members.filter(m => m.isActive).map(m => ({
+              id: m.id,
+              username: m.username,
+              displayName: m.displayName,
+              role: m.role,
+              avatarColor: m.avatarColor,
+              clientCount: m.clientCount,
+            }));
+        return jsonResp({ ok: true, user: auth.user, settings, teamMembers }, 200, env, request);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/auth/logout') {
+        const body = await request.json().catch(() => ({}));
+        if (auth.user && body.allDevices === true) {
+          await db.prepare(`DELETE FROM user_sessions WHERE user_id = ?`).bind(auth.user.id).run();
+        } else if (auth.tokenHash) {
+          await db.prepare(`DELETE FROM user_sessions WHERE token_hash = ?`).bind(auth.tokenHash).run();
+        }
+        return jsonResp({ ok: true }, 200, env, request);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/auth/profile') {
+        if (!auth.user) {
+          return jsonResp({ ok: false, error: '세션 로그인이 필요합니다.' }, 401, env, request);
+        }
+        const body = await request.json().catch(() => ({}));
+        const row = await db.prepare(`SELECT * FROM users WHERE id = ?`).bind(auth.user.id).first();
+        if (!row) return jsonResp({ ok: false, error: '사용자를 찾을 수 없습니다.' }, 404, env, request);
+
+        const nextName = body.displayName !== undefined
+          ? (String(body.displayName || '').trim().slice(0, 40) || String(row.display_name))
+          : String(row.display_name);
+        const nextColor = /^#[0-9a-fA-F]{6}$/.test(String(body.avatarColor || ''))
+          ? String(body.avatarColor)
+          : String(row.avatar_color || '#E07A1F');
+        let nextSalt = String(row.pw_salt);
+        let nextHash = String(row.pw_hash);
+
+        if (body.newPassword) {
+          const curPw = String(body.currentPassword || '');
+          const curHash = await hashPasswordPbkdf2(curPw, nextSalt);
+          if (!safeEqual(curHash, nextHash)) {
+            return jsonResp({ ok: false, error: '현재 비밀번호가 일치하지 않습니다.' }, 400, env, request);
+          }
+          if (String(body.newPassword).length < 4) {
+            return jsonResp({ ok: false, error: '새 비밀번호는 최소 4자 이상이어야 합니다.' }, 400, env, request);
+          }
+          nextSalt = randomHex(16);
+          nextHash = await hashPasswordPbkdf2(String(body.newPassword), nextSalt);
+        }
+
+        const nowStr = nowIsoKst();
+        await db.prepare(`
+          UPDATE users SET display_name = ?, avatar_color = ?, pw_salt = ?, pw_hash = ?, updated_at = ?
+          WHERE id = ?
+        `).bind(nextName, nextColor, nextSalt, nextHash, nowStr, auth.user.id).run();
+
+        return jsonResp({
+          ok: true,
+          user: {
+            ...auth.user,
+            displayName: nextName,
+            avatarColor: nextColor,
+          },
+        }, 200, env, request);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/auth/settings') {
+        if (!auth.user) {
+          return jsonResp({ ok: false, error: '세션 로그인이 필요합니다.' }, 401, env, request);
+        }
+        const body = await request.json().catch(() => ({}));
+        const cur = await getOrCreateUserSettings(db, auth.user.id);
+        const nextMyClients = Array.isArray(body.myClients)
+          ? Array.from(new Set(body.myClients.map(String).filter(Boolean)))
+          : cur.myClients;
+        const nextOverrides = (body.clientOverrides && typeof body.clientOverrides === 'object' && !Array.isArray(body.clientOverrides))
+          ? { ...cur.clientOverrides, ...body.clientOverrides }
+          : cur.clientOverrides;
+        const nextPrefs = (body.prefs && typeof body.prefs === 'object' && !Array.isArray(body.prefs))
+          ? { ...cur.prefs, ...body.prefs }
+          : cur.prefs;
+        const nextGroups = Array.isArray(body.customGroups)
+          ? (body.customGroups.map(String).filter(Boolean).length ? Array.from(new Set(body.customGroups.map(String).filter(Boolean))) : ['운영'])
+          : cur.customGroups;
+        const nextBudgets = (body.monthlyBudgets && typeof body.monthlyBudgets === 'object' && !Array.isArray(body.monthlyBudgets))
+          ? (body.replaceBudgets ? body.monthlyBudgets : { ...cur.monthlyBudgets, ...body.monthlyBudgets })
+          : cur.monthlyBudgets;
+        const nextKw = (body.kwDefaults && typeof body.kwDefaults === 'object' && !Array.isArray(body.kwDefaults))
+          ? { ...cur.kwDefaults, ...body.kwDefaults }
+          : cur.kwDefaults;
+        const nextTheme = body.theme !== undefined ? String(body.theme || '') : cur.theme;
+        const nextPinned = body.sidebarPinned !== undefined ? (body.sidebarPinned ? 1 : 0) : (cur.sidebarPinned ? 1 : 0);
+        const nextScope = body.viewScope !== undefined ? (body.viewScope === 'team' ? 'team' : 'mine') : cur.viewScope;
+        const nowStr = nowIsoKst();
+
+        await db.prepare(`
+          UPDATE user_settings SET
+            my_clients_json = ?, client_overrides_json = ?, prefs_json = ?,
+            custom_groups_json = ?, monthly_budgets_json = ?, kw_defaults_json = ?,
+            theme = ?, sidebar_pinned = ?, view_scope = ?, updated_at = ?
+          WHERE user_id = ?
+        `).bind(
+          JSON.stringify(nextMyClients),
+          JSON.stringify(nextOverrides),
+          JSON.stringify(nextPrefs),
+          JSON.stringify(nextGroups),
+          JSON.stringify(nextBudgets),
+          JSON.stringify(nextKw),
+          nextTheme,
+          nextPinned,
+          nextScope,
+          nowStr,
+          auth.user.id
+        ).run();
+
+        if (Array.isArray(body.myClients)) {
+          await recomputeGlobalAutoSync(db);
+        }
+        const settings = await getOrCreateUserSettings(db, auth.user.id);
+        return jsonResp({ ok: true, settings, updatedAt: nowStr }, 200, env, request);
+      }
+
+      // Admin-only Team Management (/auth/users*)
+      if (url.pathname.startsWith('/auth/users')) {
+        if (!auth.isAdmin) {
+          return jsonResp({ ok: false, error: '관리자(admin) 권한이 필요합니다.' }, 403, env, request);
+        }
+
+        if (request.method === 'GET' && url.pathname === '/auth/users') {
+          const teamInfo = await getTeamClientOwnersMap(db);
+          return jsonResp({ ok: true, users: teamInfo.members }, 200, env, request);
+        }
+
+        if (request.method === 'POST' && url.pathname === '/auth/users/create') {
+          const body = await request.json().catch(() => ({}));
+          const username = normalizeUsername(body.username);
+          const displayName = String(body.displayName || username).trim().slice(0, 40);
+          const password = String(body.password || '');
+          const role = body.role === 'admin' ? 'admin' : 'member';
+          const avatarColor = /^#[0-9a-fA-F]{6}$/.test(String(body.avatarColor || '')) ? String(body.avatarColor) : '#6366F1';
+          const seedMode = String(body.seedMode || 'empty');
+
+          if (!/^[a-z0-9_.-]{2,30}$/.test(username)) {
+            return jsonResp({ ok: false, error: '아이디는 영문 소문자, 숫자, _, ., - 조합 2~30자로 입력해 주세요.' }, 400, env, request);
+          }
+          if (password.length < 4) {
+            return jsonResp({ ok: false, error: '초기 비밀번호는 최소 4자 이상 입력해 주세요.' }, 400, env, request);
+          }
+          const dup = await db.prepare(`SELECT id FROM users WHERE username = ?`).bind(username).first();
+          if (dup) {
+            return jsonResp({ ok: false, error: `이미 사용 중인 아이디입니다 (${username}).` }, 400, env, request);
+          }
+
+          const saltHex = randomHex(16);
+          const pwHash = await hashPasswordPbkdf2(password, saltHex);
+          const nowStr = nowIsoKst();
+          const ins = await db.prepare(`
+            INSERT INTO users (username, display_name, role, pw_salt, pw_hash, avatar_color, is_active, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+          `).bind(username, displayName || username, role, saltHex, pwHash, avatarColor, nowStr, nowStr).run();
+          const newUserId = Number(ins.meta && ins.meta.last_row_id ? ins.meta.last_row_id : 0);
+
+          let seedClients = [];
+          let seedOverrides = {};
+          let seedGroups = ['운영'];
+          if (seedMode === 'copy_mine' && auth.user) {
+            const mySet = await getOrCreateUserSettings(db, auth.user.id);
+            seedClients = mySet.myClients;
+            seedOverrides = mySet.clientOverrides;
+            seedGroups = mySet.customGroups;
+          } else if (Array.isArray(body.initialClients)) {
+            seedClients = Array.from(new Set(body.initialClients.map(String).filter(Boolean)));
+          }
+
+          await db.prepare(`
+            INSERT INTO user_settings (
+              user_id, my_clients_json, client_overrides_json, prefs_json,
+              custom_groups_json, monthly_budgets_json, kw_defaults_json,
+              theme, sidebar_pinned, view_scope, updated_at
+            ) VALUES (?, ?, ?, '{}', ?, '{}', '{}', '', 0, 'mine', ?)
+          `).bind(
+            newUserId,
+            JSON.stringify(seedClients),
+            JSON.stringify(seedOverrides),
+            JSON.stringify(seedGroups),
+            nowStr
+          ).run();
+
+          const teamInfo = await recomputeGlobalAutoSync(db);
+          return jsonResp({ ok: true, createdUserId: newUserId, users: teamInfo.members }, 200, env, request);
+        }
+
+        if (request.method === 'POST' && url.pathname === '/auth/users/update') {
+          const body = await request.json().catch(() => ({}));
+          const targetId = Math.floor(Number(body.userId) || 0);
+          if (targetId <= 0) {
+            return jsonResp({ ok: false, error: '유효한 userId가 필요합니다.' }, 400, env, request);
+          }
+          const target = await db.prepare(`SELECT * FROM users WHERE id = ?`).bind(targetId).first();
+          if (!target) {
+            return jsonResp({ ok: false, error: '대상 사용자를 찾을 수 없습니다.' }, 404, env, request);
+          }
+
+          const nextRole = body.role !== undefined ? (body.role === 'admin' ? 'admin' : 'member') : String(target.role);
+          const nextActive = body.isActive !== undefined ? (body.isActive ? 1 : 0) : Number(target.is_active);
+          if (String(target.role) === 'admin' && (nextRole !== 'admin' || nextActive !== 1)) {
+            const admRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_active = 1 AND id != ?`).bind(targetId).first();
+            if (Number(admRow && admRow.cnt) === 0) {
+              return jsonResp({ ok: false, error: '최소 1명의 활성 관리자(admin) 계정은 유지되어야 합니다.' }, 400, env, request);
+            }
+          }
+
+          const nextDisp = body.displayName !== undefined
+            ? (String(body.displayName || '').trim().slice(0, 40) || String(target.display_name))
+            : String(target.display_name);
+          const nextColor = /^#[0-9a-fA-F]{6}$/.test(String(body.avatarColor || ''))
+            ? String(body.avatarColor)
+            : String(target.avatar_color || '#6366F1');
+          let nextSalt = String(target.pw_salt);
+          let nextHash = String(target.pw_hash);
+          if (body.newPassword) {
+            if (String(body.newPassword).length < 4) {
+              return jsonResp({ ok: false, error: '초기화할 비밀번호는 최소 4자 이상이어야 합니다.' }, 400, env, request);
+            }
+            nextSalt = randomHex(16);
+            nextHash = await hashPasswordPbkdf2(String(body.newPassword), nextSalt);
+          }
+
+          const nowStr = nowIsoKst();
+          await db.prepare(`
+            UPDATE users SET display_name = ?, role = ?, avatar_color = ?, is_active = ?, pw_salt = ?, pw_hash = ?, updated_at = ?
+            WHERE id = ?
+          `).bind(nextDisp, nextRole, nextColor, nextActive, nextSalt, nextHash, nowStr, targetId).run();
+
+          if (nextActive !== 1 || body.newPassword) {
+            await db.prepare(`DELETE FROM user_sessions WHERE user_id = ?`).bind(targetId).run();
+          }
+          const teamInfo = await recomputeGlobalAutoSync(db);
+          return jsonResp({ ok: true, users: teamInfo.members }, 200, env, request);
+        }
+
+        if (request.method === 'POST' && url.pathname === '/auth/users/delete') {
+          const body = await request.json().catch(() => ({}));
+          const targetId = Math.floor(Number(body.userId) || 0);
+          if (targetId <= 0) {
+            return jsonResp({ ok: false, error: '유효한 userId가 필요합니다.' }, 400, env, request);
+          }
+          if (auth.user && auth.user.id === targetId) {
+            return jsonResp({ ok: false, error: '현재 로그인된 본인 계정은 삭제할 수 없습니다.' }, 400, env, request);
+          }
+          const target = await db.prepare(`SELECT * FROM users WHERE id = ?`).bind(targetId).first();
+          if (!target) {
+            return jsonResp({ ok: false, error: '대상 사용자를 찾을 수 없습니다.' }, 404, env, request);
+          }
+          if (String(target.role) === 'admin') {
+            const admRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND is_active = 1 AND id != ?`).bind(targetId).first();
+            if (Number(admRow && admRow.cnt) === 0) {
+              return jsonResp({ ok: false, error: '마지막 관리자 계정은 삭제할 수 없습니다.' }, 400, env, request);
+            }
+          }
+          await db.batch([
+            db.prepare(`DELETE FROM user_sessions WHERE user_id = ?`).bind(targetId),
+            db.prepare(`DELETE FROM user_settings WHERE user_id = ?`).bind(targetId),
+            db.prepare(`DELETE FROM user_spend_rules WHERE user_id = ?`).bind(targetId),
+            db.prepare(`DELETE FROM users WHERE id = ?`).bind(targetId),
+          ]);
+          const teamInfo = await recomputeGlobalAutoSync(db);
+          return jsonResp({ ok: true, deletedUserId: targetId, users: teamInfo.members }, 200, env, request);
+        }
+      }
+
+      return jsonResp({ ok: false, error: '지원하지 않는 Auth 경로입니다.' }, 404, env, request);
+    }
+
+    // =========================================================
+    // Cloudflare D1 endpoints (/d1/init, /d1/clients, /d1/ingest, /d1/data, /d1/momcafe, /d1/spend-rules, /d1/calendar)
     // =========================================================
     if (url.pathname.startsWith('/d1/')) {
       if (!db) {
@@ -514,16 +1308,77 @@ export default {
       try {
         // POST /d1/init — 테이블 생성 (자동 실행되지만 수동 초기화도 지원)
         if (request.method === 'POST' && url.pathname === '/d1/init') {
-          await ensureSchema(db);
+          await ensureSchema(db, true);
           return jsonResp({ ok: true, message: 'D1 스키마 초기화 완료' }, 200, env, request);
         }
 
-        // POST /d1/clients — _설정 업체 메타 일괄 upsert
+        // POST /d1/clients — _설정 업체 메타 일괄 upsert (+ 로그인 사용자별 내 담당 업체/오버라이드 분리 저장)
         if (request.method === 'POST' && url.pathname === '/d1/clients') {
           await ensureSchema(db);
           const body = await request.json().catch(() => ({}));
           const clients = Array.isArray(body.clients) ? body.clients : [];
           const nowStr = nowIsoKst();
+
+          if (auth.user) {
+            // Session user saving client configs: update user's personal myClients + clientOverrides,
+            // update shared non-personal fields (name, manager, memo), and recompute global auto_sync union.
+            const curSet = await getOrCreateUserSettings(db, auth.user.id);
+            const mySet = new Set(curSet.myClients);
+            const overrides = { ...curSet.clientOverrides };
+
+            if (Array.isArray(body.replaceMyClients)) {
+              mySet.clear();
+              body.replaceMyClients.map(String).filter(Boolean).forEach(t => mySet.add(t));
+            }
+
+            const sharedStmts = [];
+            for (const c of clients) {
+              if (!c || !(c.tabName || c.name)) continue;
+              const tab = String(c.tabName || c.name).trim();
+              if (!Array.isArray(body.replaceMyClients) && c.autoSync !== undefined) {
+                if (c.autoSync) mySet.add(tab);
+                else mySet.delete(tab);
+              }
+              overrides[tab] = {
+                group: String(c.group ?? (overrides[tab]?.group || '')).trim(),
+                targetRoas: toNum(c.targetRoas, overrides[tab]?.targetRoas || 300) || 300,
+                dailyBudget: toNum(c.dailyBudget, overrides[tab]?.dailyBudget || 0),
+                status: String(c.status || overrides[tab]?.status || '활성').trim() || '활성',
+                alertEnabled: c.alertEnabled === undefined ? (overrides[tab]?.alertEnabled !== false) : Boolean(c.alertEnabled),
+              };
+              sharedStmts.push(db.prepare(`
+                UPDATE clients SET
+                  name = COALESCE(NULLIF(?, ''), name),
+                  manager = ?,
+                  updated_at = ?
+                WHERE tab_name = ?
+              `).bind(
+                String(c.name || '').trim(),
+                String(c.manager || '').trim(),
+                nowStr,
+                tab
+              ));
+            }
+
+            if (sharedStmts.length) await runBatches(db, sharedStmts, 80);
+
+            const nextMyClients = Array.from(mySet);
+            await db.prepare(`
+              UPDATE user_settings SET my_clients_json = ?, client_overrides_json = ?, updated_at = ?
+              WHERE user_id = ?
+            `).bind(JSON.stringify(nextMyClients), JSON.stringify(overrides), nowStr, auth.user.id).run();
+
+            const teamInfo = await recomputeGlobalAutoSync(db);
+            return jsonResp({
+              ok: true,
+              upserted: clients.length,
+              myClientCount: nextMyClients.length,
+              globalAutoSyncCount: teamInfo.unionSet.size,
+              updatedAt: nowStr,
+            }, 200, env, request);
+          }
+
+          // Machine-to-machine (GitHub Actions / X-Trigger-Key): upsert shared client catalog
           const stmts = clients
             .filter(c => c && (c.tabName || c.name))
             .map(c => {
@@ -576,6 +1431,8 @@ export default {
               );
             });
           if (stmts.length) await runBatches(db, stmts, 60);
+          // Preserve union of active team users' client assignments if users exist
+          await recomputeGlobalAutoSync(db);
           return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
         }
 
@@ -640,7 +1497,7 @@ export default {
           return jsonResp({ ok: true, tabName, ingested: rows.length, updatedAt: nowStr }, 200, env, request);
         }
 
-        // GET /d1/data?days=60 — 대시보드 초고속 번들 조회
+        // GET /d1/data?days=60&scope=mine|team — 대시보드 초고속 번들 조회 (사용자별 내 담당 업체 오버레이)
         if (request.method === 'GET' && url.pathname === '/d1/data') {
           await ensureSchema(db);
           const days = Math.max(7, Math.min(180, Math.floor(Number(url.searchParams.get('days')) || 60)));
@@ -652,20 +1509,45 @@ export default {
           const metaRow = await db.prepare(`SELECT value FROM sync_meta WHERE key = 'last_ingest_at'`).first();
           const updatedAt = (metaRow && metaRow.value) ? String(metaRow.value) : nowIsoKst();
 
+          const teamInfo = await getTeamClientOwnersMap(db);
+          let userSettings = null;
+          let mySet = null;
+          let overrides = {};
+          let scope = 'mine';
+          if (auth.user) {
+            userSettings = await getOrCreateUserSettings(db, auth.user.id);
+            mySet = new Set(userSettings.myClients);
+            overrides = userSettings.clientOverrides || {};
+            const reqScope = String(url.searchParams.get('scope') || userSettings.viewScope || 'mine');
+            scope = (reqScope === 'team' && auth.isAdmin) ? 'team' : 'mine';
+          }
+
           const cfgMap = {};
           const configClients = (clientRes.results || []).map(c => {
+            const tab = String(c.tab_name);
+            const ov = overrides[tab] || null;
+            const globalAuto = teamInfo.members.length > 0
+              ? teamInfo.unionSet.has(tab)
+              : (Number(c.auto_sync) === 1);
+            const isMine = mySet ? mySet.has(tab) : globalAuto;
+            const effectiveAuto = mySet
+              ? (scope === 'team' ? globalAuto : isMine)
+              : globalAuto;
             const obj = {
-              tabName: String(c.tab_name),
+              tabName: tab,
               name: String(c.name || c.tab_name),
-              targetRoas: toNum(c.target_roas, 300),
-              dailyBudget: toNum(c.daily_budget, 0),
+              targetRoas: ov && ov.targetRoas ? toNum(ov.targetRoas, 300) : toNum(c.target_roas, 300),
+              dailyBudget: ov && ov.dailyBudget !== undefined ? toNum(ov.dailyBudget, 0) : toNum(c.daily_budget, 0),
               manager: String(c.manager || ''),
-              status: String(c.status || '활성'),
-              alertEnabled: Number(c.alert_enabled) !== 0,
+              status: ov && ov.status ? String(ov.status) : String(c.status || '활성'),
+              alertEnabled: ov && ov.alertEnabled !== undefined ? Boolean(ov.alertEnabled) : (Number(c.alert_enabled) !== 0),
               memo: String(c.memo || ''),
-              group: String(c.grp || ''),
+              group: ov && ov.group !== undefined ? String(ov.group || '') : String(c.grp || ''),
               bizmoney: (c.bizmoney === null || c.bizmoney === undefined) ? null : toNum(c.bizmoney, 0),
-              autoSync: Number(c.auto_sync) === 1,
+              autoSync: effectiveAuto,
+              isMine,
+              globalAutoSync: globalAuto,
+              owners: teamInfo.ownersByTab[tab] || [],
               hasCustomerId: Number(c.has_customer_id) === 1,
               customerIdMasked: String(c.customer_id_masked || ''),
               hasSheet: Number(c.has_sheet) !== 0,
@@ -729,6 +1611,9 @@ export default {
               group: '',
               bizmoney: null,
               autoSync: false,
+              isMine: false,
+              globalAutoSync: false,
+              owners: [],
               hasCustomerId: false,
               customerIdMasked: '',
             };
@@ -742,9 +1627,27 @@ export default {
             };
           });
 
+          // Bundle D1 calendar events if present
+          const calRes = await db.prepare(`SELECT * FROM calendar_events ORDER BY event_date ASC, updated_at DESC LIMIT 1000`).all();
+          const d1Calendar = (calRes.results || []).map(ev => ({
+            id: String(ev.id),
+            ownerUserId: Number(ev.owner_user_id) || 0,
+            ownerName: String(ev.owner_name || ''),
+            date: String(ev.event_date || ''),
+            client: String(ev.client || '전체'),
+            title: String(ev.title || ''),
+            category: String(ev.category || '기타'),
+            assignee: String(ev.assignee || ''),
+            isDone: Number(ev.is_done) === 1,
+            doneBy: String(ev.done_by || ''),
+            doneAt: String(ev.done_at || ''),
+            memo: String(ev.memo || ''),
+          }));
+
           return jsonResp({
             ok: true,
             source: 'd1',
+            scope,
             updatedAt,
             totalRows,
             minDate: allDates[0] || '',
@@ -753,7 +1656,110 @@ export default {
             clients,
             configClients,
             rowsByClient,
+            d1Calendar,
+            userSettings,
           }, 200, env, request);
+        }
+
+        // GET /d1/calendar — D1 일정 목록 조회
+        if (request.method === 'GET' && url.pathname === '/d1/calendar') {
+          await ensureSchema(db);
+          const calRes = await db.prepare(`SELECT * FROM calendar_events ORDER BY event_date ASC, updated_at DESC LIMIT 1000`).all();
+          const events = (calRes.results || []).map(ev => ({
+            id: String(ev.id),
+            ownerUserId: Number(ev.owner_user_id) || 0,
+            ownerName: String(ev.owner_name || ''),
+            date: String(ev.event_date || ''),
+            client: String(ev.client || '전체'),
+            title: String(ev.title || ''),
+            category: String(ev.category || '기타'),
+            assignee: String(ev.assignee || ''),
+            isDone: Number(ev.is_done) === 1,
+            doneBy: String(ev.done_by || ''),
+            doneAt: String(ev.done_at || ''),
+            memo: String(ev.memo || ''),
+          }));
+          return jsonResp({ ok: true, events }, 200, env, request);
+        }
+
+        // POST /d1/calendar — D1 일정 저장/삭제/일괄동기화
+        if (request.method === 'POST' && url.pathname === '/d1/calendar') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const nowStr = nowIsoKst();
+          const ownerId = auth.user ? auth.user.id : 0;
+          const ownerName = auth.user ? auth.user.displayName : '';
+
+          if (body.deleteId) {
+            await db.prepare(`DELETE FROM calendar_events WHERE id = ?`).bind(String(body.deleteId)).run();
+            return jsonResp({ ok: true, deletedId: String(body.deleteId) }, 200, env, request);
+          }
+
+          if (body.event && typeof body.event === 'object') {
+            const ev = body.event;
+            const id = String(ev.id || `ev_${Date.now()}`);
+            await db.prepare(`
+              INSERT INTO calendar_events (
+                id, owner_user_id, owner_name, event_date, client, title, category, assignee, is_done, done_by, done_at, memo, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(id) DO UPDATE SET
+                event_date = excluded.event_date,
+                client = excluded.client,
+                title = excluded.title,
+                category = excluded.category,
+                assignee = excluded.assignee,
+                is_done = excluded.is_done,
+                done_by = excluded.done_by,
+                done_at = excluded.done_at,
+                memo = excluded.memo,
+                updated_at = excluded.updated_at
+            `).bind(
+              id,
+              Number(ev.ownerUserId) || ownerId,
+              String(ev.ownerName || ownerName),
+              String(ev.date || ''),
+              String(ev.client || '전체'),
+              String(ev.title || ''),
+              String(ev.category || '기타'),
+              String(ev.assignee || ownerName || ''),
+              ev.isDone ? 1 : 0,
+              String(ev.doneBy || ''),
+              String(ev.doneAt || ''),
+              String(ev.memo || ''),
+              nowStr
+            ).run();
+            return jsonResp({ ok: true, id }, 200, env, request);
+          }
+
+          if (Array.isArray(body.events)) {
+            await db.prepare(`DELETE FROM calendar_events`).run();
+            const stmts = body.events
+              .filter(ev => ev && (ev.title || ev.date))
+              .slice(0, 1000)
+              .map((ev, idx) => db.prepare(`
+                INSERT INTO calendar_events (
+                  id, owner_user_id, owner_name, event_date, client, title, category, assignee, is_done, done_by, done_at, memo, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              `).bind(
+                String(ev.id || `ev_${Date.now()}_${idx}`),
+                Number(ev.ownerUserId) || ownerId,
+                String(ev.ownerName || ownerName),
+                String(ev.date || ''),
+                String(ev.client || '전체'),
+                String(ev.title || ''),
+                String(ev.category || '기타'),
+                String(ev.assignee || ''),
+                ev.isDone ? 1 : 0,
+                String(ev.doneBy || ''),
+                String(ev.doneAt || ''),
+                String(ev.memo || ''),
+                nowStr
+              ));
+            if (stmts.length) await runBatches(db, stmts, 60);
+            return jsonResp({ ok: true, count: stmts.length }, 200, env, request);
+          }
+
+          return jsonResp({ ok: false, error: '유효한 일정 데이터가 없습니다.' }, 400, env, request);
         }
 
         // GET /d1/momcafe?ym=YYYY-MM — 월별 맘카페(바이럴) 작업 목록 조회
@@ -782,6 +1788,8 @@ export default {
             keyword: String(r.keyword || ''),
             postUrl: String(r.post_url || ''),
             memo: String(r.memo || ''),
+            ownerUserId: Number(r.owner_user_id) || 0,
+            ownerName: String(r.owner_name || ''),
             createdAt: String(r.created_at || ''),
             updatedAt: String(r.updated_at || ''),
           }));
@@ -812,6 +1820,8 @@ export default {
           const keyword = String(body.keyword || '').trim();
           const postUrl = String(body.postUrl || '').trim();
           const memo = String(body.memo || '').trim();
+          const ownerUserId = auth.user ? auth.user.id : (Number(body.ownerUserId) || 0);
+          const ownerName = String(body.ownerName || (auth.user ? auth.user.displayName : '')).trim();
           const nowStr = nowIsoKst();
           const id = body.id ? Math.floor(Number(body.id)) : 0;
 
@@ -829,7 +1839,7 @@ export default {
             ).run();
             return jsonResp({
               ok: true,
-              task: { id, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, updatedAt: nowStr },
+              task: { id, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, ownerUserId, ownerName, updatedAt: nowStr },
             }, 200, env, request);
           }
 
@@ -837,17 +1847,17 @@ export default {
             INSERT INTO momcafe_tasks (
               ym, channel, client_name, cafe_name, cafe_url,
               work_type, target_count, done_count, status,
-              work_date, account_nick, keyword, post_url, memo, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              work_date, account_nick, keyword, post_url, memo, owner_user_id, owner_name, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `).bind(
             ym, channel, clientName, cafeName, cafeUrl,
             workType, targetCount, doneCount, status,
-            workDate, accountNick, keyword, postUrl, memo, nowStr, nowStr
+            workDate, accountNick, keyword, postUrl, memo, ownerUserId, ownerName, nowStr, nowStr
           ).run();
           const newId = Number(ins.meta && ins.meta.last_row_id ? ins.meta.last_row_id : 0);
           return jsonResp({
             ok: true,
-            task: { id: newId, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, createdAt: nowStr, updatedAt: nowStr },
+            task: { id: newId, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, ownerUserId, ownerName, createdAt: nowStr, updatedAt: nowStr },
           }, 200, env, request);
         }
 
@@ -889,8 +1899,8 @@ export default {
               INSERT INTO momcafe_tasks (
                 ym, channel, client_name, cafe_name, cafe_url,
                 work_type, target_count, done_count, status,
-                work_date, account_nick, keyword, post_url, memo, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '예정', '', ?, ?, '', ?, ?, ?)
+                work_date, account_nick, keyword, post_url, memo, owner_user_id, owner_name, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '예정', '', ?, ?, '', ?, ?, ?, ?, ?)
             `).bind(
               toYm,
               String(r.channel || '맘카페'),
@@ -902,6 +1912,8 @@ export default {
               String(r.account_nick || ''),
               String(r.keyword || ''),
               String(r.memo || ''),
+              Number(r.owner_user_id) || (auth.user ? auth.user.id : 0),
+              String(r.owner_name || (auth.user ? auth.user.displayName : '')),
               nowStr,
               nowStr
             ));
@@ -910,12 +1922,29 @@ export default {
           return jsonResp({ ok: true, fromYm, toYm, cloned: stmts.length, skipped: srcRows.length - stmts.length }, 200, env, request);
         }
 
-        // GET /d1/spend-rules — 월 광고비 정산 규칙 조회 (업체 제외, 1/N 분배, 광고유형/캠페인별 설정)
+        // GET /d1/spend-rules — 사용자별 월 광고비 정산 규칙 조회 (관리자는 ?userId=<id> 조회 지원)
         if (request.method === 'GET' && url.pathname === '/d1/spend-rules') {
           await ensureSchema(db);
-          const res = await db.prepare(`SELECT * FROM spend_rules ORDER BY tab_name ASC`).all();
+          let targetUserId = auth.user ? auth.user.id : 0;
+          const qUid = Number(url.searchParams.get('userId') || 0);
+          if (auth.isAdmin && qUid > 0) targetUserId = qUid;
+
+          let rows = [];
+          if (targetUserId > 0) {
+            const uRes = await db.prepare(`SELECT * FROM user_spend_rules WHERE user_id = ? ORDER BY tab_name ASC`).bind(targetUserId).all();
+            rows = uRes.results || [];
+            // One-time lazy fallback for user #1 if legacy spend_rules had data prior to bootstrap
+            if (rows.length === 0 && targetUserId === 1) {
+              const legRes = await db.prepare(`SELECT * FROM spend_rules ORDER BY tab_name ASC`).all();
+              rows = legRes.results || [];
+            }
+          } else {
+            const legRes = await db.prepare(`SELECT * FROM spend_rules ORDER BY tab_name ASC`).all();
+            rows = legRes.results || [];
+          }
+
           const rules = {};
-          for (const r of (res.results || [])) {
+          for (const r of rows) {
             let excludedTypes = [];
             let campaignRules = {};
             try { excludedTypes = JSON.parse(String(r.excluded_types_json || '[]')); } catch (_) { excludedTypes = []; }
@@ -931,17 +1960,25 @@ export default {
               updatedAt: String(r.updated_at || ''),
             };
           }
-          return jsonResp({ ok: true, rules }, 200, env, request);
+          return jsonResp({ ok: true, userId: targetUserId, rules }, 200, env, request);
         }
 
-        // POST /d1/spend-rules — 월 광고비 정산 규칙 저장 (단건 rule 또는 다건 rules, reset:true 지원)
+        // POST /d1/spend-rules — 사용자별 월 광고비 정산 규칙 저장
         if (request.method === 'POST' && url.pathname === '/d1/spend-rules') {
           await ensureSchema(db);
           const body = await request.json().catch(() => ({}));
+          let targetUserId = auth.user ? auth.user.id : 0;
+          if (auth.isAdmin && Number(body.userId) > 0) targetUserId = Math.floor(Number(body.userId));
+
           if (body.reset === true) {
-            await db.prepare(`DELETE FROM spend_rules`).run();
-            return jsonResp({ ok: true, reset: true }, 200, env, request);
+            if (targetUserId > 0) {
+              await db.prepare(`DELETE FROM user_spend_rules WHERE user_id = ?`).bind(targetUserId).run();
+            } else {
+              await db.prepare(`DELETE FROM spend_rules`).run();
+            }
+            return jsonResp({ ok: true, reset: true, userId: targetUserId }, 200, env, request);
           }
+
           const incoming = Array.isArray(body.rules)
             ? body.rules
             : (body.rule ? [body.rule] : []);
@@ -955,6 +1992,19 @@ export default {
               const exTypes = Array.isArray(r.excludedTypes) ? r.excludedTypes.map(String) : [];
               const campRules = (r.campaignRules && typeof r.campaignRules === 'object' && !Array.isArray(r.campaignRules)) ? r.campaignRules : {};
               const memo = String(r.memo || '').trim();
+              if (targetUserId > 0) {
+                return db.prepare(`
+                  INSERT INTO user_spend_rules (user_id, tab_name, excluded, split_n, excluded_types_json, campaign_rules_json, memo, updated_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                  ON CONFLICT(user_id, tab_name) DO UPDATE SET
+                    excluded = excluded.excluded,
+                    split_n = excluded.split_n,
+                    excluded_types_json = excluded.excluded_types_json,
+                    campaign_rules_json = excluded.campaign_rules_json,
+                    memo = excluded.memo,
+                    updated_at = excluded.updated_at
+                `).bind(targetUserId, tab, excluded, splitN, JSON.stringify(exTypes), JSON.stringify(campRules), memo, nowStr);
+              }
               return db.prepare(`
                 INSERT INTO spend_rules (tab_name, excluded, split_n, excluded_types_json, campaign_rules_json, memo, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -968,7 +2018,7 @@ export default {
               `).bind(tab, excluded, splitN, JSON.stringify(exTypes), JSON.stringify(campRules), memo, nowStr);
             });
           if (stmts.length) await runBatches(db, stmts, 60);
-          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
+          return jsonResp({ ok: true, userId: targetUserId, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);
