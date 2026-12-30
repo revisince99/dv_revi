@@ -1,0 +1,9 @@
+name = "dv-revi-sync-worker"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "revisince99"
+GITHUB_REPO = "dv_revi"
+WORKFLOW_FILE = "sync-naver-ads.yml"
+ALLOWED_ORIGIN = "*"
