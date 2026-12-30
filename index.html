@@ -838,10 +838,12 @@
       thrStaleDays: 2
     };
 
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
+
     const state = {
       activeTab: 'briefing',
       selectedClient: '__ALL__',
-      sheetUrl: '',
+      sheetUrl: DEFAULT_SHEET_URL,
       connected: false,
       syncing: false,
       lastSyncedAt: '',
@@ -1890,7 +1892,8 @@
       }
 
       state.prefs = { ...DEFAULT_PREFS, ...loadJson(STORAGE_KEYS.prefs, {}) };
-      state.sheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || '';
+      const savedSheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl);
+      state.sheetUrl = savedSheetUrl !== null ? savedSheetUrl : DEFAULT_SHEET_URL;
       if (state.prefs.dark) document.documentElement.classList.add('dark');
       if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') {
         window.dvDesktop.setTheme(Boolean(state.prefs.dark));
@@ -1937,7 +1940,7 @@
       });
       document.getElementById('btnClearSheetUrl').addEventListener('click', () => {
         state.sheetUrl = '';
-        localStorage.removeItem(STORAGE_KEYS.sheetUrl);
+        localStorage.setItem(STORAGE_KEYS.sheetUrl, '');
         document.getElementById('inputSheetUrl').value = '';
         loadDemoData();
         showToast('연결이 해제되어 샘플 데이터로 전환했습니다.');
