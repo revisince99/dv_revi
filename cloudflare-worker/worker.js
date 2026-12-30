@@ -104,6 +104,26 @@ const SCHEMA_STATEMENTS = [
     value TEXT DEFAULT '',
     updated_at TEXT DEFAULT ''
   )`,
+  `CREATE TABLE IF NOT EXISTS momcafe_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ym TEXT NOT NULL,
+    channel TEXT NOT NULL DEFAULT '맘카페',
+    client_name TEXT NOT NULL DEFAULT '',
+    cafe_name TEXT NOT NULL DEFAULT '',
+    cafe_url TEXT DEFAULT '',
+    work_type TEXT NOT NULL DEFAULT '게시글',
+    target_count INTEGER DEFAULT 1,
+    done_count INTEGER DEFAULT 0,
+    status TEXT NOT NULL DEFAULT '예정',
+    work_date TEXT DEFAULT '',
+    account_nick TEXT DEFAULT '',
+    keyword TEXT DEFAULT '',
+    post_url TEXT DEFAULT '',
+    memo TEXT DEFAULT '',
+    created_at TEXT DEFAULT '',
+    updated_at TEXT DEFAULT ''
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_momcafe_ym ON momcafe_tasks (ym)`,
 ];
 
 async function ensureSchema(db) {
@@ -423,6 +443,160 @@ export default {
             configClients,
             rowsByClient,
           }, 200, env, request);
+        }
+
+        // GET /d1/momcafe?ym=YYYY-MM — 월별 맘카페(바이럴) 작업 목록 조회
+        if (request.method === 'GET' && url.pathname === '/d1/momcafe') {
+          await ensureSchema(db);
+          const ym = String(url.searchParams.get('ym') || '').trim();
+          const hasYm = /^\d{4}-\d{2}$/.test(ym);
+          const tasksRes = hasYm
+            ? await db.prepare(`SELECT * FROM momcafe_tasks WHERE ym = ? ORDER BY CASE status WHEN '진행중' THEN 1 WHEN '예정' THEN 2 WHEN '검수중' THEN 3 WHEN '완료' THEN 4 ELSE 5 END, client_name ASC, cafe_name ASC, id DESC`).bind(ym).all()
+            : await db.prepare(`SELECT * FROM momcafe_tasks ORDER BY ym DESC, id DESC LIMIT 1000`).all();
+          const monthsRes = await db.prepare(`SELECT DISTINCT ym FROM momcafe_tasks ORDER BY ym DESC`).all();
+          const months = (monthsRes.results || []).map(r => String(r.ym)).filter(Boolean);
+          const tasks = (tasksRes.results || []).map(r => ({
+            id: Number(r.id),
+            ym: String(r.ym || ''),
+            channel: String(r.channel || '맘카페'),
+            clientName: String(r.client_name || ''),
+            cafeName: String(r.cafe_name || ''),
+            cafeUrl: String(r.cafe_url || ''),
+            workType: String(r.work_type || '게시글'),
+            targetCount: Math.max(0, Math.round(toNum(r.target_count, 1))),
+            doneCount: Math.max(0, Math.round(toNum(r.done_count, 0))),
+            status: String(r.status || '예정'),
+            workDate: String(r.work_date || ''),
+            accountNick: String(r.account_nick || ''),
+            keyword: String(r.keyword || ''),
+            postUrl: String(r.post_url || ''),
+            memo: String(r.memo || ''),
+            createdAt: String(r.created_at || ''),
+            updatedAt: String(r.updated_at || ''),
+          }));
+          return jsonResp({ ok: true, ym: hasYm ? ym : '', months, tasks }, 200, env, request);
+        }
+
+        // POST /d1/momcafe — 맘카페 작업 추가 또는 수정 (id 있으면 UPDATE, 없으면 INSERT)
+        if (request.method === 'POST' && url.pathname === '/d1/momcafe') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const ym = String(body.ym || '').trim();
+          if (!/^\d{4}-\d{2}$/.test(ym)) {
+            return jsonResp({ ok: false, error: '유효한 월(YYYY-MM)이 필요합니다.' }, 400, env, request);
+          }
+          const cafeName = String(body.cafeName || '').trim();
+          const clientName = String(body.clientName || '').trim();
+          if (!cafeName && !clientName) {
+            return jsonResp({ ok: false, error: '업체명 또는 카페명을 입력해 주세요.' }, 400, env, request);
+          }
+          const channel = String(body.channel || '맘카페').trim() || '맘카페';
+          const cafeUrl = String(body.cafeUrl || '').trim();
+          const workType = String(body.workType || '게시글').trim() || '게시글';
+          const targetCount = Math.max(0, Math.round(toNum(body.targetCount, 1)));
+          const doneCount = Math.max(0, Math.round(toNum(body.doneCount, 0)));
+          const status = String(body.status || '예정').trim() || '예정';
+          const workDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.workDate || '').trim()) ? String(body.workDate).trim() : '';
+          const accountNick = String(body.accountNick || '').trim();
+          const keyword = String(body.keyword || '').trim();
+          const postUrl = String(body.postUrl || '').trim();
+          const memo = String(body.memo || '').trim();
+          const nowStr = nowIsoKst();
+          const id = body.id ? Math.floor(Number(body.id)) : 0;
+
+          if (id > 0) {
+            await db.prepare(`
+              UPDATE momcafe_tasks SET
+                ym = ?, channel = ?, client_name = ?, cafe_name = ?, cafe_url = ?,
+                work_type = ?, target_count = ?, done_count = ?, status = ?,
+                work_date = ?, account_nick = ?, keyword = ?, post_url = ?, memo = ?, updated_at = ?
+              WHERE id = ?
+            `).bind(
+              ym, channel, clientName, cafeName, cafeUrl,
+              workType, targetCount, doneCount, status,
+              workDate, accountNick, keyword, postUrl, memo, nowStr, id
+            ).run();
+            return jsonResp({
+              ok: true,
+              task: { id, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, updatedAt: nowStr },
+            }, 200, env, request);
+          }
+
+          const ins = await db.prepare(`
+            INSERT INTO momcafe_tasks (
+              ym, channel, client_name, cafe_name, cafe_url,
+              work_type, target_count, done_count, status,
+              work_date, account_nick, keyword, post_url, memo, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).bind(
+            ym, channel, clientName, cafeName, cafeUrl,
+            workType, targetCount, doneCount, status,
+            workDate, accountNick, keyword, postUrl, memo, nowStr, nowStr
+          ).run();
+          const newId = Number(ins.meta && ins.meta.last_row_id ? ins.meta.last_row_id : 0);
+          return jsonResp({
+            ok: true,
+            task: { id: newId, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, createdAt: nowStr, updatedAt: nowStr },
+          }, 200, env, request);
+        }
+
+        // POST /d1/momcafe/delete — 맘카페 작업 삭제
+        if (request.method === 'POST' && url.pathname === '/d1/momcafe/delete') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const id = Math.floor(Number(body.id) || 0);
+          if (id <= 0) {
+            return jsonResp({ ok: false, error: '유효한 작업 ID가 필요합니다.' }, 400, env, request);
+          }
+          await db.prepare(`DELETE FROM momcafe_tasks WHERE id = ?`).bind(id).run();
+          return jsonResp({ ok: true, deletedId: id }, 200, env, request);
+        }
+
+        // POST /d1/momcafe/clone — 이전 월 목록을 대상 월로 복제 (진행 수량/상태/URL 초기화)
+        if (request.method === 'POST' && url.pathname === '/d1/momcafe/clone') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const fromYm = String(body.fromYm || '').trim();
+          const toYm = String(body.toYm || '').trim();
+          if (!/^\d{4}-\d{2}$/.test(fromYm) || !/^\d{4}-\d{2}$/.test(toYm) || fromYm === toYm) {
+            return jsonResp({ ok: false, error: '유효한 원본/대상 월(YYYY-MM)을 지정해 주세요.' }, 400, env, request);
+          }
+          const srcRes = await db.prepare(`SELECT * FROM momcafe_tasks WHERE ym = ? ORDER BY id ASC`).bind(fromYm).all();
+          const srcRows = srcRes.results || [];
+          if (!srcRows.length) {
+            return jsonResp({ ok: false, error: `${fromYm}에 복제할 작업이 없습니다.` }, 400, env, request);
+          }
+          const dstRes = await db.prepare(`SELECT channel, client_name, cafe_name, work_type, keyword FROM momcafe_tasks WHERE ym = ?`).bind(toYm).all();
+          const existingKeys = new Set((dstRes.results || []).map(r => `${r.channel}|${r.client_name}|${r.cafe_name}|${r.work_type}|${r.keyword}`));
+          const nowStr = nowIsoKst();
+          const stmts = [];
+          for (const r of srcRows) {
+            const k = `${r.channel}|${r.client_name}|${r.cafe_name}|${r.work_type}|${r.keyword}`;
+            if (existingKeys.has(k)) continue;
+            existingKeys.add(k);
+            stmts.push(db.prepare(`
+              INSERT INTO momcafe_tasks (
+                ym, channel, client_name, cafe_name, cafe_url,
+                work_type, target_count, done_count, status,
+                work_date, account_nick, keyword, post_url, memo, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '예정', '', ?, ?, '', ?, ?, ?)
+            `).bind(
+              toYm,
+              String(r.channel || '맘카페'),
+              String(r.client_name || ''),
+              String(r.cafe_name || ''),
+              String(r.cafe_url || ''),
+              String(r.work_type || '게시글'),
+              Math.max(0, Math.round(toNum(r.target_count, 1))),
+              String(r.account_nick || ''),
+              String(r.keyword || ''),
+              String(r.memo || ''),
+              nowStr,
+              nowStr
+            ));
+          }
+          if (stmts.length) await runBatches(db, stmts, 60);
+          return jsonResp({ ok: true, fromYm, toYm, cloned: stmts.length, skipped: srcRows.length - stmts.length }, 200, env, request);
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);

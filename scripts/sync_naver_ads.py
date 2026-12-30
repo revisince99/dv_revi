@@ -178,6 +178,19 @@ def push_client_to_d1(worker_url: str, trigger_key: str, tab: str, name: str, bi
     return total
 
 
+def push_all_clients_to_d1(worker_url: str, trigger_key: str, clients: list[dict], chunk_size: int = 100) -> int:
+    if not clients:
+        return 0
+    total = 0
+    for i in range(0, len(clients), chunk_size):
+        chunk = clients[i:i + chunk_size]
+        res = cf_d1_post(worker_url, trigger_key, "/d1/clients", {"clients": chunk})
+        if not res.get("ok"):
+            raise RuntimeError(res.get("error", "D1 clients sync failed"))
+        total += int(res.get("upserted", len(chunk)) or len(chunk))
+    return total
+
+
 def target_dates(end_date_str: str | None, lookback_days: int) -> list[str]:
     if end_date_str:
         end_d = dt.date.fromisoformat(end_date_str)
@@ -455,6 +468,10 @@ def main() -> int:
         print(f"ERROR: Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
         return 1
 
+    cf_worker_url = os.environ.get("CF_WORKER_URL", "").strip().rstrip("/")
+    cf_trigger_key = os.environ.get("CF_TRIGGER_KEY", "").strip()
+    d1_enabled = bool(cf_worker_url and cf_trigger_key)
+
     if is_discover:
         print(f"[DV REVI] Discovering MYCLIENTS for own account (dry_run={dry_run})...")
         clients = discover_clients(my_customer_id, api_key, secret_key)
@@ -470,6 +487,15 @@ def main() -> int:
             print(f"ERROR: merge_discovered_clients failed: {res.get('error')}", file=sys.stderr)
             return 1
         print(f"[DV REVI] Discovery done | added={res.get('added', 0)} skipped={res.get('skipped', 0)} total={res.get('totalClients', 0)}")
+        if d1_enabled:
+            try:
+                all_meta = gas_get(gas_url, {"action": "meta", "days": "7"})
+                all_cfg = all_meta.get("configClients", []) if isinstance(all_meta, dict) else []
+                if all_cfg:
+                    upserted = push_all_clients_to_d1(cf_worker_url, cf_trigger_key, all_cfg)
+                    print(f"  [D1] Synced all {upserted} _설정 client record(s) after discovery.")
+            except Exception as d1_disc_err:
+                print(f"  [D1] Warning: discovery D1 client sync skipped: {str(d1_disc_err)[:140]}", file=sys.stderr)
         try:
             gas_post(gas_url, {
                 "action": "log_sync_status",
@@ -504,16 +530,20 @@ def main() -> int:
         print("No active sync targets found in `_설정` (set CUSTOMER_ID and 자동수집=TRUE).")
         return 0
 
-    cf_worker_url = os.environ.get("CF_WORKER_URL", "").strip().rstrip("/")
-    cf_trigger_key = os.environ.get("CF_TRIGGER_KEY", "").strip()
-    d1_enabled = bool(cf_worker_url and cf_trigger_key)
-
     print(f"Found {len(targets)} target client(s). Fetching in parallel (workers={min(workers, len(targets))}) | d1={d1_enabled}...")
 
     if d1_enabled and not dry_run:
         try:
-            cf_d1_post(cf_worker_url, cf_trigger_key, "/d1/clients", {"clients": targets})
-            print(f"  [D1] Synced {len(targets)} client metadata record(s).")
+            all_cfg = None
+            try:
+                full_meta = gas_get(gas_url, {"action": "meta", "days": "7"})
+                if isinstance(full_meta, dict) and full_meta.get("ok") and isinstance(full_meta.get("configClients"), list):
+                    all_cfg = full_meta["configClients"]
+            except Exception:
+                all_cfg = None
+            clients_to_push = all_cfg if all_cfg else targets
+            upserted = push_all_clients_to_d1(cf_worker_url, cf_trigger_key, clients_to_push)
+            print(f"  [D1] Synced {upserted} client metadata record(s) (full_meta={bool(all_cfg)}).")
         except Exception as d1_meta_err:
             print(f"  [D1] Warning: client metadata sync skipped: {str(d1_meta_err)[:140]}", file=sys.stderr)
 

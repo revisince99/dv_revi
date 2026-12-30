@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DV REVI 성과 센터" />
-  <meta name="app-build-version" content="2026-12-30.4" />
+  <meta name="app-build-version" content="2026-12-30.7" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F08C2E'/%3E%3Cstop offset='1' stop-color='%23C46414'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='36' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='22' fill='white'%3EDV%3C/text%3E%3Ctext x='32' y='51' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='10' fill='rgba(255,255,255,0.92)' letter-spacing='1.5'%3EREVI%3C/text%3E%3C/svg%3E" />
   <title>DV REVI · 네이버 검색광고 멀티업체 성과 센터</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -245,6 +245,135 @@
     html.dark .studio-tab.nav-pill-active .studio-tab-icon { background: #E07A1F !important; color: #FFFFFF !important; }
     html.dark .studio-tab.nav-pill-active .studio-tab-title { color: #FFFFFF; }
     .perf-only-section.hidden { display: none !important; }
+
+    /* Collapsible Vertical Studio Sidebar (Auto-expand on hover or Pin) */
+    :root {
+      --dv-sb-collapsed: 72px;
+      --dv-sb-expanded: 236px;
+    }
+    .dv-sidebar {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      bottom: 0;
+      width: var(--dv-sb-collapsed);
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: saturate(190%) blur(24px);
+      -webkit-backdrop-filter: saturate(190%) blur(24px);
+      border-right: 1px solid rgba(15, 23, 42, 0.075);
+      box-shadow: 2px 0 18px -12px rgba(15, 23, 42, 0.14);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      overflow: hidden;
+    }
+    .dv-sidebar:hover,
+    .dv-sidebar.is-pinned {
+      width: var(--dv-sb-expanded);
+    }
+    .dv-sidebar:hover:not(.is-pinned) {
+      box-shadow: 12px 0 38px -10px rgba(15, 23, 42, 0.24);
+    }
+    html.dark .dv-sidebar {
+      background: rgba(18, 18, 23, 0.92);
+      border-right-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 2px 0 20px -10px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .dv-sidebar:hover:not(.is-pinned) {
+      box-shadow: 14px 0 42px -10px rgba(0, 0, 0, 0.85);
+    }
+    .dv-sb-text {
+      opacity: 0;
+      transform: translateX(-6px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .dv-sidebar:hover .dv-sb-text,
+    .dv-sidebar.is-pinned .dv-sb-text {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .dv-sb-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 50px;
+      padding: 0 12px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+      text-align: left;
+    }
+    .dv-sb-item:hover {
+      background: rgba(15, 23, 42, 0.045);
+    }
+    html.dark .dv-sb-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .dv-sb-item.is-active {
+      background: #FFFFFF;
+      border-color: rgba(224, 122, 31, 0.32);
+      box-shadow: 0 8px 20px -10px rgba(224, 122, 31, 0.28), 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .dv-sb-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3.5px;
+      border-radius: 0 999px 999px 0;
+      background: #E07A1F;
+    }
+    .dv-sb-item.is-active .dv-sb-icon {
+      background: #E07A1F !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px -2px rgba(224, 122, 31, 0.48);
+    }
+    html.dark .dv-sb-item.is-active {
+      background: #202028;
+      border-color: rgba(240, 140, 46, 0.45);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.72);
+    }
+    .dv-app-main-wrap {
+      transition: padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 1024px) {
+      .dv-app-main-wrap { padding-left: var(--dv-sb-collapsed); }
+      body.dv-sidebar-pinned .dv-app-main-wrap { padding-left: var(--dv-sb-expanded); }
+    }
+    .dv-mobile-bottom-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    }
+    html.dark .dv-mobile-bottom-nav {
+      background: rgba(18, 18, 23, 0.94);
+      border-top-color: rgba(255, 255, 255, 0.09);
+    }
+    .dv-mob-btn.is-active { color: #E07A1F; }
+    html.dark .dv-mob-btn.is-active { color: #F59E0B; }
+
+    /* Client Hub Subtab Pills */
+    .dv-subtab-btn {
+      transition: all 160ms ease;
+    }
+    .dv-subtab-btn.is-active {
+      background: #141416;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -6px rgba(20, 20, 22, 0.45);
+    }
+    html.dark .dv-subtab-btn.is-active {
+      background: #E07A1F;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(224, 122, 31, 0.55);
+    }
 
     /* Custom Apple-Style Date Picker */
     input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; width: 0 !important; margin: 0 !important; pointer-events: none !important; }
@@ -582,87 +711,137 @@
     </div>
   </header>
 
-  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <!-- Collapsible Left Vertical Sidebar (Desktop lg+) -->
+  <aside id="dvMainSidebar" class="dv-sidebar hidden lg:flex flex-col justify-between py-4 px-2.5 select-none" aria-label="메인 메뉴">
+    <div class="space-y-1.5">
+      <div class="px-2 pb-1.5 flex items-center justify-between">
+        <span class="dv-sb-text text-[10px] font-extrabold tracking-widest text-ink-400 dark:text-zinc-500 uppercase">WORKSPACE</span>
+      </div>
 
-    <!-- Flagship Unified Studio Navigation Rail (7 Balanced Cards) -->
-    <nav class="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-stretch gap-2 py-0.5" aria-label="대시보드 탭">
-      <!-- 1. 오늘의 브리핑 -->
-      <button data-tab="briefing" type="button" class="tab-btn studio-tab nav-pill-active lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-dv-50 dark:bg-dv-500/15 text-dv-600 dark:text-dv-400 flex items-center justify-center shrink-0 transition-colors">
+      <!-- 01. 메인 (오늘의 브리핑) -->
+      <button data-main-nav="briefing" type="button" title="01. 오늘의 브리핑" class="dv-sb-item is-active">
+        <span class="dv-sb-icon w-9 h-9 rounded-xl bg-dv-50 dark:bg-dv-500/15 text-dv-600 dark:text-dv-400 flex items-center justify-center shrink-0 transition-colors">
           <i data-lucide="megaphone" class="w-4 h-4"></i>
         </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">오늘의 브리핑</span>
+        <span class="dv-sb-text min-w-0 flex-1">
+          <span class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-dv-500 num">01</span>
+            <span class="text-[13px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">오늘의 브리핑</span>
+          </span>
           <span id="navSubBriefing" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">이슈 0 · 일정 0</span>
         </span>
       </button>
 
-      <!-- 2. 업체 선택 · 관리 -->
-      <button data-tab="clients" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 transition-colors">
+      <!-- 02. 업체 관리 (업체목록 · 성과요약 · Top5 · 캠페인 · 그룹) -->
+      <button data-main-nav="clients" type="button" title="02. 업체 관리 (성과요약 · Top5 · 캠페인 · 그룹)" class="dv-sb-item">
+        <span class="dv-sb-icon w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 transition-colors">
           <i data-lucide="building-2" class="w-4 h-4"></i>
         </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">업체 선택 · 관리</span>
+        <span class="dv-sb-text min-w-0 flex-1">
+          <span class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-sky-500 num">02</span>
+            <span class="text-[13px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">업체 관리</span>
+          </span>
           <span id="navSubClients" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">내 계정 0 / 전체 0</span>
         </span>
       </button>
 
-      <!-- 3. 성과 요약 -->
-      <button data-tab="overview" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 transition-colors">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <!-- 03. 맘카페 작업 -->
+      <button data-main-nav="momcafe" type="button" title="03. 맘카페 작업 (월별 카페 게시글·댓글)" class="dv-sb-item">
+        <span class="dv-sb-icon w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition-colors">
+          <i data-lucide="message-square-heart" class="w-4 h-4"></i>
         </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">성과 요약</span>
-          <span id="navSubOverview" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">ROAS —</span>
-        </span>
-      </button>
-
-      <!-- 4. Top 5 랭킹 -->
-      <button data-tab="top5" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 transition-colors">
-          <i data-lucide="trophy" class="w-4 h-4"></i>
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">Top 5 랭킹</span>
-          <span id="navSubTop5" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 truncate">상위 캠페인</span>
+        <span class="dv-sb-text min-w-0 flex-1">
+          <span class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-rose-500 num">03</span>
+            <span class="text-[13px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">맘카페 작업</span>
+          </span>
+          <span id="navSubMomcafe" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">이번 달 0 / 0건</span>
         </span>
       </button>
 
-      <!-- 5. 캠페인별 성과 -->
-      <button data-tab="campaigns" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 transition-colors">
-          <i data-lucide="layers" class="w-4 h-4"></i>
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">캠페인별 성과</span>
-          <span id="navSubCampaigns" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">0개 캠페인</span>
-        </span>
-      </button>
-
-      <!-- 6. 광고그룹별 성과 -->
-      <button data-tab="groups" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition-colors">
-          <i data-lucide="list-tree" class="w-4 h-4"></i>
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">광고그룹별 성과</span>
-          <span id="navSubGroups" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">0개 광고그룹</span>
-        </span>
-      </button>
-
-      <!-- 7. 캘린더 -->
-      <button data-tab="calendar" type="button" class="tab-btn studio-tab nav-pill-inactive lg:flex-1 lg:min-w-0 h-[56px] px-3 py-2 flex items-center gap-2.5 cursor-pointer text-left">
-        <span class="studio-tab-icon w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 transition-colors">
+      <!-- 04. 캘린더 -->
+      <button data-main-nav="calendar" type="button" title="04. 운영 캘린더" class="dv-sb-item">
+        <span class="dv-sb-icon w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 transition-colors">
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
         </span>
-        <span class="min-w-0 flex-1">
-          <span class="studio-tab-title block text-[12.5px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">캘린더</span>
+        <span class="dv-sb-text min-w-0 flex-1">
+          <span class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-indigo-500 num">04</span>
+            <span class="text-[13px] font-extrabold text-ink-900 dark:text-white leading-tight truncate">캘린더</span>
+          </span>
           <span id="navSubCalendar" class="block text-[10.5px] font-medium text-ink-500 dark:text-zinc-400 leading-tight mt-0.5 num truncate">오늘 0 · 예정 0</span>
         </span>
       </button>
-    </nav>
+    </div>
+
+    <!-- Bottom Pin / Auto-Collapse Toggle -->
+    <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+      <button id="btnToggleSidebarPin" type="button" title="사이드바 펼침 고정 / 마우스 호버 자동 축소 전환" class="dv-sb-item h-10 text-ink-500 dark:text-zinc-400 hover:text-ink-900 dark:hover:text-white">
+        <span class="w-9 h-9 rounded-xl bg-ink-50 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+          <i id="sidebarPinIcon" data-lucide="panel-left-open" class="w-4 h-4"></i>
+        </span>
+        <span class="dv-sb-text min-w-0 flex-1">
+          <span id="sidebarPinLabel" class="block text-[11.5px] font-bold leading-tight">사이드바 고정</span>
+          <span class="block text-[10px] text-ink-400 dark:text-zinc-500 leading-tight mt-0.5">호버 시 자동 확장</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation Bar (< lg) -->
+  <nav id="dvMobileBottomNav" class="dv-mobile-bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 px-2 pt-1.5" aria-label="모바일 하단 메뉴">
+    <button data-main-nav="briefing" type="button" class="dv-mob-btn is-active flex flex-col items-center justify-center gap-0.5 py-1 text-ink-500 dark:text-zinc-400 cursor-pointer">
+      <i data-lucide="megaphone" class="w-4 h-4"></i>
+      <span class="text-[10px] font-extrabold">브리핑</span>
+    </button>
+    <button data-main-nav="clients" type="button" class="dv-mob-btn flex flex-col items-center justify-center gap-0.5 py-1 text-ink-500 dark:text-zinc-400 cursor-pointer">
+      <i data-lucide="building-2" class="w-4 h-4"></i>
+      <span class="text-[10px] font-extrabold">업체관리</span>
+    </button>
+    <button data-main-nav="momcafe" type="button" class="dv-mob-btn flex flex-col items-center justify-center gap-0.5 py-1 text-ink-500 dark:text-zinc-400 cursor-pointer">
+      <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+      <span class="text-[10px] font-extrabold">맘카페</span>
+    </button>
+    <button data-main-nav="calendar" type="button" class="dv-mob-btn flex flex-col items-center justify-center gap-0.5 py-1 text-ink-500 dark:text-zinc-400 cursor-pointer">
+      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+      <span class="text-[10px] font-extrabold">캘린더</span>
+    </button>
+  </nav>
+
+  <div class="dv-app-main-wrap">
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-6 space-y-5">
+
+    <!-- 02. 업체 관리 통합 서브탭 바 (업체 목록 · 성과 요약 · Top 5 · 캠페인 · 광고그룹) -->
+    <div id="clientHubSubnav" class="hidden surface-card rounded-[20px] p-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5 sm:pb-0 flex-1 min-w-0">
+        <button data-tab="clients" type="button" class="tab-btn dv-subtab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-ink-600 dark:text-zinc-300 hover:bg-ink-100/80 dark:hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+          <span>업체 목록</span>
+          <span id="navSubClientsTab" class="text-[10.5px] opacity-75 num"></span>
+        </button>
+        <button data-tab="overview" type="button" class="tab-btn dv-subtab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-ink-600 dark:text-zinc-300 hover:bg-ink-100/80 dark:hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span>성과 요약</span>
+          <span id="navSubOverview" class="text-[10.5px] opacity-75 num">ROAS —</span>
+        </button>
+        <button data-tab="top5" type="button" class="tab-btn dv-subtab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-ink-600 dark:text-zinc-300 hover:bg-ink-100/80 dark:hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <span>Top 5 랭킹</span>
+          <span id="navSubTop5" class="hidden sm:inline text-[10.5px] opacity-75">상위 캠페인</span>
+        </button>
+        <button data-tab="campaigns" type="button" class="tab-btn dv-subtab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-ink-600 dark:text-zinc-300 hover:bg-ink-100/80 dark:hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>캠페인</span>
+          <span id="navSubCampaigns" class="text-[10.5px] opacity-75 num">0</span>
+        </button>
+        <button data-tab="groups" type="button" class="tab-btn dv-subtab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-ink-600 dark:text-zinc-300 hover:bg-ink-100/80 dark:hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          <i data-lucide="list-tree" class="w-3.5 h-3.5"></i>
+          <span>광고그룹</span>
+          <span id="navSubGroups" class="text-[10.5px] opacity-75 num">0</span>
+        </button>
+      </div>
+    </div>
 
     <!-- ======================================================= -->
     <!-- VIEW 1: 오늘의 브리핑 (DAILY BRIEFING)                   -->
@@ -815,6 +994,24 @@
           </div>
         </div>
         <div id="briefingPerfIssues" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Compact Monthly Mom Cafe Progress Strip on Briefing Tab -->
+      <div id="briefingMomcafeCard" class="surface-card rounded-[24px] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <h3 class="text-sm font-extrabold text-ink-900 dark:text-white">이번 달 맘카페 작업 진행률</h3>
+            <span id="bfMomcafeYmPill" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 num"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnBriefingAddMomcafe" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 text-rose-700 dark:text-rose-300 inline-flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="plus" class="w-3 h-3"></i><span>작업 등록</span>
+            </button>
+            <button id="btnBriefingToMomcafe" type="button" class="text-[11.5px] font-bold text-dv-600 dark:text-dv-400 hover:underline cursor-pointer">맘카페 작업 열기 →</button>
+          </div>
+        </div>
+        <div id="bfMomcafeSummaryBody" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
       </div>
 
       <!-- Daily Per-Client Anomaly & Bizmoney Runway Matrix -->
@@ -1445,7 +1642,149 @@
         </div>
       </div>
     </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 8: 03. 맘카페 · 바이럴 월별 작업 관리 (D1 연동)       -->
+    <!-- ======================================================= -->
+    <section id="panel-momcafe" class="tab-panel hidden space-y-5">
+      <!-- Top Studio Header & Month Switcher -->
+      <div class="surface-card rounded-[28px] overflow-hidden border border-black/[0.06] dark:border-white/[0.09]">
+        <div class="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#FFF1F2] via-[#FFF9FA] to-[#FFFFFF] dark:from-rose-500/15 dark:via-[#1C1C22] dark:to-[#18181D] border-b border-black/[0.05] dark:border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500 text-white text-[10.5px] font-extrabold tracking-wide shadow-xs">
+                <i data-lucide="message-square-heart" class="w-3 h-3"></i>
+                <span>03 · MOMCAFE &amp; VIRAL</span>
+              </span>
+              <span id="momcafeSyncBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400">D1 동기화</span>
+            </div>
+            <h2 class="text-lg sm:text-[22px] font-extrabold text-ink-900 dark:text-white tracking-tight">월별 네이버 카페 게시글 · 댓글 작업 보드</h2>
+            <p class="text-xs text-ink-500 dark:text-zinc-400">업체별 · 카페별 월 목표 수량, 완료 건수, 발행 URL, 작업 계정을 한 곳에서 관리하고 Cloudflare D1에 실시간 저장합니다.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Month Switcher -->
+            <div class="inline-flex items-center gap-1 bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 rounded-full px-1.5 py-1 shadow-xs">
+              <button id="btnMomcafePrevMonth" type="button" title="이전 달" class="w-7 h-7 rounded-full hover:bg-ink-100 dark:hover:bg-white/10 flex items-center justify-center text-ink-600 dark:text-zinc-300 cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <span id="momcafeYmLabel" class="px-2.5 text-xs font-extrabold text-ink-900 dark:text-white num min-w-[84px] text-center">2026년 12월</span>
+              <button id="btnMomcafeNextMonth" type="button" title="다음 달" class="w-7 h-7 rounded-full hover:bg-ink-100 dark:hover:bg-white/10 flex items-center justify-center text-ink-600 dark:text-zinc-300 cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <button id="btnMomcafeClonePrev" type="button" title="지난달 업체·카페 목록을 이번 달로 복제 (수량·URL은 0으로 초기화)" class="h-9 px-3 rounded-full text-xs font-bold bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 hover:border-rose-400 text-ink-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="copy-plus" class="w-3.5 h-3.5 text-rose-500"></i><span>전월 복제</span>
+            </button>
+            <button id="btnMomcafeCopyReport" type="button" title="현재 필터 기준 작업 리포트를 카톡/메일용 텍스트로 복사" class="h-9 px-3 rounded-full text-xs font-bold bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 hover:border-dv-400 text-ink-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-dv-500"></i><span>보고서 복사</span>
+            </button>
+            <button id="btnMomcafeExportCsv" type="button" title="현재 월 목록 CSV 다운로드" class="h-9 px-3 rounded-full text-xs font-bold bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 hover:border-ink-400 text-ink-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-ink-500"></i><span class="hidden sm:inline">CSV</span>
+            </button>
+            <button id="btnMomcafeAdd" type="button" class="btn-obsidian h-9 px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-dv-400"></i><span>작업 추가</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-3 bg-white/70 dark:bg-transparent">
+          <div class="bento-kpi rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+              <span>전체 진행률</span>
+              <span id="mcKpiPct" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 num">0%</span>
+            </div>
+            <div id="mcKpiTotal" class="text-xl font-extrabold text-ink-900 dark:text-white num">0 / 0건</div>
+            <div class="h-2 rounded-full bg-ink-100 dark:bg-white/10 overflow-hidden">
+              <div id="mcKpiBar" class="h-full rounded-full bg-gradient-to-r from-rose-500 to-dv-500 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bento-kpi rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+              <span>게시글 작업</span>
+              <span class="w-6 h-6 rounded-lg bg-dv-50 dark:bg-dv-500/15 text-dv-600 dark:text-dv-400 inline-flex items-center justify-center"><i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="mcKpiPost" class="text-xl font-extrabold text-ink-900 dark:text-white num">0 / 0건</div>
+            <div id="mcKpiPostSub" class="text-[11px] text-ink-400 num">남은 게시글 0건</div>
+          </div>
+
+          <div class="bento-kpi rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+              <span>댓글 · 대댓글</span>
+              <span class="w-6 h-6 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 inline-flex items-center justify-center"><i data-lucide="messages-square" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="mcKpiComment" class="text-xl font-extrabold text-ink-900 dark:text-white num">0 / 0건</div>
+            <div id="mcKpiCommentSub" class="text-[11px] text-ink-400 num">남은 댓글 0건</div>
+          </div>
+
+          <div class="bento-kpi rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+              <span>미완료 항목</span>
+              <span class="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 inline-flex items-center justify-center"><i data-lucide="clock-3" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="mcKpiRemain" class="text-xl font-extrabold text-ink-900 dark:text-white num">0건</div>
+            <div id="mcKpiCafes" class="text-[11px] text-ink-400 num">등록 카페 0곳 · 업체 0개</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar & Task Table -->
+      <div class="surface-card rounded-[26px] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-2 bg-ink-50/50 dark:bg-white/[0.02]">
+          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
+            <input id="mcFilterSearch" type="text" placeholder="업체 · 카페명 · 키워드 · 닉네임 검색" class="dv-input w-full h-9 pl-8 pr-3 rounded-xl text-xs" />
+          </div>
+          <select id="mcFilterClient" class="dv-input h-9 px-3 rounded-xl text-xs font-semibold">
+            <option value="ALL">전체 업체</option>
+          </select>
+          <select id="mcFilterChannel" class="dv-input h-9 px-3 rounded-xl text-xs font-semibold">
+            <option value="ALL">전체 채널</option>
+            <option value="맘카페">맘카페</option>
+            <option value="블로그">블로그</option>
+            <option value="지식인">지식인</option>
+            <option value="인스타">인스타</option>
+            <option value="기타">기타</option>
+          </select>
+          <select id="mcFilterType" class="dv-input h-9 px-3 rounded-xl text-xs font-semibold">
+            <option value="ALL">전체 유형</option>
+            <option value="게시글">게시글</option>
+            <option value="댓글">댓글</option>
+            <option value="대댓글">대댓글</option>
+            <option value="게시글+댓글">게시글+댓글</option>
+          </select>
+          <select id="mcFilterStatus" class="dv-input h-9 px-3 rounded-xl text-xs font-semibold">
+            <option value="ALL">전체 상태</option>
+            <option value="예정">예정</option>
+            <option value="진행중">진행중</option>
+            <option value="검수중">검수중</option>
+            <option value="완료">완료</option>
+            <option value="삭제됨">삭제됨</option>
+          </select>
+          <button id="btnMomcafeRefresh" type="button" title="D1에서 새로고침" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 hover:border-dv-400 text-ink-600 dark:text-zinc-300 inline-flex items-center gap-1 cursor-pointer ml-auto">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>새로고침</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-xs text-left whitespace-nowrap min-w-[980px]">
+            <thead class="bg-ink-50/75 dark:bg-white/[0.03] border-b border-black/[0.05] dark:border-white/[0.06] text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+              <tr>
+                <th class="py-3 pl-5 pr-2">업체 / 채널</th>
+                <th class="py-3 px-2">네이버 카페 · 키워드</th>
+                <th class="py-3 px-2 text-center">작업 유형</th>
+                <th class="py-3 px-2 text-center">진행 수량 (완료/목표)</th>
+                <th class="py-3 px-2 text-center">상태</th>
+                <th class="py-3 px-2">작업일 · 계정</th>
+                <th class="py-3 px-2">발행 URL · 메모</th>
+                <th class="py-3 pl-2 pr-5 text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="momcafeTableBody" class="divide-y divide-black/[0.04] dark:divide-white/[0.05]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+  </div><!-- /.dv-app-main-wrap -->
 
   <!-- ==================== MODALS ==================== -->
 
@@ -1847,6 +2186,123 @@
     </div>
   </div>
 
+  <!-- 6.5. Mom Cafe Task Add/Edit Modal -->
+  <div id="momcafeModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+    <div id="momcafeBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <div class="relative bg-white dark:bg-[#18181D] rounded-[24px] shadow-2xl border border-black/[0.08] dark:border-white/10 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden z-10">
+      <div class="px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-gradient-to-r from-[#FFF1F2] to-white dark:from-rose-500/15 dark:to-[#18181D]">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center"><i data-lucide="message-square-heart" class="w-4 h-4"></i></span>
+          <div>
+            <h3 id="mcModalTitle" class="text-sm font-extrabold text-ink-900 dark:text-white">맘카페 작업 추가</h3>
+            <p class="text-[11px] text-ink-500 dark:text-zinc-400">월별 카페 게시글 · 댓글 작업을 등록하고 D1에 저장합니다.</p>
+          </div>
+        </div>
+        <button id="btnCloseMomcafeModal" type="button" class="w-8 h-8 rounded-full text-ink-400 hover:text-ink-900 dark:hover:text-white hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3.5 text-xs">
+        <input type="hidden" id="mcEditId" value="" />
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">작업 월 (YYYY-MM)</span>
+            <input id="mcInputYm" type="month" class="dv-input w-full h-9 px-3 rounded-xl font-bold num" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">채널</span>
+            <select id="mcInputChannel" class="dv-input w-full h-9 px-3 rounded-xl font-bold">
+              <option value="맘카페">맘카페</option>
+              <option value="블로그">블로그</option>
+              <option value="지식인">지식인</option>
+              <option value="인스타">인스타</option>
+              <option value="기타">기타</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">업체명</span>
+            <input id="mcInputClient" type="text" list="mcClientDatalist" placeholder="예: 플랜40, 고려은단" class="dv-input w-full h-9 px-3 rounded-xl font-semibold" />
+            <datalist id="mcClientDatalist"></datalist>
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">네이버 카페명 *</span>
+            <input id="mcInputCafe" type="text" placeholder="예: 맘스홀릭 베이비, 부산맘" class="dv-input w-full h-9 px-3 rounded-xl font-semibold" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">작업 유형</span>
+            <select id="mcInputType" class="dv-input w-full h-9 px-3 rounded-xl font-bold">
+              <option value="게시글">게시글</option>
+              <option value="댓글">댓글</option>
+              <option value="대댓글">대댓글</option>
+              <option value="게시글+댓글">게시글+댓글</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">월 목표 건수</span>
+            <input id="mcInputTarget" type="number" min="0" value="1" class="dv-input w-full h-9 px-3 rounded-xl font-bold num" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">완료 건수</span>
+            <input id="mcInputDone" type="number" min="0" value="0" class="dv-input w-full h-9 px-3 rounded-xl font-bold num" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">진행 상태</span>
+            <select id="mcInputStatus" class="dv-input w-full h-9 px-3 rounded-xl font-bold">
+              <option value="예정">예정</option>
+              <option value="진행중">진행중</option>
+              <option value="검수중">검수중</option>
+              <option value="완료">완료</option>
+              <option value="삭제됨">삭제됨</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">작업일 / 마감일</span>
+            <input id="mcInputDate" type="date" class="dv-input w-full h-9 px-3 rounded-xl font-bold num" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">타겟 키워드 / 주제</span>
+            <input id="mcInputKeyword" type="text" placeholder="예: 아기 유산균 추천, 매트리스 후기" class="dv-input w-full h-9 px-3 rounded-xl" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-bold text-ink-700 dark:text-zinc-300">작업 닉네임 / 계정</span>
+            <input id="mcInputNick" type="text" placeholder="예: 해피맘01" class="dv-input w-full h-9 px-3 rounded-xl" />
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="font-bold text-ink-700 dark:text-zinc-300">카페 URL (선택)</span>
+          <input id="mcInputCafeUrl" type="url" placeholder="https://cafe.naver.com/..." class="dv-input w-full h-9 px-3 rounded-xl" />
+        </label>
+
+        <label class="block space-y-1">
+          <span class="font-bold text-ink-700 dark:text-zinc-300">발행된 게시글 / 댓글 URL (선택)</span>
+          <input id="mcInputPostUrl" type="url" placeholder="https://cafe.naver.com/..." class="dv-input w-full h-9 px-3 rounded-xl" />
+        </label>
+
+        <label class="block space-y-1">
+          <span class="font-bold text-ink-700 dark:text-zinc-300">메모 / 원고 특이사항</span>
+          <textarea id="mcInputMemo" rows="2" placeholder="카페 규정, 댓글 시나리오, 수정 요청 등" class="dv-input w-full p-2.5 rounded-xl resize-none"></textarea>
+        </label>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-end gap-2 bg-ink-50/50 dark:bg-white/[0.02]">
+        <button id="btnCancelMomcafeModal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold border border-black/[0.08] dark:border-white/10 text-ink-700 dark:text-zinc-200 hover:bg-ink-50 cursor-pointer">취소</button>
+        <button id="btnSaveMomcafeModal" type="button" class="btn-obsidian px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 7. In-page Delete Confirmation Modal -->
   <div id="confirmDeleteModal" class="fixed inset-0 z-[65] hidden flex items-center justify-center p-4">
     <div id="confirmDeleteBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
@@ -1905,10 +2361,10 @@
     // ============================================================
     // 1. CONSTANTS, TEMPLATES & STATE
     // ============================================================
-    const APP_VERSION = '2026-12-30.6';
+    const APP_VERSION = '2026-12-30.7';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
     const GAS_CODE_TEMPLATE = "/**\n * DV REVI - \uc5c5\uccb4\ubcc4 \ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc131\uacfc \ub300\uc2dc\ubcf4\ub4dc (Google Apps Script)\n *\n * \uc0ac\uc6a9\ubc95:\n * 1. Google \uc2a4\ud504\ub808\ub4dc\uc2dc\ud2b8 \uc0c1\ub2e8 \uba54\ub274 [\ud655\uc7a5 \ud504\ub85c\uadf8\ub7a8] -> [Apps Script]\n * 2. \uae30\uc874 \ucf54\ub4dc\ub97c \ubaa8\ub450 \uc9c0\uc6b0\uace0 \uc774 \ud30c\uc77c \ub0b4\uc6a9\uc744 \ubd99\uc5ec\ub123\uae30 \ud6c4 \uc800\uc7a5\n * 3. \uc6b0\uce21 \uc0c1\ub2e8 [\ubc30\ud3ec] -> [\uc0c8 \ubc30\ud3ec] -> \uc720\ud615: [\uc6f9 \uc571]\n *    - \uc2e4\ud589 \uc0ac\uc6a9\uc790: \ub098\n *    - \uc561\uc138\uc2a4 \uad8c\ud55c: \ubaa8\ub4e0 \uc0ac\uc6a9\uc790 (\ub610\ub294 \uc870\uc9c1 \ub0b4 \uc0ac\uc6a9\uc790)\n * 4. \uc0dd\uc131\ub41c \uc6f9 \uc571 URL(.../exec)\uc744 DV REVI \ub300\uc2dc\ubcf4\ub4dc [\uc124\uc815]\uc5d0 \uc785\ub825\n *\n * \uc120\ud0dd: \ub9e4\uc77c \uc544\uce68 \uc790\ub3d9 \uc774\uc288 \uac10\uc9c0 \ud2b8\ub9ac\uac70\n * - \uc88c\uce21 [\ud2b8\ub9ac\uac70] \uba54\ub274 -> \ud2b8\ub9ac\uac70 \ucd94\uac00\n * - \uc2e4\ud589\ud560 \ud568\uc218: sendMorningBriefingTrigger / \uc2dc\uac04 \uae30\ubc18 / \uc77c \ud0c0\uc774\uba38 / \uc624\uc804 8\uc2dc~9\uc2dc\n * - \ud504\ub85c\uc81d\ud2b8 \uc124\uc815 -> \uc2a4\ud06c\ub9bd\ud2b8 \uc18d\uc131\uc5d0 \uc544\ub798 \uac12\uc744 \ucd94\uac00\ud558\uba74 \uc774\uba54\uc77c/\uc6f9\ud6c5\ub3c4 \uc790\ub3d9 \ubc1c\uc1a1\ub429\ub2c8\ub2e4.\n *   - ALERT_EMAIL: \uc218\uc2e0 \uc774\uba54\uc77c (\uc27c\ud45c\ub85c \ubcf5\uc218 \uc9c0\uc815 \uac00\ub2a5)\n *   - ALERT_WEBHOOK_URL: Slack/Discord/Dooray/Google Chat \ub4f1 Incoming Webhook URL\n */\n\nconst SYSTEM_TABS = {\n  config: {\n    name: '_\uc124\uc815',\n    headers: ['\uc5c5\uccb4\uba85', '\uc2dc\ud2b8\ud0ed\uba85', '\ubaa9\ud45cROAS(%)', '\uc77c\uc608\uc0b0(\uc6d0)', '\ub2f4\ub2f9\uc790', '\uc0c1\ud0dc', '\uc54c\ub9bc\ud65c\uc131', '\uba54\ubaa8', 'CUSTOMER_ID', '\uc790\ub3d9\uc218\uc9d1', '\uadf8\ub8f9', '\ube44\uc988\uba38\ub2c8']\n  },\n  calendar: {\n    name: '_\uce98\ub9b0\ub354',\n    headers: ['event_id', 'date', 'client', 'title', 'category', 'assignee', 'is_done', 'done_by', 'done_at', 'memo']\n  },\n  alerts: {\n    name: '_\uc54c\ub9bc\ub85c\uadf8',\n    headers: ['alert_id', 'created_at', 'date', 'client', 'severity', 'title', 'body', 'read']\n  }\n};\n\nconst AD_HEADERS = ['\ub0a0\uc9dc', '\ucea0\ud398\uc778\uc720\ud615', '\ucea0\ud398\uc778', '\uad11\uace0\uadf8\ub8f9', '\ub178\ucd9c\uc218', '\ud074\ub9ad\uc218', '\ucd1d\ube44\uc6a9', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\uc218', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc5c5\ub370\uc774\ud2b8\uc77c\uc2dc'];\nconst IGNORED_TAB_NAMES = ['\uc0ac\uc6a9\uc548\ub0b4', '\uac00\uc774\ub4dc', 'guide', 'README', 'readme'];\nconst DEFAULT_TARGET_ROAS = 300;\nconst TIMEZONE = 'Asia/Seoul';\n\nfunction safeEqualStr(a, b) {\n  const sa = String(a || '');\n  const sb = String(b || '');\n  if (!sa.length || !sb.length || sa.length !== sb.length) return false;\n  let diff = 0;\n  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);\n  return diff === 0;\n}\n\nfunction verifySyncSecret(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');\n  if (!expected) return true; // Optional until configured in Script Properties\n  return safeEqualStr(supplied, expected);\n}\n\nfunction verifyDashboardWriteKey(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY');\n  if (!expected) return true; // Optional until configured in Script Properties\n  return safeEqualStr(supplied, expected);\n}\n\nfunction getSecurityStatus() {\n  const props = PropertiesService.getScriptProperties();\n  return {\n    syncSecretConfigured: Boolean(props.getProperty('SYNC_SECRET')),\n    dashboardKeyConfigured: Boolean(props.getProperty('DASHBOARD_KEY'))\n  };\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) {\n      sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n      sh.setFrozenRows(1);\n    }\n  }\n  return sh;\n}\n\nfunction isClientTab(name) {\n  if (!name) return false;\n  const trimmed = String(name).trim();\n  if (trimmed.startsWith('_')) return false;\n  if (IGNORED_TAB_NAMES.indexOf(trimmed) !== -1) return false;\n  return true;\n}\n\nfunction normDate(v) {\n  if (!v && v !== 0) return '';\n  if (v instanceof Date && !isNaN(v.getTime())) {\n    return Utilities.formatDate(v, TIMEZONE, 'yyyy-MM-dd');\n  }\n  const s = String(v).trim()\n    .replace(/\\./g, '-')\n    .replace(/\\//g, '-')\n    .replace(/\\s+/g, '')\n    .replace(/-$/, '');\n  const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return '';\n  return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');\n}\n\nfunction toNum(v) {\n  if (typeof v === 'number') return isFinite(v) ? v : 0;\n  if (v === null || v === undefined || v === '') return 0;\n  const cleaned = String(v).replace(/[,\uc6d0%\\s\u20a9]/g, '').trim();\n  const n = Number(cleaned);\n  return isFinite(n) ? n : 0;\n}\n\nfunction findHeaderIndex(headers, candidates) {\n  const norm = headers.map(h => String(h || '').replace(/\\s+/g, '').toLowerCase());\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    const exact = norm.indexOf(target);\n    if (exact !== -1) return exact;\n  }\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    for (let j = 0; j < norm.length; j++) {\n      if (norm[j] && norm[j].indexOf(target) !== -1) return j;\n    }\n  }\n  return -1;\n}\n\nfunction readConfigMap() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n  const lastRow = sh.getLastRow();\n  const map = {};\n  if (lastRow <= 1) return map;\n  const colCount = Math.max(8, Math.min(SYSTEM_TABS.config.headers.length, sh.getLastColumn()));\n  const rows = sh.getRange(2, 1, lastRow - 1, colCount).getValues();\n  rows.forEach(r => {\n    const name = String(r[0] || '').trim();\n    const tab = String(r[1] || name).trim();\n    if (!tab) return;\n    map[tab] = {\n      name: name || tab,\n      tabName: tab,\n      targetRoas: toNum(r[2]) || DEFAULT_TARGET_ROAS,\n      dailyBudget: toNum(r[3]) || 0,\n      manager: String(r[4] || '').trim(),\n      status: String(r[5] || '\ud65c\uc131').trim() || '\ud65c\uc131',\n      alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',\n      memo: String(r[7] || '').trim(),\n      customerId: r.length > 8 ? String(r[8] || '').replace(/[^\\d]/g, '').trim() : '',\n      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false,\n      group: r.length > 10 ? String(r[10] || '').trim() : '',\n      bizmoney: r.length > 11 && r[11] !== '' ? toNum(r[11]) : null\n    };\n  });\n  return map;\n}\n\nfunction readClientSheetRows(sh, days, startCut, endCut) {\n  const lastRow = sh.getLastRow();\n  const lastCol = sh.getLastColumn();\n  if (lastRow <= 1 || lastCol < 5) return [];\n\n  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 12)).getValues();\n  // Detect header row within first 5 rows (handles Naver CSV title row)\n  let headerIdx = 0;\n  for (let i = 0; i < Math.min(5, allVals.length); i++) {\n    const joined = allVals[i].join(' ');\n    if (joined.indexOf('\ucea0\ud398\uc778') !== -1 || joined.indexOf('\ub178\ucd9c') !== -1 || joined.indexOf('\ud074\ub9ad') !== -1) {\n      headerIdx = i;\n      break;\n    }\n  }\n  const headers = allVals[headerIdx];\n  const iDate = findHeaderIndex(headers, ['\ub0a0\uc9dc', '\uc77c\ubcc4', '\uc77c\uc790', 'date']);\n  const iType = findHeaderIndex(headers, ['\ucea0\ud398\uc778\uc720\ud615', '\uc720\ud615', '\ub9e4\uccb4\uad6c\ubd84', 'type']);\n  const iCamp = findHeaderIndex(headers, ['\ucea0\ud398\uc778', '\ucea0\ud398\uc778\uba85', 'campaign']);\n  const iGrp  = findHeaderIndex(headers, ['\uad11\uace0\uadf8\ub8f9', '\uad11\uace0\uadf8\ub8f9\uba85', '\uadf8\ub8f9', 'adgroup']);\n  const iImp  = findHeaderIndex(headers, ['\ub178\ucd9c\uc218', '\ub178\ucd9c', 'impressions']);\n  const iClk  = findHeaderIndex(headers, ['\ud074\ub9ad\uc218', '\ud074\ub9ad', 'clicks']);\n  const iCost = findHeaderIndex(headers, ['\ucd1d\ube44\uc6a9', '\ucd1d\ube44\uc6a9(vat\ud3ec\ud568,\uc6d0)', '\ube44\uc6a9', '\uad11\uace0\ube44', 'cost']);\n  const iConv = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\uc218', '\uad6c\ub9e4\uc804\ud658\uc218', '\uc804\ud658\uc218', 'conversions']);\n  const iRev  = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561', '\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc804\ud658\ub9e4\ucd9c\uc561', '\ub9e4\ucd9c\uc561', 'revenue']);\n\n  if (iDate === -1 || iCost === -1) return [];\n\n  const rows = [];\n  const dateSet = {};\n  for (let i = headerIdx + 1; i < allVals.length; i++) {\n    const r = allVals[i];\n    const d = normDate(r[iDate]);\n    if (!d) continue;\n    dateSet[d] = true;\n    rows.push([\n      d,\n      iType !== -1 ? String(r[iType] || '').trim() : '',\n      iCamp !== -1 ? String(r[iCamp] || '').trim() : '',\n      iGrp !== -1 ? String(r[iGrp] || '').trim() : '',\n      iImp !== -1 ? toNum(r[iImp]) : 0,\n      iClk !== -1 ? toNum(r[iClk]) : 0,\n      iCost !== -1 ? toNum(r[iCost]) : 0,\n      iConv !== -1 ? toNum(r[iConv]) : 0,\n      iRev !== -1 ? toNum(r[iRev]) : 0\n    ]);\n  }\n\n  if (!rows.length) return [];\n  const dates = Object.keys(dateSet).sort();\n  let minD = startCut || '';\n  if (!minD && days > 0) {\n    const cutIdx = Math.max(0, dates.length - days);\n    minD = dates[cutIdx];\n  }\n  const maxD = endCut || dates[dates.length - 1];\n  return rows.filter(r => (!minD || r[0] >= minD) && (!maxD || r[0] <= maxD));\n}\n\nfunction readCalendar() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.calendar.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      date: normDate(r[1]),\n      client: String(r[2] || '\uc804\uccb4').trim(),\n      title: String(r[3] || '').trim(),\n      category: String(r[4] || '\uae30\ud0c0').trim(),\n      assignee: String(r[5] || '').trim(),\n      isDone: String(r[6]).toUpperCase() === 'TRUE',\n      doneBy: String(r[7] || '').trim(),\n      doneAt: String(r[8] || '').trim(),\n      memo: String(r[9] || '').trim()\n    }));\n}\n\nfunction readAlerts() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      createdAt: String(r[1] || ''),\n      date: normDate(r[2]),\n      client: String(r[3] || '\uc804\uccb4'),\n      severity: String(r[4] || 'info'),\n      title: String(r[5] || ''),\n      body: String(r[6] || ''),\n      read: String(r[7]).toUpperCase() === 'TRUE'\n    }))\n    .reverse();\n}\n\nfunction buildMetaAndData(days, includeRows) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  const configMap = readConfigMap();\n  const sheets = ss.getSheets();\n  const clients = [];\n  const rowsByClient = {};\n  const allDatesSet = {};\n  let totalRows = 0;\n\n  sheets.forEach(sh => {\n    const tabName = sh.getName();\n    if (!isClientTab(tabName)) return;\n    const rows = readClientSheetRows(sh, days || 90, '', '');\n    const dSet = {};\n    rows.forEach(r => { dSet[r[0]] = true; allDatesSet[r[0]] = true; });\n    const dates = Object.keys(dSet).sort();\n    const cfg = configMap[tabName] || {\n      name: tabName,\n      tabName,\n      targetRoas: DEFAULT_TARGET_ROAS,\n      dailyBudget: 0,\n      manager: '',\n      status: '\ud65c\uc131',\n      alertEnabled: true,\n      memo: ''\n    };\n    clients.push({\n      tabName,\n      name: cfg.name || tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cfg.customerId),\n      customerIdMasked: cfg.customerId ? ('****' + String(cfg.customerId).slice(-4)) : '',\n      rowCount: rows.length,\n      dateCount: dates.length,\n      minDate: dates[0] || '',\n      maxDate: dates[dates.length - 1] || ''\n    });\n    totalRows += rows.length;\n    if (includeRows) rowsByClient[tabName] = rows;\n  });\n\n  const configClients = Object.values(configMap).map(cfg => {\n    const hasSheet = Boolean(ss.getSheetByName(cfg.tabName));\n    const cid = String(cfg.customerId || '');\n    return {\n      tabName: cfg.tabName,\n      name: cfg.name || cfg.tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cid),\n      customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',\n      hasSheet\n    };\n  });\n\n  const allDates = Object.keys(allDatesSet).sort();\n  return {\n    spreadsheetTitle: ss.getName(),\n    spreadsheetUrl: ss.getUrl(),\n    updatedAt: Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),\n    totalRows,\n    minDate: allDates[0] || '',\n    maxDate: allDates[allDates.length - 1] || '',\n    dates: allDates,\n    clients,\n    configClients,\n    rowsByClient: includeRows ? rowsByClient : undefined\n  };\n}\n\nfunction summarizeDay(rows, dateStr) {\n  let imp = 0, click = 0, cost = 0, conv = 0, rev = 0;\n  rows.forEach(r => {\n    if (r[0] !== dateStr) return;\n    imp += r[4]; click += r[5]; cost += r[6]; conv += r[7]; rev += r[8];\n  });\n  return {\n    imp, click, cost, conv, rev,\n    roas: cost > 0 ? (rev / cost) * 100 : 0,\n    ctr: imp > 0 ? (click / imp) * 100 : 0,\n    cpc: click > 0 ? cost / click : 0\n  };\n}\n\nfunction detectIssuesFromData(bundle) {\n  const issues = [];\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const todayMs = new Date(todayStr + 'T00:00:00+09:00').getTime();\n\n  bundle.clients.forEach(c => {\n    if (c.status !== '\ud65c\uc131' || !c.alertEnabled) return;\n    const rows = (bundle.rowsByClient && bundle.rowsByClient[c.tabName]) || [];\n    if (!rows.length) {\n      issues.push({\n        client: c.name, severity: 'warning', date: todayStr,\n        title: '\ub370\uc774\ud130 \uc5c6\uc74c',\n        body: `${c.tabName} \ud0ed\uc5d0 \uc778\uc2dd \uac00\ub2a5\ud55c \uad11\uace0 \ub370\uc774\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.`\n      });\n      return;\n    }\n\n    const dates = Array.from(new Set(rows.map(r => r[0]))).sort();\n    const latestDate = dates[dates.length - 1];\n    const prevDate = dates.length > 1 ? dates[dates.length - 2] : '';\n\n    // Stale data check (> 2 days old)\n    const latestMs = new Date(latestDate + 'T00:00:00+09:00').getTime();\n    const diffDays = Math.floor((todayMs - latestMs) / 86400000);\n    if (diffDays >= 2) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ub370\uc774\ud130 \ubbf8\uac31\uc2e0 (${diffDays}\uc77c \uacbd\uacfc)`,\n        body: `\ucd5c\uadfc \ub370\uc774\ud130\uac00 ${latestDate} \uae30\uc900\uc785\ub2c8\ub2e4. \uc2dc\ud2b8 \uc5c5\ub370\uc774\ud2b8 \uc5ec\ubd80\ub97c \ud655\uc778\ud558\uc138\uc694.`\n      });\n    }\n\n    const cur = summarizeDay(rows, latestDate);\n    const prev = prevDate ? summarizeDay(rows, prevDate) : null;\n\n    if (cur.cost > 0 && cur.roas < c.targetRoas * 0.8) {\n      issues.push({\n        client: c.name, severity: 'critical', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ud06c\uac8c \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \ube44\uc6a9 ${Math.round(cur.cost).toLocaleString()}\uc6d0, \ub9e4\ucd9c ${Math.round(cur.rev).toLocaleString()}\uc6d0`\n      });\n    } else if (cur.cost > 0 && cur.roas < c.targetRoas) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \uc804\uc77c \ube44\uc6a9 \ub300\ube44 \ub9e4\ucd9c \ud6a8\uc728 \uc810\uac80\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.`\n      });\n    }\n\n    if (prev && prev.cost > 0) {\n      const costChg = ((cur.cost - prev.cost) / prev.cost) * 100;\n      if (costChg >= 30) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 \ube44\uc6a9 \uae09\uc99d (+${Math.round(costChg)}%)`,\n          body: `${Math.round(prev.cost).toLocaleString()}\uc6d0 \u2192 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n        });\n      }\n      if (prev.roas > 0 && ((cur.roas - prev.roas) / prev.roas) * 100 <= -25) {\n        issues.push({\n          client: c.name, severity: 'critical', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 ROAS \uae09\ub77d (${Math.round(prev.roas)}% \u2192 ${Math.round(cur.roas)}%)`,\n          body: `\uc804\ud658\uc218 ${prev.conv}\uac74 \u2192 ${cur.conv}\uac74`\n        });\n      }\n    }\n\n    if (c.dailyBudget > 0 && cur.cost > c.dailyBudget * 1.15) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\uc77c\uc608\uc0b0 \ucd08\uacfc \uc9d1\ud589 (${Math.round((cur.cost / c.dailyBudget) * 100)}%)`,\n        body: `\uc124\uc815 \uc77c\uc608\uc0b0 ${Math.round(c.dailyBudget).toLocaleString()}\uc6d0 / \uc9d1\ud589 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n      });\n    }\n\n    // Campaign zero conversion warning\n    const campMap = {};\n    rows.filter(r => r[0] === latestDate).forEach(r => {\n      const key = r[2] || '\uae30\ud0c0';\n      if (!campMap[key]) campMap[key] = { cost: 0, conv: 0 };\n      campMap[key].cost += r[6];\n      campMap[key].conv += r[7];\n    });\n    Object.keys(campMap).forEach(camp => {\n      const v = campMap[camp];\n      if (v.cost >= 100000 && v.conv === 0) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `${camp} \ucea0\ud398\uc778 \ubb34\uc804\ud658`,\n          body: `\ube44\uc6a9 ${Math.round(v.cost).toLocaleString()}\uc6d0 \uc9d1\ud589 \ub300\ube44 \uad6c\ub9e4 \uc804\ud658 0\uac74`\n        });\n      }\n    });\n  });\n\n  return issues;\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    const action = p.action || 'bundle';\n    const days = Math.min(180, Math.max(7, Number(p.days) || 60));\n\n    if (action === 'meta') {\n      const meta = buildMetaAndData(days, false);\n      return jsonOut(Object.assign({ ok: true }, meta));\n    }\n\n    if (action === 'sync_targets') {\n      if (!verifySyncSecret(p.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const cfgMap = readConfigMap();\n      const targets = Object.values(cfgMap).filter(c => c.autoSync && c.customerId && c.status !== '\uc77c\uc2dc\uc815\uc9c0');\n      return jsonOut({ ok: true, count: targets.length, targets });\n    }\n\n    if (action === 'calendar_get') {\n      return jsonOut({ ok: true, events: readCalendar() });\n    }\n\n    if (action === 'alerts_get') {\n      return jsonOut({ ok: true, alerts: readAlerts() });\n    }\n\n    if (action === 'client_rows') {\n      const clientTab = String(p.client || '').trim();\n      const ss = SpreadsheetApp.getActiveSpreadsheet();\n      const sh = ss.getSheetByName(clientTab);\n      if (!sh || !isClientTab(clientTab)) {\n        return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc2dc\ud2b8 \ud0ed\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: ' + clientTab });\n      }\n      const rows = readClientSheetRows(sh, days, p.start || '', p.end || '');\n      return jsonOut({ ok: true, client: clientTab, rows });\n    }\n\n    if (action === 'all_rows') {\n      const data = buildMetaAndData(days, true);\n      return jsonOut(Object.assign({ ok: true }, data));\n    }\n\n    if (action === 'issues') {\n      const data = buildMetaAndData(days, true);\n      const issues = detectIssuesFromData(data);\n      return jsonOut({ ok: true, date: data.maxDate, count: issues.length, issues });\n    }\n\n    // Default: full bootstrap bundle (single fast HTTP round-trip)\n    const data = buildMetaAndData(days, true);\n    const calendar = readCalendar();\n    const alerts = readAlerts();\n    const issues = p.skipIssues === '1' ? [] : detectIssuesFromData(data);\n    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues, securityStatus: getSecurityStatus() }, data));\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n\nfunction replaceRows(tabCfg, rows) {\n  const sh = getOrCreateSheet(tabCfg.name, tabCfg.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, tabCfg.headers.length).clearContent();\n  if (rows.length > 0) sh.getRange(2, 1, rows.length, tabCfg.headers.length).setValues(rows);\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const action = body.action || '';\n\n    const isDashboardWrite = ['calendar_save', 'calendar_upsert', 'calendar_delete', 'alert_ack', 'config_save'].indexOf(action) !== -1;\n    if (isDashboardWrite && !verifyDashboardWriteKey(body.dashboardKey)) {\n      return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (DASHBOARD_KEY \ubd88\uc77c\uce58)' });\n    }\n\n    if (action === 'calendar_save') {\n      const rows = (body.events || []).map(ev => [\n        ev.id || ('ev_' + Date.now()),\n        normDate(ev.date),\n        ev.client || '\uc804\uccb4',\n        ev.title || '',\n        ev.category || '\uae30\ud0c0',\n        ev.assignee || '',\n        Boolean(ev.isDone),\n        ev.doneBy || '',\n        ev.doneAt || '',\n        ev.memo || ''\n      ]);\n      replaceRows(SYSTEM_TABS.calendar, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'calendar_upsert') {\n      const ev = body.event || {};\n      const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n      const events = readCalendar();\n      const idx = events.findIndex(x => x.id === ev.id);\n      const record = {\n        id: ev.id || ('ev_' + Date.now()),\n        date: normDate(ev.date),\n        client: ev.client || '\uc804\uccb4',\n        title: ev.title || '',\n        category: ev.category || '\uae30\ud0c0',\n        assignee: ev.assignee || '',\n        isDone: Boolean(ev.isDone),\n        doneBy: ev.doneBy || '',\n        doneAt: ev.doneAt || '',\n        memo: ev.memo || ''\n      };\n      if (idx >= 0) events[idx] = record; else events.push(record);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, event: record, count: events.length });\n    }\n\n    if (action === 'calendar_delete') {\n      const targetId = String(body.id || '');\n      const events = readCalendar().filter(x => x.id !== targetId);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, count: events.length });\n    }\n\n    if (action === 'alert_ack') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const lastRow = sh.getLastRow();\n      if (lastRow <= 1) return jsonOut({ ok: true, updated: 0 });\n      const vals = sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getValues();\n      const targetId = body.id ? String(body.id) : '';\n      let updated = 0;\n      vals.forEach(r => {\n        if (!targetId || String(r[0]) === targetId) {\n          if (String(r[7]).toUpperCase() !== 'TRUE') {\n            r[7] = true;\n            updated++;\n          }\n        }\n      });\n      sh.getRange(2, 1, vals.length, SYSTEM_TABS.alerts.headers.length).setValues(vals);\n      return jsonOut({ ok: true, updated });\n    }\n\n    if (action === 'config_save') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existing = readConfigMap();\n      (body.clients || []).forEach(c => {\n        if (!c || !c.tabName || !isClientTab(c.tabName)) return;\n        const prev = existing[c.tabName] || {};\n        const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\\d]/g, '') : String(prev.customerId || '');\n        existing[c.tabName] = {\n          name: c.name !== undefined ? String(c.name || c.tabName) : (prev.name || c.tabName),\n          tabName: String(c.tabName),\n          targetRoas: c.targetRoas !== undefined ? (toNum(c.targetRoas) || DEFAULT_TARGET_ROAS) : (prev.targetRoas || DEFAULT_TARGET_ROAS),\n          dailyBudget: c.dailyBudget !== undefined ? toNum(c.dailyBudget) : (prev.dailyBudget || 0),\n          manager: c.manager !== undefined ? String(c.manager || '') : (prev.manager || ''),\n          status: c.status !== undefined ? String(c.status || '\ud65c\uc131') : (prev.status || '\ud65c\uc131'),\n          alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),\n          memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),\n          customerId: cid,\n          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync),\n          group: c.group !== undefined ? String(c.group || '').trim() : String(prev.group || ''),\n          bizmoney: c.bizmoney !== undefined && c.bizmoney !== null ? toNum(c.bizmoney) : (prev.bizmoney !== undefined ? prev.bizmoney : null)\n        };\n      });\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName,\n        c.tabName,\n        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,\n        toNum(c.dailyBudget) || 0,\n        c.manager || '',\n        c.status || '\ud65c\uc131',\n        c.alertEnabled !== false,\n        c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '',\n        Boolean(c.autoSync),\n        c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'update_client_meta') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const tabName = String(body.tabName || '').trim();\n      const existing = readConfigMap();\n      if (!tabName || !existing[tabName]) return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc124\uc815 \uc5c6\uc74c: ' + tabName });\n      if (body.bizmoney !== undefined && body.bizmoney !== null) existing[tabName].bizmoney = toNum(body.bizmoney);\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName, c.tabName, toNum(c.targetRoas) || DEFAULT_TARGET_ROAS, toNum(c.dailyBudget) || 0,\n        c.manager || '', c.status || '\ud65c\uc131', c.alertEnabled !== false, c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '', Boolean(c.autoSync), c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, tabName, bizmoney: existing[tabName].bizmoney });\n    }\n\n    if (action === 'upsert_client_rows') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const tabName = String(body.tabName || body.client || '').trim();\n      if (!tabName || !isClientTab(tabName)) {\n        return jsonOut({ ok: false, error: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \uc5c5\uccb4 \ud0ed\uba85: ' + tabName });\n      }\n      const inRows = Array.isArray(body.rows) ? body.rows : [];\n      if (!inRows.length) return jsonOut({ ok: true, tabName, inserted: 0, updated: 0, totalRows: 0 });\n\n      const sh = getOrCreateSheet(tabName, AD_HEADERS);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const lastRow = sh.getLastRow();\n      const existing = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).getValues() : [];\n      const map = {};\n      existing.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const k = d + '|||' + String(r[1] || '') + '|||' + String(r[2] || '') + '|||' + String(r[3] || '');\n        map[k] = [d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), String(r[9] || nowStr)];\n      });\n      let inserted = 0, updated = 0;\n      inRows.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const type = String(r[1] || ''), camp = String(r[2] || ''), grp = String(r[3] || '');\n        const k = d + '|||' + type + '|||' + camp + '|||' + grp;\n        if (map[k]) updated++; else inserted++;\n        map[k] = [d, type, camp, grp, toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), nowStr];\n      });\n      const out = Object.values(map).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]));\n      if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).clearContent();\n      if (out.length > 0) sh.getRange(2, 1, out.length, AD_HEADERS.length).setValues(out);\n      return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });\n    }\n\n    if (action === 'merge_discovered_clients') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const incoming = Array.isArray(body.clients) ? body.clients : [];\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      // Ensure headers include CUSTOMER_ID, \uc790\ub3d9\uc218\uc9d1, \uadf8\ub8f9, \ube44\uc988\uba38\ub2c8\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existingMap = readConfigMap();\n      const existingIds = {};\n      Object.values(existingMap).forEach(c => { if (c.customerId) existingIds[String(c.customerId)] = true; });\n      const existingTabs = {};\n      Object.keys(existingMap).forEach(t => { existingTabs[t] = true; });\n\n      const toAppend = [];\n      let skipped = 0;\n      incoming.forEach(item => {\n        const cid = String(item.customerId || '').replace(/[^\\d]/g, '').trim();\n        if (!cid || existingIds[cid]) { skipped++; return; }\n        existingIds[cid] = true;\n        const rawLabel = String(item.name || item.loginId || ('\uc5c5\uccb4_' + cid)).trim().replace(/[\\\\/?*[\\]:]/g, '_').slice(0, 40);\n        let tabName = rawLabel || ('\uc5c5\uccb4_' + cid);\n        if (existingTabs[tabName] || !isClientTab(tabName)) tabName = `${rawLabel}_${cid.slice(-4)}`;\n        existingTabs[tabName] = true;\n        toAppend.push([\n          rawLabel || tabName,\n          tabName,\n          DEFAULT_TARGET_ROAS,\n          0,\n          '',\n          '\ud65c\uc131',\n          true,\n          item.memo || 'API \uc790\ub3d9 \ubc1c\uacac (\ub0b4 \uacc4\uc815\uc73c\ub85c \ub4f1\ub85d\ud558\uba74 \ub9e4\uc77c \uc790\ub3d9 \uc218\uc9d1)',\n          \"'\" + cid,\n          false,\n          '',\n          ''\n        ]);\n      });\n      if (toAppend.length > 0) {\n        sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, SYSTEM_TABS.config.headers.length).setValues(toAppend);\n      }\n      return jsonOut({ ok: true, added: toAppend.length, skipped, totalClients: Object.keys(existingIds).length });\n    }\n\n    if (action === 'log_sync_status') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n      const severity = String(body.severity || 'good');\n      const title = String(body.title || '\uc790\ub3d9 \uc218\uc9d1 \uc644\ub8cc');\n      const text = String(body.body || '');\n      sh.getRange(sh.getLastRow() + 1, 1, 1, SYSTEM_TABS.alerts.headers.length).setValues([[\n        'al_sync_' + Date.now(), nowStr, String(body.date || todayStr), '\uc790\ub3d9\uc218\uc9d1', severity, title, text, severity === 'good'\n      ]]);\n      return jsonOut({ ok: true });\n    }\n\n    return jsonOut({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uc694\uccad\uc785\ub2c8\ub2e4: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * \ub9e4\uc77c \uc544\uce68 \uc2dc\uac04 \uae30\ubc18 \ud2b8\ub9ac\uac70\uc6a9 \ud568\uc218\n * Apps Script [\ud2b8\ub9ac\uac70]\uc5d0\uc11c \ub9e4\uc77c \uc624\uc804 8~9\uc2dc \uc2e4\ud589\uc73c\ub85c \ub4f1\ub85d\ud558\uc138\uc694.\n */\nfunction sendMorningBriefingTrigger() {\n  const data = buildMetaAndData(30, true);\n  const issues = detectIssuesFromData(data);\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n\n  const newRows = [];\n  if (issues.length === 0) {\n    newRows.push(['al_' + Date.now(), nowStr, data.maxDate || todayStr, '\uc804\uccb4', 'good', '\uc804 \uc5c5\uccb4 \ud2b9\uc774 \uc774\uc288 \uc5c6\uc74c', '\ubaa8\ub4e0 \ud65c\uc131 \uc5c5\uccb4\uac00 \uc815\uc0c1 \ubc94\uc704 \ub0b4 \uc131\uacfc\uc785\ub2c8\ub2e4.', false]);\n  } else {\n    issues.slice(0, 30).forEach((it, idx) => {\n      newRows.push([\n        'al_' + Date.now() + '_' + idx,\n        nowStr,\n        it.date || todayStr,\n        it.client,\n        it.severity,\n        it.title,\n        it.body,\n        false\n      ]);\n    });\n  }\n  if (newRows.length) {\n    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, SYSTEM_TABS.alerts.headers.length).setValues(newRows);\n  }\n\n  // Optional: Calendar items due today\n  const todayEvents = readCalendar().filter(ev => ev.date === todayStr && !ev.isDone);\n  const critCount = issues.filter(i => i.severity === 'critical').length;\n  const warnCount = issues.filter(i => i.severity === 'warning').length;\n\n  const lines = [\n    `[DV REVI \uc544\uce68 \ube0c\ub9ac\ud551 \u00b7 ${todayStr}]`,\n    `\ub370\uc774\ud130 \uae30\uc900\uc77c: ${data.maxDate || '-'} | \uae34\uae09 ${critCount}\uac74 \u00b7 \uc8fc\uc758 ${warnCount}\uac74 | \uc624\ub298 \uc77c\uc815 ${todayEvents.length}\uac74`,\n    ''\n  ];\n  issues.slice(0, 10).forEach(i => {\n    const tag = i.severity === 'critical' ? '\ud83d\udea8' : (i.severity === 'warning' ? '\u26a0\ufe0f' : '\u2705');\n    lines.push(`${tag} [${i.client}] ${i.title} \u2014 ${i.body}`);\n  });\n  if (todayEvents.length) {\n    lines.push('', '\ud83d\udcc5 \uc624\ub298\uc758 \uc8fc\uc694 \uc77c\uc815:');\n    todayEvents.forEach(ev => lines.push(`- [${ev.client}] ${ev.title} (${ev.assignee || '\ubbf8\uc9c0\uc815'})`));\n  }\n  const summaryText = lines.join('\\n');\n\n  const props = PropertiesService.getScriptProperties();\n  const webhookUrl = props.getProperty('ALERT_WEBHOOK_URL');\n  if (webhookUrl) {\n    try {\n      UrlFetchApp.fetch(webhookUrl, {\n        method: 'post',\n        contentType: 'application/json',\n        payload: JSON.stringify({ text: summaryText, content: summaryText }),\n        muteHttpExceptions: true\n      });\n    } catch (err) {\n      Logger.log('Webhook error: ' + err);\n    }\n  }\n\n  const emailTo = props.getProperty('ALERT_EMAIL');\n  if (emailTo) {\n    try {\n      MailApp.sendEmail({\n        to: emailTo,\n        subject: `[DV REVI] ${todayStr} \uc544\uce68 \uc774\uc288 \ube0c\ub9ac\ud551 (\uae34\uae09 ${critCount} \u00b7 \uc8fc\uc758 ${warnCount})`,\n        body: summaryText\n      });\n    } catch (err) {\n      Logger.log('Email error: ' + err);\n    }\n  }\n}\n";
-    const WORKER_CODE_TEMPLATE = "/**\n * DV REVI \u2014 Cloudflare Worker (\ubb34\ub8cc \ud50c\ub79c \u00b7 \ubcf4\uc548 \uac15\ud654 \u00b7 D1 \ucd08\uace0\uc18d DB \uc9c0\uc6d0)\n *\n * \uae30\ub2a5:\n * 1. GitHub Actions(\ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc218\uc9d1\u00b7\uacc4\uc815 \ubc1c\uacac) \uc548\uc804 \uc2e4\ud589 \ud504\ub85d\uc2dc (/trigger, /status)\n * 2. Cloudflare D1(SQLite 5GB \ubb34\ub8cc) \ucd08\uace0\uc18d \uc870\ud68c\u00b7\uc801\uc7ac (/d1/init, /d1/ingest, /d1/data, /d1/clients)\n *\n * \ud544\uc218 Cloudflare Worker Secrets (Settings -> Variables and Secrets -> Type: Secret):\n *  - GITHUB_TOKEN  : Fine-grained PAT (revisince99/dv_revi Actions: Read and write)\n *  - TRIGGER_KEY   : \ub300\uc2dc\ubcf4\ub4dc \uc124\uc815 & GitHub Secrets(CF_TRIGGER_KEY)\uc5d0 \uc785\ub825\ud560 \ube44\ubc00\ubc88\ud638\n *\n * \ud544\uc218 D1 \ubc14\uc778\ub529 (Settings -> Bindings -> Add -> D1 database):\n *  - Variable name : DB\n *  - Database      : dv-revi-db (\uc0dd\uc131\ud55c D1 \ub370\uc774\ud130\ubca0\uc774\uc2a4 \uc120\ud0dd)\n *\n * \uc120\ud0dd \ud658\uacbd\ubcc0\uc218 ([vars]):\n *  - GITHUB_OWNER  : \uae30\ubcf8\uac12 \"revisince99\"\n *  - GITHUB_REPO   : \uae30\ubcf8\uac12 \"dv_revi\"\n *  - WORKFLOW_FILE : \uae30\ubcf8\uac12 \"sync-naver-ads.yml\"\n *  - ALLOWED_ORIGIN: \ud5c8\uc6a9 Origin \ubaa9\ub85d (\uc27c\ud45c \uad6c\ubd84, \uae30\ubcf8\uac12 \"https://revisince99.github.io\")\n */\n\nfunction parseAllowedOrigins(env) {\n  const raw = String(env.ALLOWED_ORIGIN || 'https://revisince99.github.io').trim();\n  return raw.split(',').map(s => s.trim()).filter(Boolean);\n}\n\nfunction corsHeaders(env, request) {\n  const list = parseAllowedOrigins(env);\n  const reqOrigin = request.headers.get('Origin') || '';\n  let allowOrigin = list[0] || 'https://revisince99.github.io';\n  if (list.includes('*')) {\n    allowOrigin = '*';\n  } else if (reqOrigin && list.includes(reqOrigin)) {\n    allowOrigin = reqOrigin;\n  }\n  return {\n    'Access-Control-Allow-Origin': allowOrigin,\n    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n    'Access-Control-Allow-Headers': 'Content-Type, X-Trigger-Key',\n    'Access-Control-Max-Age': '86400',\n    'Vary': 'Origin',\n    'X-Content-Type-Options': 'nosniff',\n    'Cache-Control': 'no-store',\n    'Content-Type': 'application/json; charset=utf-8',\n  };\n}\n\nfunction jsonResp(data, status, env, request) {\n  return new Response(JSON.stringify(data), {\n    status,\n    headers: corsHeaders(env, request),\n  });\n}\n\n// Constant-time string comparison to reduce timing side-channel risk\nfunction safeEqual(a, b) {\n  const sa = String(a || '');\n  const sb = String(b || '');\n  if (!sa.length || !sb.length || sa.length !== sb.length) return false;\n  let diff = 0;\n  for (let i = 0; i < sa.length; i++) {\n    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);\n  }\n  return diff === 0;\n}\n\nconst SCHEMA_STATEMENTS = [\n  `CREATE TABLE IF NOT EXISTS clients (\n    tab_name TEXT PRIMARY KEY,\n    name TEXT NOT NULL,\n    target_roas REAL DEFAULT 300,\n    daily_budget REAL DEFAULT 0,\n    manager TEXT DEFAULT '',\n    status TEXT DEFAULT '\ud65c\uc131',\n    alert_enabled INTEGER DEFAULT 1,\n    memo TEXT DEFAULT '',\n    grp TEXT DEFAULT '',\n    bizmoney REAL,\n    auto_sync INTEGER DEFAULT 0,\n    has_customer_id INTEGER DEFAULT 0,\n    customer_id_masked TEXT DEFAULT '',\n    has_sheet INTEGER DEFAULT 1,\n    updated_at TEXT DEFAULT ''\n  )`,\n  `CREATE TABLE IF NOT EXISTS ad_stats (\n    tab_name TEXT NOT NULL,\n    stat_date TEXT NOT NULL,\n    campaign_type TEXT NOT NULL DEFAULT '',\n    campaign TEXT NOT NULL DEFAULT '',\n    adgroup TEXT NOT NULL DEFAULT '',\n    imp INTEGER DEFAULT 0,\n    clk INTEGER DEFAULT 0,\n    cost INTEGER DEFAULT 0,\n    conv REAL DEFAULT 0,\n    rev INTEGER DEFAULT 0,\n    updated_at TEXT DEFAULT '',\n    PRIMARY KEY (tab_name, stat_date, campaign_type, campaign, adgroup)\n  )`,\n  `CREATE INDEX IF NOT EXISTS idx_ad_stats_date ON ad_stats (stat_date)`,\n  `CREATE INDEX IF NOT EXISTS idx_ad_stats_tab_date ON ad_stats (tab_name, stat_date)`,\n  `CREATE TABLE IF NOT EXISTS sync_meta (\n    key TEXT PRIMARY KEY,\n    value TEXT DEFAULT '',\n    updated_at TEXT DEFAULT ''\n  )`,\n];\n\nasync function ensureSchema(db) {\n  for (const sql of SCHEMA_STATEMENTS) {\n    await db.prepare(sql).run();\n  }\n}\n\nfunction nowIsoKst() {\n  const kst = new Date(Date.now() + 9 * 3600 * 1000);\n  return kst.toISOString().replace('T', ' ').slice(0, 19);\n}\n\nfunction toNum(v, fallback = 0) {\n  const n = Number(v);\n  return Number.isFinite(n) ? n : fallback;\n}\n\nfunction shiftDateIso(dateStr, deltaDays) {\n  const d = new Date(dateStr + 'T00:00:00Z');\n  d.setUTCDate(d.getUTCDate() + deltaDays);\n  return d.toISOString().slice(0, 10);\n}\n\nasync function runBatches(db, stmts, chunkSize = 80) {\n  for (let i = 0; i < stmts.length; i += chunkSize) {\n    await db.batch(stmts.slice(i, i + chunkSize));\n  }\n}\n\nexport default {\n  async fetch(request, env) {\n    if (request.method === 'OPTIONS') {\n      return new Response(null, { status: 204, headers: corsHeaders(env, request) });\n    }\n\n    const url = new URL(request.url);\n    const owner = env.GITHUB_OWNER || 'revisince99';\n    const repo = env.GITHUB_REPO || 'dv_revi';\n    const workflow = env.WORKFLOW_FILE || 'sync-naver-ads.yml';\n    const ghToken = String(env.GITHUB_TOKEN || '').trim();\n    const triggerKey = String(env.TRIGGER_KEY || '').trim();\n    const db = env.DB || null;\n\n    if (url.pathname === '/' || url.pathname === '/health') {\n      if (request.method !== 'GET') {\n        return jsonResp({ ok: false, error: 'Method Not Allowed' }, 405, env, request);\n      }\n      return jsonResp({\n        ok: true,\n        service: 'dv-revi-sync-worker',\n        repo: `${owner}/${repo}`,\n        workflow,\n        tokenConfigured: Boolean(ghToken),\n        keyRequired: Boolean(triggerKey),\n        d1Configured: Boolean(db),\n        originRestricted: !parseAllowedOrigins(env).includes('*'),\n      }, 200, env, request);\n    }\n\n    // Fail-closed: refuse requests if TRIGGER_KEY is not configured\n    if (!triggerKey) {\n      return jsonResp({ ok: false, error: '\ubcf4\uc548\uc0c1 Worker Secret\uc5d0 TRIGGER_KEY\ub97c \ubc18\ub4dc\uc2dc \uc124\uc815\ud574\uc57c \ud569\ub2c8\ub2e4.' }, 500, env, request);\n    }\n\n    const gotKey = String(request.headers.get('X-Trigger-Key') || '').trim();\n    if (!safeEqual(gotKey, triggerKey)) {\n      return jsonResp({ ok: false, error: '\uc778\uc99d \ud0a4(TRIGGER_KEY)\uac00 \uc77c\uce58\ud558\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.' }, 401, env, request);\n    }\n\n    // =========================================================\n    // Cloudflare D1 endpoints (/d1/init, /d1/clients, /d1/ingest, /d1/data)\n    // =========================================================\n    if (url.pathname.startsWith('/d1/')) {\n      if (!db) {\n        return jsonResp({ ok: false, error: 'D1 \ub370\uc774\ud130\ubca0\uc774\uc2a4 \ubc14\uc778\ub529(DB)\uc774 \uc544\uc9c1 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.' }, 500, env, request);\n      }\n\n      try {\n        // POST /d1/init \u2014 \ud14c\uc774\ube14 \uc0dd\uc131 (\uc790\ub3d9 \uc2e4\ud589\ub418\uc9c0\ub9cc \uc218\ub3d9 \ucd08\uae30\ud654\ub3c4 \uc9c0\uc6d0)\n        if (request.method === 'POST' && url.pathname === '/d1/init') {\n          await ensureSchema(db);\n          return jsonResp({ ok: true, message: 'D1 \uc2a4\ud0a4\ub9c8 \ucd08\uae30\ud654 \uc644\ub8cc' }, 200, env, request);\n        }\n\n        // POST /d1/clients \u2014 _\uc124\uc815 \uc5c5\uccb4 \uba54\ud0c0 \uc77c\uad04 upsert\n        if (request.method === 'POST' && url.pathname === '/d1/clients') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const clients = Array.isArray(body.clients) ? body.clients : [];\n          const nowStr = nowIsoKst();\n          const stmts = clients\n            .filter(c => c && (c.tabName || c.name))\n            .map(c => {\n              const tab = String(c.tabName || c.name).trim();\n              const cid = String(c.customerId || '').replace(/[^\\d]/g, '');\n              const hasCid = c.hasCustomerId !== undefined ? Boolean(c.hasCustomerId) : Boolean(cid);\n              const masked = c.customerIdMasked !== undefined\n                ? String(c.customerIdMasked || '')\n                : (cid ? ('****' + cid.slice(-4)) : '');\n              const bm = (c.bizmoney === null || c.bizmoney === undefined || c.bizmoney === '') ? null : toNum(c.bizmoney, null);\n              return db.prepare(`\n                INSERT INTO clients (\n                  tab_name, name, target_roas, daily_budget, manager, status,\n                  alert_enabled, memo, grp, bizmoney, auto_sync, has_customer_id,\n                  customer_id_masked, has_sheet, updated_at\n                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n                ON CONFLICT(tab_name) DO UPDATE SET\n                  name = excluded.name,\n                  target_roas = excluded.target_roas,\n                  daily_budget = excluded.daily_budget,\n                  manager = excluded.manager,\n                  status = excluded.status,\n                  alert_enabled = excluded.alert_enabled,\n                  memo = excluded.memo,\n                  grp = excluded.grp,\n                  bizmoney = COALESCE(excluded.bizmoney, clients.bizmoney),\n                  auto_sync = excluded.auto_sync,\n                  has_customer_id = excluded.has_customer_id,\n                  customer_id_masked = CASE WHEN excluded.customer_id_masked != '' THEN excluded.customer_id_masked ELSE clients.customer_id_masked END,\n                  has_sheet = excluded.has_sheet,\n                  updated_at = excluded.updated_at\n              `).bind(\n                tab,\n                String(c.name || tab).trim(),\n                toNum(c.targetRoas, 300) || 300,\n                toNum(c.dailyBudget, 0),\n                String(c.manager || '').trim(),\n                String(c.status || '\ud65c\uc131').trim() || '\ud65c\uc131',\n                c.alertEnabled === false ? 0 : 1,\n                String(c.memo || '').trim(),\n                String(c.group || '').trim(),\n                bm,\n                c.autoSync ? 1 : 0,\n                hasCid ? 1 : 0,\n                masked,\n                c.hasSheet === false ? 0 : 1,\n                nowStr\n              );\n            });\n          if (stmts.length) await runBatches(db, stmts, 60);\n          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);\n        }\n\n        // POST /d1/ingest \u2014 \ud2b9\uc815 \uc5c5\uccb4 \uc131\uacfc \ud589(rows) + bizmoney upsert\n        // Body: { tabName, name?, bizmoney?, rows: [[date, type, camp, grp, imp, clk, cost, conv, rev], ...] }\n        if (request.method === 'POST' && url.pathname === '/d1/ingest') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const tabName = String(body.tabName || '').trim();\n          if (!tabName) {\n            return jsonResp({ ok: false, error: 'tabName\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.' }, 400, env, request);\n          }\n          const rows = Array.isArray(body.rows) ? body.rows : [];\n          const nowStr = nowIsoKst();\n\n          if (body.bizmoney !== undefined && body.bizmoney !== null) {\n            await db.prepare(`\n              INSERT INTO clients (tab_name, name, bizmoney, updated_at)\n              VALUES (?, ?, ?, ?)\n              ON CONFLICT(tab_name) DO UPDATE SET\n                bizmoney = excluded.bizmoney,\n                updated_at = excluded.updated_at\n            `).bind(tabName, String(body.name || tabName).trim(), toNum(body.bizmoney, 0), nowStr).run();\n          }\n\n          if (rows.length > 0) {\n            const stmts = rows\n              .filter(r => Array.isArray(r) && r.length >= 9 && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(r[0] || '')))\n              .map(r => db.prepare(`\n                INSERT INTO ad_stats (\n                  tab_name, stat_date, campaign_type, campaign, adgroup,\n                  imp, clk, cost, conv, rev, updated_at\n                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n                ON CONFLICT(tab_name, stat_date, campaign_type, campaign, adgroup) DO UPDATE SET\n                  imp = excluded.imp,\n                  clk = excluded.clk,\n                  cost = excluded.cost,\n                  conv = excluded.conv,\n                  rev = excluded.rev,\n                  updated_at = excluded.updated_at\n              `).bind(\n                tabName,\n                String(r[0]),\n                String(r[1] || ''),\n                String(r[2] || ''),\n                String(r[3] || ''),\n                Math.round(toNum(r[4], 0)),\n                Math.round(toNum(r[5], 0)),\n                Math.round(toNum(r[6], 0)),\n                toNum(r[7], 0),\n                Math.round(toNum(r[8], 0)),\n                nowStr\n              ));\n            if (stmts.length) await runBatches(db, stmts, 80);\n          }\n\n          await db.prepare(`\n            INSERT INTO sync_meta (key, value, updated_at) VALUES ('last_ingest_at', ?, ?)\n            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at\n          `).bind(nowStr, nowStr).run();\n\n          return jsonResp({ ok: true, tabName, ingested: rows.length, updatedAt: nowStr }, 200, env, request);\n        }\n\n        // GET /d1/data?days=60 \u2014 \ub300\uc2dc\ubcf4\ub4dc \ucd08\uace0\uc18d \ubc88\ub4e4 \uc870\ud68c\n        if (request.method === 'GET' && url.pathname === '/d1/data') {\n          await ensureSchema(db);\n          const days = Math.max(7, Math.min(180, Math.floor(Number(url.searchParams.get('days')) || 60)));\n          const maxRow = await db.prepare(`SELECT MAX(stat_date) AS max_d FROM ad_stats`).first();\n          const maxDate = maxRow && maxRow.max_d ? String(maxRow.max_d) : '';\n          const minCut = maxDate ? shiftDateIso(maxDate, -(days - 1)) : '';\n\n          const clientRes = await db.prepare(`SELECT * FROM clients ORDER BY name ASC`).all();\n          const metaRow = await db.prepare(`SELECT value FROM sync_meta WHERE key = 'last_ingest_at'`).first();\n          const updatedAt = (metaRow && metaRow.value) ? String(metaRow.value) : nowIsoKst();\n\n          const cfgMap = {};\n          const configClients = (clientRes.results || []).map(c => {\n            const obj = {\n              tabName: String(c.tab_name),\n              name: String(c.name || c.tab_name),\n              targetRoas: toNum(c.target_roas, 300),\n              dailyBudget: toNum(c.daily_budget, 0),\n              manager: String(c.manager || ''),\n              status: String(c.status || '\ud65c\uc131'),\n              alertEnabled: Number(c.alert_enabled) !== 0,\n              memo: String(c.memo || ''),\n              group: String(c.grp || ''),\n              bizmoney: (c.bizmoney === null || c.bizmoney === undefined) ? null : toNum(c.bizmoney, 0),\n              autoSync: Number(c.auto_sync) === 1,\n              hasCustomerId: Number(c.has_customer_id) === 1,\n              customerIdMasked: String(c.customer_id_masked || ''),\n              hasSheet: Number(c.has_sheet) !== 0,\n            };\n            cfgMap[obj.tabName] = obj;\n            return obj;\n          });\n\n          const rowsByClient = {};\n          const datesSet = new Set();\n          const clientDateBounds = {};\n          let totalRows = 0;\n\n          if (maxDate) {\n            const statsRes = await db.prepare(`\n              SELECT tab_name, stat_date, campaign_type, campaign, adgroup, imp, clk, cost, conv, rev\n              FROM ad_stats\n              WHERE stat_date >= ? AND stat_date <= ?\n              ORDER BY stat_date ASC\n            `).bind(minCut, maxDate).all();\n\n            for (const r of (statsRes.results || [])) {\n              const tab = String(r.tab_name);\n              const d = String(r.stat_date);\n              if (!rowsByClient[tab]) rowsByClient[tab] = [];\n              rowsByClient[tab].push([\n                d,\n                String(r.campaign_type || ''),\n                String(r.campaign || ''),\n                String(r.adgroup || ''),\n                Number(r.imp) || 0,\n                Number(r.clk) || 0,\n                Number(r.cost) || 0,\n                Number(r.conv) || 0,\n                Number(r.rev) || 0,\n              ]);\n              datesSet.add(d);\n              totalRows++;\n              let b = clientDateBounds[tab];\n              if (!b) {\n                b = { min: d, max: d, dates: new Set() };\n                clientDateBounds[tab] = b;\n              }\n              if (d < b.min) b.min = d;\n              if (d > b.max) b.max = d;\n              b.dates.add(d);\n            }\n          }\n\n          const allDates = Array.from(datesSet).sort();\n          const clients = Object.keys(rowsByClient).sort().map(tab => {\n            const cfg = cfgMap[tab] || {\n              tabName: tab,\n              name: tab,\n              targetRoas: 300,\n              dailyBudget: 0,\n              manager: '',\n              status: '\ud65c\uc131',\n              alertEnabled: true,\n              memo: '',\n              group: '',\n              bizmoney: null,\n              autoSync: false,\n              hasCustomerId: false,\n              customerIdMasked: '',\n            };\n            const b = clientDateBounds[tab];\n            return {\n              ...cfg,\n              rowCount: rowsByClient[tab].length,\n              dateCount: b ? b.dates.size : 0,\n              minDate: b ? b.min : '',\n              maxDate: b ? b.max : '',\n            };\n          });\n\n          return jsonResp({\n            ok: true,\n            source: 'd1',\n            updatedAt,\n            totalRows,\n            minDate: allDates[0] || '',\n            maxDate: allDates[allDates.length - 1] || '',\n            dates: allDates,\n            clients,\n            configClients,\n            rowsByClient,\n          }, 200, env, request);\n        }\n\n        return jsonResp({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 D1 \uacbd\ub85c\uc785\ub2c8\ub2e4.' }, 404, env, request);\n      } catch (err) {\n        return jsonResp({ ok: false, error: 'D1 \uc624\ub958: ' + String(err && err.message ? err.message : err) }, 500, env, request);\n      }\n    }\n\n    if (!ghToken) {\n      return jsonResp({ ok: false, error: 'Worker Secret\uc5d0 GITHUB_TOKEN\uc774 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.' }, 500, env, request);\n    }\n\n    const ghHeaders = {\n      'Authorization': `Bearer ${ghToken}`,\n      'Accept': 'application/vnd.github+json',\n      'X-GitHub-Api-Version': '2022-11-28',\n      'User-Agent': 'dv-revi-cloudflare-worker',\n      'Content-Type': 'application/json',\n    };\n\n    // POST /trigger  { mode: \"sync\" | \"discover\", lookback_days?: 3, target_date?: \"\" }\n    if (request.method === 'POST' && url.pathname === '/trigger') {\n      let body = {};\n      try { body = await request.json(); } catch (_) {}\n      const mode = body.mode === 'discover' ? 'discover' : 'sync';\n      const lookback = String(Math.max(1, Math.min(30, Math.floor(Number(body.lookback_days) || 3))));\n      const rawDate = String(body.target_date || '').trim();\n      const targetDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate) ? rawDate : '';\n\n      const ghUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;\n      const ghRes = await fetch(ghUrl, {\n        method: 'POST',\n        headers: ghHeaders,\n        body: JSON.stringify({\n          ref: 'main',\n          inputs: {\n            mode,\n            lookback_days: lookback,\n            target_date: targetDate,\n          },\n        }),\n      });\n\n      if (ghRes.status === 204 || ghRes.ok) {\n        return jsonResp({\n          ok: true,\n          mode,\n          lookback_days: lookback,\n          message: mode === 'discover'\n            ? '\ub124\uc774\ubc84 \uc804\uccb4 \uacc4\uc815 \ubd88\ub7ec\uc624\uae30(discover)\ub97c \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4.'\n            : `\ub0b4 \uacc4\uc815 \uc131\uacfc\u00b7\ube44\uc988\uba38\ub2c8 \uc218\uc9d1(\ucd5c\uadfc ${lookback}\uc77c)\uc744 \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4.`,\n        }, 200, env, request);\n      }\n      const errText = await ghRes.text().catch(() => '');\n      return jsonResp({\n        ok: false,\n        error: `GitHub Actions \uc2e4\ud589 \uc2e4\ud328 (HTTP ${ghRes.status}): ${errText.slice(0, 180)}`,\n      }, ghRes.status, env, request);\n    }\n\n    // GET /status \u2014 \ucd5c\uadfc \uc6cc\ud06c\ud50c\ub85c \uc2e4\ud589 \uc0c1\ud0dc \ubc18\ud658\n    if (request.method === 'GET' && url.pathname === '/status') {\n      const ghUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?per_page=5`;\n      const ghRes = await fetch(ghUrl, { method: 'GET', headers: ghHeaders });\n      if (!ghRes.ok) {\n        const errText = await ghRes.text().catch(() => '');\n        return jsonResp({ ok: false, error: `\uc0c1\ud0dc \uc870\ud68c \uc2e4\ud328 (HTTP ${ghRes.status}): ${errText.slice(0, 160)}` }, ghRes.status, env, request);\n      }\n      const data = await ghRes.json();\n      const runs = (data.workflow_runs || []).map(r => ({\n        id: r.id,\n        status: r.status,\n        conclusion: r.conclusion,\n        event: r.event,\n        displayTitle: r.display_title || r.name,\n        createdAt: r.created_at,\n        updatedAt: r.updated_at,\n        htmlUrl: r.html_url,\n      }));\n      return jsonResp({ ok: true, latest: runs[0] || null, runs }, 200, env, request);\n    }\n\n    return jsonResp({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uacbd\ub85c\uc785\ub2c8\ub2e4.' }, 404, env, request);\n  },\n};\n";
+    const WORKER_CODE_TEMPLATE = "/**\n * DV REVI \u2014 Cloudflare Worker (\ubb34\ub8cc \ud50c\ub79c \u00b7 \ubcf4\uc548 \uac15\ud654 \u00b7 D1 \ucd08\uace0\uc18d DB \uc9c0\uc6d0)\n *\n * \uae30\ub2a5:\n * 1. GitHub Actions(\ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc218\uc9d1\u00b7\uacc4\uc815 \ubc1c\uacac) \uc548\uc804 \uc2e4\ud589 \ud504\ub85d\uc2dc (/trigger, /status)\n * 2. Cloudflare D1(SQLite 5GB \ubb34\ub8cc) \ucd08\uace0\uc18d \uc870\ud68c\u00b7\uc801\uc7ac (/d1/init, /d1/ingest, /d1/data, /d1/clients)\n *\n * \ud544\uc218 Cloudflare Worker Secrets (Settings -> Variables and Secrets -> Type: Secret):\n *  - GITHUB_TOKEN  : Fine-grained PAT (revisince99/dv_revi Actions: Read and write)\n *  - TRIGGER_KEY   : \ub300\uc2dc\ubcf4\ub4dc \uc124\uc815 & GitHub Secrets(CF_TRIGGER_KEY)\uc5d0 \uc785\ub825\ud560 \ube44\ubc00\ubc88\ud638\n *\n * \ud544\uc218 D1 \ubc14\uc778\ub529 (Settings -> Bindings -> Add -> D1 database):\n *  - Variable name : DB\n *  - Database      : dv-revi-db (\uc0dd\uc131\ud55c D1 \ub370\uc774\ud130\ubca0\uc774\uc2a4 \uc120\ud0dd)\n *\n * \uc120\ud0dd \ud658\uacbd\ubcc0\uc218 ([vars]):\n *  - GITHUB_OWNER  : \uae30\ubcf8\uac12 \"revisince99\"\n *  - GITHUB_REPO   : \uae30\ubcf8\uac12 \"dv_revi\"\n *  - WORKFLOW_FILE : \uae30\ubcf8\uac12 \"sync-naver-ads.yml\"\n *  - ALLOWED_ORIGIN: \ud5c8\uc6a9 Origin \ubaa9\ub85d (\uc27c\ud45c \uad6c\ubd84, \uae30\ubcf8\uac12 \"https://revisince99.github.io\")\n */\n\nfunction parseAllowedOrigins(env) {\n  const raw = String(env.ALLOWED_ORIGIN || 'https://revisince99.github.io').trim();\n  return raw.split(',').map(s => s.trim()).filter(Boolean);\n}\n\nfunction corsHeaders(env, request) {\n  const list = parseAllowedOrigins(env);\n  const reqOrigin = request.headers.get('Origin') || '';\n  let allowOrigin = list[0] || 'https://revisince99.github.io';\n  if (list.includes('*')) {\n    allowOrigin = '*';\n  } else if (reqOrigin && list.includes(reqOrigin)) {\n    allowOrigin = reqOrigin;\n  }\n  return {\n    'Access-Control-Allow-Origin': allowOrigin,\n    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n    'Access-Control-Allow-Headers': 'Content-Type, X-Trigger-Key',\n    'Access-Control-Max-Age': '86400',\n    'Vary': 'Origin',\n    'X-Content-Type-Options': 'nosniff',\n    'Cache-Control': 'no-store',\n    'Content-Type': 'application/json; charset=utf-8',\n  };\n}\n\nfunction jsonResp(data, status, env, request) {\n  return new Response(JSON.stringify(data), {\n    status,\n    headers: corsHeaders(env, request),\n  });\n}\n\n// Constant-time string comparison to reduce timing side-channel risk\nfunction safeEqual(a, b) {\n  const sa = String(a || '');\n  const sb = String(b || '');\n  if (!sa.length || !sb.length || sa.length !== sb.length) return false;\n  let diff = 0;\n  for (let i = 0; i < sa.length; i++) {\n    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);\n  }\n  return diff === 0;\n}\n\nconst SCHEMA_STATEMENTS = [\n  `CREATE TABLE IF NOT EXISTS clients (\n    tab_name TEXT PRIMARY KEY,\n    name TEXT NOT NULL,\n    target_roas REAL DEFAULT 300,\n    daily_budget REAL DEFAULT 0,\n    manager TEXT DEFAULT '',\n    status TEXT DEFAULT '\ud65c\uc131',\n    alert_enabled INTEGER DEFAULT 1,\n    memo TEXT DEFAULT '',\n    grp TEXT DEFAULT '',\n    bizmoney REAL,\n    auto_sync INTEGER DEFAULT 0,\n    has_customer_id INTEGER DEFAULT 0,\n    customer_id_masked TEXT DEFAULT '',\n    has_sheet INTEGER DEFAULT 1,\n    updated_at TEXT DEFAULT ''\n  )`,\n  `CREATE TABLE IF NOT EXISTS ad_stats (\n    tab_name TEXT NOT NULL,\n    stat_date TEXT NOT NULL,\n    campaign_type TEXT NOT NULL DEFAULT '',\n    campaign TEXT NOT NULL DEFAULT '',\n    adgroup TEXT NOT NULL DEFAULT '',\n    imp INTEGER DEFAULT 0,\n    clk INTEGER DEFAULT 0,\n    cost INTEGER DEFAULT 0,\n    conv REAL DEFAULT 0,\n    rev INTEGER DEFAULT 0,\n    updated_at TEXT DEFAULT '',\n    PRIMARY KEY (tab_name, stat_date, campaign_type, campaign, adgroup)\n  )`,\n  `CREATE INDEX IF NOT EXISTS idx_ad_stats_date ON ad_stats (stat_date)`,\n  `CREATE INDEX IF NOT EXISTS idx_ad_stats_tab_date ON ad_stats (tab_name, stat_date)`,\n  `CREATE TABLE IF NOT EXISTS sync_meta (\n    key TEXT PRIMARY KEY,\n    value TEXT DEFAULT '',\n    updated_at TEXT DEFAULT ''\n  )`,\n  `CREATE TABLE IF NOT EXISTS momcafe_tasks (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    ym TEXT NOT NULL,\n    channel TEXT NOT NULL DEFAULT '\ub9d8\uce74\ud398',\n    client_name TEXT NOT NULL DEFAULT '',\n    cafe_name TEXT NOT NULL DEFAULT '',\n    cafe_url TEXT DEFAULT '',\n    work_type TEXT NOT NULL DEFAULT '\uac8c\uc2dc\uae00',\n    target_count INTEGER DEFAULT 1,\n    done_count INTEGER DEFAULT 0,\n    status TEXT NOT NULL DEFAULT '\uc608\uc815',\n    work_date TEXT DEFAULT '',\n    account_nick TEXT DEFAULT '',\n    keyword TEXT DEFAULT '',\n    post_url TEXT DEFAULT '',\n    memo TEXT DEFAULT '',\n    created_at TEXT DEFAULT '',\n    updated_at TEXT DEFAULT ''\n  )`,\n  `CREATE INDEX IF NOT EXISTS idx_momcafe_ym ON momcafe_tasks (ym)`,\n];\n\nasync function ensureSchema(db) {\n  for (const sql of SCHEMA_STATEMENTS) {\n    await db.prepare(sql).run();\n  }\n}\n\nfunction nowIsoKst() {\n  const kst = new Date(Date.now() + 9 * 3600 * 1000);\n  return kst.toISOString().replace('T', ' ').slice(0, 19);\n}\n\nfunction toNum(v, fallback = 0) {\n  const n = Number(v);\n  return Number.isFinite(n) ? n : fallback;\n}\n\nfunction shiftDateIso(dateStr, deltaDays) {\n  const d = new Date(dateStr + 'T00:00:00Z');\n  d.setUTCDate(d.getUTCDate() + deltaDays);\n  return d.toISOString().slice(0, 10);\n}\n\nasync function runBatches(db, stmts, chunkSize = 80) {\n  for (let i = 0; i < stmts.length; i += chunkSize) {\n    await db.batch(stmts.slice(i, i + chunkSize));\n  }\n}\n\nexport default {\n  async fetch(request, env) {\n    if (request.method === 'OPTIONS') {\n      return new Response(null, { status: 204, headers: corsHeaders(env, request) });\n    }\n\n    const url = new URL(request.url);\n    const owner = env.GITHUB_OWNER || 'revisince99';\n    const repo = env.GITHUB_REPO || 'dv_revi';\n    const workflow = env.WORKFLOW_FILE || 'sync-naver-ads.yml';\n    const ghToken = String(env.GITHUB_TOKEN || '').trim();\n    const triggerKey = String(env.TRIGGER_KEY || '').trim();\n    const db = env.DB || null;\n\n    if (url.pathname === '/' || url.pathname === '/health') {\n      if (request.method !== 'GET') {\n        return jsonResp({ ok: false, error: 'Method Not Allowed' }, 405, env, request);\n      }\n      return jsonResp({\n        ok: true,\n        service: 'dv-revi-sync-worker',\n        repo: `${owner}/${repo}`,\n        workflow,\n        tokenConfigured: Boolean(ghToken),\n        keyRequired: Boolean(triggerKey),\n        d1Configured: Boolean(db),\n        originRestricted: !parseAllowedOrigins(env).includes('*'),\n      }, 200, env, request);\n    }\n\n    // Fail-closed: refuse requests if TRIGGER_KEY is not configured\n    if (!triggerKey) {\n      return jsonResp({ ok: false, error: '\ubcf4\uc548\uc0c1 Worker Secret\uc5d0 TRIGGER_KEY\ub97c \ubc18\ub4dc\uc2dc \uc124\uc815\ud574\uc57c \ud569\ub2c8\ub2e4.' }, 500, env, request);\n    }\n\n    const gotKey = String(request.headers.get('X-Trigger-Key') || '').trim();\n    if (!safeEqual(gotKey, triggerKey)) {\n      return jsonResp({ ok: false, error: '\uc778\uc99d \ud0a4(TRIGGER_KEY)\uac00 \uc77c\uce58\ud558\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.' }, 401, env, request);\n    }\n\n    // =========================================================\n    // Cloudflare D1 endpoints (/d1/init, /d1/clients, /d1/ingest, /d1/data)\n    // =========================================================\n    if (url.pathname.startsWith('/d1/')) {\n      if (!db) {\n        return jsonResp({ ok: false, error: 'D1 \ub370\uc774\ud130\ubca0\uc774\uc2a4 \ubc14\uc778\ub529(DB)\uc774 \uc544\uc9c1 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.' }, 500, env, request);\n      }\n\n      try {\n        // POST /d1/init \u2014 \ud14c\uc774\ube14 \uc0dd\uc131 (\uc790\ub3d9 \uc2e4\ud589\ub418\uc9c0\ub9cc \uc218\ub3d9 \ucd08\uae30\ud654\ub3c4 \uc9c0\uc6d0)\n        if (request.method === 'POST' && url.pathname === '/d1/init') {\n          await ensureSchema(db);\n          return jsonResp({ ok: true, message: 'D1 \uc2a4\ud0a4\ub9c8 \ucd08\uae30\ud654 \uc644\ub8cc' }, 200, env, request);\n        }\n\n        // POST /d1/clients \u2014 _\uc124\uc815 \uc5c5\uccb4 \uba54\ud0c0 \uc77c\uad04 upsert\n        if (request.method === 'POST' && url.pathname === '/d1/clients') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const clients = Array.isArray(body.clients) ? body.clients : [];\n          const nowStr = nowIsoKst();\n          const stmts = clients\n            .filter(c => c && (c.tabName || c.name))\n            .map(c => {\n              const tab = String(c.tabName || c.name).trim();\n              const cid = String(c.customerId || '').replace(/[^\\d]/g, '');\n              const hasCid = c.hasCustomerId !== undefined ? Boolean(c.hasCustomerId) : Boolean(cid);\n              const masked = c.customerIdMasked !== undefined\n                ? String(c.customerIdMasked || '')\n                : (cid ? ('****' + cid.slice(-4)) : '');\n              const bm = (c.bizmoney === null || c.bizmoney === undefined || c.bizmoney === '') ? null : toNum(c.bizmoney, null);\n              return db.prepare(`\n                INSERT INTO clients (\n                  tab_name, name, target_roas, daily_budget, manager, status,\n                  alert_enabled, memo, grp, bizmoney, auto_sync, has_customer_id,\n                  customer_id_masked, has_sheet, updated_at\n                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n                ON CONFLICT(tab_name) DO UPDATE SET\n                  name = excluded.name,\n                  target_roas = excluded.target_roas,\n                  daily_budget = excluded.daily_budget,\n                  manager = excluded.manager,\n                  status = excluded.status,\n                  alert_enabled = excluded.alert_enabled,\n                  memo = excluded.memo,\n                  grp = excluded.grp,\n                  bizmoney = COALESCE(excluded.bizmoney, clients.bizmoney),\n                  auto_sync = excluded.auto_sync,\n                  has_customer_id = excluded.has_customer_id,\n                  customer_id_masked = CASE WHEN excluded.customer_id_masked != '' THEN excluded.customer_id_masked ELSE clients.customer_id_masked END,\n                  has_sheet = excluded.has_sheet,\n                  updated_at = excluded.updated_at\n              `).bind(\n                tab,\n                String(c.name || tab).trim(),\n                toNum(c.targetRoas, 300) || 300,\n                toNum(c.dailyBudget, 0),\n                String(c.manager || '').trim(),\n                String(c.status || '\ud65c\uc131').trim() || '\ud65c\uc131',\n                c.alertEnabled === false ? 0 : 1,\n                String(c.memo || '').trim(),\n                String(c.group || '').trim(),\n                bm,\n                c.autoSync ? 1 : 0,\n                hasCid ? 1 : 0,\n                masked,\n                c.hasSheet === false ? 0 : 1,\n                nowStr\n              );\n            });\n          if (stmts.length) await runBatches(db, stmts, 60);\n          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);\n        }\n\n        // POST /d1/ingest \u2014 \ud2b9\uc815 \uc5c5\uccb4 \uc131\uacfc \ud589(rows) + bizmoney upsert\n        // Body: { tabName, name?, bizmoney?, rows: [[date, type, camp, grp, imp, clk, cost, conv, rev], ...] }\n        if (request.method === 'POST' && url.pathname === '/d1/ingest') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const tabName = String(body.tabName || '').trim();\n          if (!tabName) {\n            return jsonResp({ ok: false, error: 'tabName\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.' }, 400, env, request);\n          }\n          const rows = Array.isArray(body.rows) ? body.rows : [];\n          const nowStr = nowIsoKst();\n\n          if (body.bizmoney !== undefined && body.bizmoney !== null) {\n            await db.prepare(`\n              INSERT INTO clients (tab_name, name, bizmoney, updated_at)\n              VALUES (?, ?, ?, ?)\n              ON CONFLICT(tab_name) DO UPDATE SET\n                bizmoney = excluded.bizmoney,\n                updated_at = excluded.updated_at\n            `).bind(tabName, String(body.name || tabName).trim(), toNum(body.bizmoney, 0), nowStr).run();\n          }\n\n          if (rows.length > 0) {\n            const stmts = rows\n              .filter(r => Array.isArray(r) && r.length >= 9 && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(r[0] || '')))\n              .map(r => db.prepare(`\n                INSERT INTO ad_stats (\n                  tab_name, stat_date, campaign_type, campaign, adgroup,\n                  imp, clk, cost, conv, rev, updated_at\n                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n                ON CONFLICT(tab_name, stat_date, campaign_type, campaign, adgroup) DO UPDATE SET\n                  imp = excluded.imp,\n                  clk = excluded.clk,\n                  cost = excluded.cost,\n                  conv = excluded.conv,\n                  rev = excluded.rev,\n                  updated_at = excluded.updated_at\n              `).bind(\n                tabName,\n                String(r[0]),\n                String(r[1] || ''),\n                String(r[2] || ''),\n                String(r[3] || ''),\n                Math.round(toNum(r[4], 0)),\n                Math.round(toNum(r[5], 0)),\n                Math.round(toNum(r[6], 0)),\n                toNum(r[7], 0),\n                Math.round(toNum(r[8], 0)),\n                nowStr\n              ));\n            if (stmts.length) await runBatches(db, stmts, 80);\n          }\n\n          await db.prepare(`\n            INSERT INTO sync_meta (key, value, updated_at) VALUES ('last_ingest_at', ?, ?)\n            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at\n          `).bind(nowStr, nowStr).run();\n\n          return jsonResp({ ok: true, tabName, ingested: rows.length, updatedAt: nowStr }, 200, env, request);\n        }\n\n        // GET /d1/data?days=60 \u2014 \ub300\uc2dc\ubcf4\ub4dc \ucd08\uace0\uc18d \ubc88\ub4e4 \uc870\ud68c\n        if (request.method === 'GET' && url.pathname === '/d1/data') {\n          await ensureSchema(db);\n          const days = Math.max(7, Math.min(180, Math.floor(Number(url.searchParams.get('days')) || 60)));\n          const maxRow = await db.prepare(`SELECT MAX(stat_date) AS max_d FROM ad_stats`).first();\n          const maxDate = maxRow && maxRow.max_d ? String(maxRow.max_d) : '';\n          const minCut = maxDate ? shiftDateIso(maxDate, -(days - 1)) : '';\n\n          const clientRes = await db.prepare(`SELECT * FROM clients ORDER BY name ASC`).all();\n          const metaRow = await db.prepare(`SELECT value FROM sync_meta WHERE key = 'last_ingest_at'`).first();\n          const updatedAt = (metaRow && metaRow.value) ? String(metaRow.value) : nowIsoKst();\n\n          const cfgMap = {};\n          const configClients = (clientRes.results || []).map(c => {\n            const obj = {\n              tabName: String(c.tab_name),\n              name: String(c.name || c.tab_name),\n              targetRoas: toNum(c.target_roas, 300),\n              dailyBudget: toNum(c.daily_budget, 0),\n              manager: String(c.manager || ''),\n              status: String(c.status || '\ud65c\uc131'),\n              alertEnabled: Number(c.alert_enabled) !== 0,\n              memo: String(c.memo || ''),\n              group: String(c.grp || ''),\n              bizmoney: (c.bizmoney === null || c.bizmoney === undefined) ? null : toNum(c.bizmoney, 0),\n              autoSync: Number(c.auto_sync) === 1,\n              hasCustomerId: Number(c.has_customer_id) === 1,\n              customerIdMasked: String(c.customer_id_masked || ''),\n              hasSheet: Number(c.has_sheet) !== 0,\n            };\n            cfgMap[obj.tabName] = obj;\n            return obj;\n          });\n\n          const rowsByClient = {};\n          const datesSet = new Set();\n          const clientDateBounds = {};\n          let totalRows = 0;\n\n          if (maxDate) {\n            const statsRes = await db.prepare(`\n              SELECT tab_name, stat_date, campaign_type, campaign, adgroup, imp, clk, cost, conv, rev\n              FROM ad_stats\n              WHERE stat_date >= ? AND stat_date <= ?\n              ORDER BY stat_date ASC\n            `).bind(minCut, maxDate).all();\n\n            for (const r of (statsRes.results || [])) {\n              const tab = String(r.tab_name);\n              const d = String(r.stat_date);\n              if (!rowsByClient[tab]) rowsByClient[tab] = [];\n              rowsByClient[tab].push([\n                d,\n                String(r.campaign_type || ''),\n                String(r.campaign || ''),\n                String(r.adgroup || ''),\n                Number(r.imp) || 0,\n                Number(r.clk) || 0,\n                Number(r.cost) || 0,\n                Number(r.conv) || 0,\n                Number(r.rev) || 0,\n              ]);\n              datesSet.add(d);\n              totalRows++;\n              let b = clientDateBounds[tab];\n              if (!b) {\n                b = { min: d, max: d, dates: new Set() };\n                clientDateBounds[tab] = b;\n              }\n              if (d < b.min) b.min = d;\n              if (d > b.max) b.max = d;\n              b.dates.add(d);\n            }\n          }\n\n          const allDates = Array.from(datesSet).sort();\n          const clients = Object.keys(rowsByClient).sort().map(tab => {\n            const cfg = cfgMap[tab] || {\n              tabName: tab,\n              name: tab,\n              targetRoas: 300,\n              dailyBudget: 0,\n              manager: '',\n              status: '\ud65c\uc131',\n              alertEnabled: true,\n              memo: '',\n              group: '',\n              bizmoney: null,\n              autoSync: false,\n              hasCustomerId: false,\n              customerIdMasked: '',\n            };\n            const b = clientDateBounds[tab];\n            return {\n              ...cfg,\n              rowCount: rowsByClient[tab].length,\n              dateCount: b ? b.dates.size : 0,\n              minDate: b ? b.min : '',\n              maxDate: b ? b.max : '',\n            };\n          });\n\n          return jsonResp({\n            ok: true,\n            source: 'd1',\n            updatedAt,\n            totalRows,\n            minDate: allDates[0] || '',\n            maxDate: allDates[allDates.length - 1] || '',\n            dates: allDates,\n            clients,\n            configClients,\n            rowsByClient,\n          }, 200, env, request);\n        }\n\n        // GET /d1/momcafe?ym=YYYY-MM \u2014 \uc6d4\ubcc4 \ub9d8\uce74\ud398(\ubc14\uc774\ub7f4) \uc791\uc5c5 \ubaa9\ub85d \uc870\ud68c\n        if (request.method === 'GET' && url.pathname === '/d1/momcafe') {\n          await ensureSchema(db);\n          const ym = String(url.searchParams.get('ym') || '').trim();\n          const hasYm = /^\\d{4}-\\d{2}$/.test(ym);\n          const tasksRes = hasYm\n            ? await db.prepare(`SELECT * FROM momcafe_tasks WHERE ym = ? ORDER BY CASE status WHEN '\uc9c4\ud589\uc911' THEN 1 WHEN '\uc608\uc815' THEN 2 WHEN '\uac80\uc218\uc911' THEN 3 WHEN '\uc644\ub8cc' THEN 4 ELSE 5 END, client_name ASC, cafe_name ASC, id DESC`).bind(ym).all()\n            : await db.prepare(`SELECT * FROM momcafe_tasks ORDER BY ym DESC, id DESC LIMIT 1000`).all();\n          const monthsRes = await db.prepare(`SELECT DISTINCT ym FROM momcafe_tasks ORDER BY ym DESC`).all();\n          const months = (monthsRes.results || []).map(r => String(r.ym)).filter(Boolean);\n          const tasks = (tasksRes.results || []).map(r => ({\n            id: Number(r.id),\n            ym: String(r.ym || ''),\n            channel: String(r.channel || '\ub9d8\uce74\ud398'),\n            clientName: String(r.client_name || ''),\n            cafeName: String(r.cafe_name || ''),\n            cafeUrl: String(r.cafe_url || ''),\n            workType: String(r.work_type || '\uac8c\uc2dc\uae00'),\n            targetCount: Math.max(0, Math.round(toNum(r.target_count, 1))),\n            doneCount: Math.max(0, Math.round(toNum(r.done_count, 0))),\n            status: String(r.status || '\uc608\uc815'),\n            workDate: String(r.work_date || ''),\n            accountNick: String(r.account_nick || ''),\n            keyword: String(r.keyword || ''),\n            postUrl: String(r.post_url || ''),\n            memo: String(r.memo || ''),\n            createdAt: String(r.created_at || ''),\n            updatedAt: String(r.updated_at || ''),\n          }));\n          return jsonResp({ ok: true, ym: hasYm ? ym : '', months, tasks }, 200, env, request);\n        }\n\n        // POST /d1/momcafe \u2014 \ub9d8\uce74\ud398 \uc791\uc5c5 \ucd94\uac00 \ub610\ub294 \uc218\uc815 (id \uc788\uc73c\uba74 UPDATE, \uc5c6\uc73c\uba74 INSERT)\n        if (request.method === 'POST' && url.pathname === '/d1/momcafe') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const ym = String(body.ym || '').trim();\n          if (!/^\\d{4}-\\d{2}$/.test(ym)) {\n            return jsonResp({ ok: false, error: '\uc720\ud6a8\ud55c \uc6d4(YYYY-MM)\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.' }, 400, env, request);\n          }\n          const cafeName = String(body.cafeName || '').trim();\n          const clientName = String(body.clientName || '').trim();\n          if (!cafeName && !clientName) {\n            return jsonResp({ ok: false, error: '\uc5c5\uccb4\uba85 \ub610\ub294 \uce74\ud398\uba85\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.' }, 400, env, request);\n          }\n          const channel = String(body.channel || '\ub9d8\uce74\ud398').trim() || '\ub9d8\uce74\ud398';\n          const cafeUrl = String(body.cafeUrl || '').trim();\n          const workType = String(body.workType || '\uac8c\uc2dc\uae00').trim() || '\uac8c\uc2dc\uae00';\n          const targetCount = Math.max(0, Math.round(toNum(body.targetCount, 1)));\n          const doneCount = Math.max(0, Math.round(toNum(body.doneCount, 0)));\n          const status = String(body.status || '\uc608\uc815').trim() || '\uc608\uc815';\n          const workDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.workDate || '').trim()) ? String(body.workDate).trim() : '';\n          const accountNick = String(body.accountNick || '').trim();\n          const keyword = String(body.keyword || '').trim();\n          const postUrl = String(body.postUrl || '').trim();\n          const memo = String(body.memo || '').trim();\n          const nowStr = nowIsoKst();\n          const id = body.id ? Math.floor(Number(body.id)) : 0;\n\n          if (id > 0) {\n            await db.prepare(`\n              UPDATE momcafe_tasks SET\n                ym = ?, channel = ?, client_name = ?, cafe_name = ?, cafe_url = ?,\n                work_type = ?, target_count = ?, done_count = ?, status = ?,\n                work_date = ?, account_nick = ?, keyword = ?, post_url = ?, memo = ?, updated_at = ?\n              WHERE id = ?\n            `).bind(\n              ym, channel, clientName, cafeName, cafeUrl,\n              workType, targetCount, doneCount, status,\n              workDate, accountNick, keyword, postUrl, memo, nowStr, id\n            ).run();\n            return jsonResp({\n              ok: true,\n              task: { id, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, updatedAt: nowStr },\n            }, 200, env, request);\n          }\n\n          const ins = await db.prepare(`\n            INSERT INTO momcafe_tasks (\n              ym, channel, client_name, cafe_name, cafe_url,\n              work_type, target_count, done_count, status,\n              work_date, account_nick, keyword, post_url, memo, created_at, updated_at\n            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n          `).bind(\n            ym, channel, clientName, cafeName, cafeUrl,\n            workType, targetCount, doneCount, status,\n            workDate, accountNick, keyword, postUrl, memo, nowStr, nowStr\n          ).run();\n          const newId = Number(ins.meta && ins.meta.last_row_id ? ins.meta.last_row_id : 0);\n          return jsonResp({\n            ok: true,\n            task: { id: newId, ym, channel, clientName, cafeName, cafeUrl, workType, targetCount, doneCount, status, workDate, accountNick, keyword, postUrl, memo, createdAt: nowStr, updatedAt: nowStr },\n          }, 200, env, request);\n        }\n\n        // POST /d1/momcafe/delete \u2014 \ub9d8\uce74\ud398 \uc791\uc5c5 \uc0ad\uc81c\n        if (request.method === 'POST' && url.pathname === '/d1/momcafe/delete') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const id = Math.floor(Number(body.id) || 0);\n          if (id <= 0) {\n            return jsonResp({ ok: false, error: '\uc720\ud6a8\ud55c \uc791\uc5c5 ID\uac00 \ud544\uc694\ud569\ub2c8\ub2e4.' }, 400, env, request);\n          }\n          await db.prepare(`DELETE FROM momcafe_tasks WHERE id = ?`).bind(id).run();\n          return jsonResp({ ok: true, deletedId: id }, 200, env, request);\n        }\n\n        // POST /d1/momcafe/clone \u2014 \uc774\uc804 \uc6d4 \ubaa9\ub85d\uc744 \ub300\uc0c1 \uc6d4\ub85c \ubcf5\uc81c (\uc9c4\ud589 \uc218\ub7c9/\uc0c1\ud0dc/URL \ucd08\uae30\ud654)\n        if (request.method === 'POST' && url.pathname === '/d1/momcafe/clone') {\n          await ensureSchema(db);\n          const body = await request.json().catch(() => ({}));\n          const fromYm = String(body.fromYm || '').trim();\n          const toYm = String(body.toYm || '').trim();\n          if (!/^\\d{4}-\\d{2}$/.test(fromYm) || !/^\\d{4}-\\d{2}$/.test(toYm) || fromYm === toYm) {\n            return jsonResp({ ok: false, error: '\uc720\ud6a8\ud55c \uc6d0\ubcf8/\ub300\uc0c1 \uc6d4(YYYY-MM)\uc744 \uc9c0\uc815\ud574 \uc8fc\uc138\uc694.' }, 400, env, request);\n          }\n          const srcRes = await db.prepare(`SELECT * FROM momcafe_tasks WHERE ym = ? ORDER BY id ASC`).bind(fromYm).all();\n          const srcRows = srcRes.results || [];\n          if (!srcRows.length) {\n            return jsonResp({ ok: false, error: `${fromYm}\uc5d0 \ubcf5\uc81c\ud560 \uc791\uc5c5\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.` }, 400, env, request);\n          }\n          const dstRes = await db.prepare(`SELECT channel, client_name, cafe_name, work_type, keyword FROM momcafe_tasks WHERE ym = ?`).bind(toYm).all();\n          const existingKeys = new Set((dstRes.results || []).map(r => `${r.channel}|${r.client_name}|${r.cafe_name}|${r.work_type}|${r.keyword}`));\n          const nowStr = nowIsoKst();\n          const stmts = [];\n          for (const r of srcRows) {\n            const k = `${r.channel}|${r.client_name}|${r.cafe_name}|${r.work_type}|${r.keyword}`;\n            if (existingKeys.has(k)) continue;\n            existingKeys.add(k);\n            stmts.push(db.prepare(`\n              INSERT INTO momcafe_tasks (\n                ym, channel, client_name, cafe_name, cafe_url,\n                work_type, target_count, done_count, status,\n                work_date, account_nick, keyword, post_url, memo, created_at, updated_at\n              ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '\uc608\uc815', '', ?, ?, '', ?, ?, ?)\n            `).bind(\n              toYm,\n              String(r.channel || '\ub9d8\uce74\ud398'),\n              String(r.client_name || ''),\n              String(r.cafe_name || ''),\n              String(r.cafe_url || ''),\n              String(r.work_type || '\uac8c\uc2dc\uae00'),\n              Math.max(0, Math.round(toNum(r.target_count, 1))),\n              String(r.account_nick || ''),\n              String(r.keyword || ''),\n              String(r.memo || ''),\n              nowStr,\n              nowStr\n            ));\n          }\n          if (stmts.length) await runBatches(db, stmts, 60);\n          return jsonResp({ ok: true, fromYm, toYm, cloned: stmts.length, skipped: srcRows.length - stmts.length }, 200, env, request);\n        }\n\n        return jsonResp({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 D1 \uacbd\ub85c\uc785\ub2c8\ub2e4.' }, 404, env, request);\n      } catch (err) {\n        return jsonResp({ ok: false, error: 'D1 \uc624\ub958: ' + String(err && err.message ? err.message : err) }, 500, env, request);\n      }\n    }\n\n    if (!ghToken) {\n      return jsonResp({ ok: false, error: 'Worker Secret\uc5d0 GITHUB_TOKEN\uc774 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.' }, 500, env, request);\n    }\n\n    const ghHeaders = {\n      'Authorization': `Bearer ${ghToken}`,\n      'Accept': 'application/vnd.github+json',\n      'X-GitHub-Api-Version': '2022-11-28',\n      'User-Agent': 'dv-revi-cloudflare-worker',\n      'Content-Type': 'application/json',\n    };\n\n    // POST /trigger  { mode: \"sync\" | \"discover\", lookback_days?: 3, target_date?: \"\" }\n    if (request.method === 'POST' && url.pathname === '/trigger') {\n      let body = {};\n      try { body = await request.json(); } catch (_) {}\n      const mode = body.mode === 'discover' ? 'discover' : 'sync';\n      const lookback = String(Math.max(1, Math.min(30, Math.floor(Number(body.lookback_days) || 3))));\n      const rawDate = String(body.target_date || '').trim();\n      const targetDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate) ? rawDate : '';\n\n      const ghUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;\n      const ghRes = await fetch(ghUrl, {\n        method: 'POST',\n        headers: ghHeaders,\n        body: JSON.stringify({\n          ref: 'main',\n          inputs: {\n            mode,\n            lookback_days: lookback,\n            target_date: targetDate,\n          },\n        }),\n      });\n\n      if (ghRes.status === 204 || ghRes.ok) {\n        return jsonResp({\n          ok: true,\n          mode,\n          lookback_days: lookback,\n          message: mode === 'discover'\n            ? '\ub124\uc774\ubc84 \uc804\uccb4 \uacc4\uc815 \ubd88\ub7ec\uc624\uae30(discover)\ub97c \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4.'\n            : `\ub0b4 \uacc4\uc815 \uc131\uacfc\u00b7\ube44\uc988\uba38\ub2c8 \uc218\uc9d1(\ucd5c\uadfc ${lookback}\uc77c)\uc744 \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4.`,\n        }, 200, env, request);\n      }\n      const errText = await ghRes.text().catch(() => '');\n      return jsonResp({\n        ok: false,\n        error: `GitHub Actions \uc2e4\ud589 \uc2e4\ud328 (HTTP ${ghRes.status}): ${errText.slice(0, 180)}`,\n      }, ghRes.status, env, request);\n    }\n\n    // GET /status \u2014 \ucd5c\uadfc \uc6cc\ud06c\ud50c\ub85c \uc2e4\ud589 \uc0c1\ud0dc \ubc18\ud658\n    if (request.method === 'GET' && url.pathname === '/status') {\n      const ghUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?per_page=5`;\n      const ghRes = await fetch(ghUrl, { method: 'GET', headers: ghHeaders });\n      if (!ghRes.ok) {\n        const errText = await ghRes.text().catch(() => '');\n        return jsonResp({ ok: false, error: `\uc0c1\ud0dc \uc870\ud68c \uc2e4\ud328 (HTTP ${ghRes.status}): ${errText.slice(0, 160)}` }, ghRes.status, env, request);\n      }\n      const data = await ghRes.json();\n      const runs = (data.workflow_runs || []).map(r => ({\n        id: r.id,\n        status: r.status,\n        conclusion: r.conclusion,\n        event: r.event,\n        displayTitle: r.display_title || r.name,\n        createdAt: r.created_at,\n        updatedAt: r.updated_at,\n        htmlUrl: r.html_url,\n      }));\n      return jsonResp({ ok: true, latest: runs[0] || null, runs }, 200, env, request);\n    }\n\n    return jsonResp({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uacbd\ub85c\uc785\ub2c8\ub2e4.' }, 404, env, request);\n  },\n};\n";
 
     const STORAGE_KEYS = {
       sheetUrl: 'dv_revi_sheet_url_v2',
@@ -1923,7 +2379,9 @@
       clientConfigs: 'dv_revi_client_cfg_v2',
       customGroups: 'dv_revi_custom_groups_v1',
       notifHistory: 'dv_revi_notif_hist_v1',
-      monthlyBudgets: 'dv_revi_monthly_budgets_v1'
+      monthlyBudgets: 'dv_revi_monthly_budgets_v1',
+      sidebarPinned: 'dv_revi_sidebar_pinned_v1',
+      momcafe: 'dv_revi_momcafe_v1'
     };
 
     const KR_HOLIDAYS = {
@@ -1940,9 +2398,22 @@
 
     const _todayDt = new Date();
     const TODAY_ISO = `${_todayDt.getFullYear()}-${String(_todayDt.getMonth() + 1).padStart(2, '0')}-${String(_todayDt.getDate()).padStart(2, '0')}`;
+    const CURRENT_YM = TODAY_ISO.slice(0, 7);
 
     const state = {
       activeTab: 'briefing',
+      lastClientHubTab: 'clients',
+      sidebarPinned: localStorage.getItem(STORAGE_KEYS.sidebarPinned) === '1',
+      // Mom Cafe / Viral monthly task state (D1 backed + localStorage cache)
+      momcafeYm: CURRENT_YM,
+      momcafeTasks: loadJson(STORAGE_KEYS.momcafe, []),
+      momcafeMonths: [CURRENT_YM],
+      momcafeLoadedYm: '',
+      momcafeSearch: '',
+      momcafeClient: 'ALL',
+      momcafeChannel: 'ALL',
+      momcafeType: 'ALL',
+      momcafeStatus: 'ALL',
       sheetUrl: localStorage.getItem(STORAGE_KEYS.sheetUrl) || DEFAULT_SHEET_URL,
       workerUrl: localStorage.getItem(STORAGE_KEYS.workerUrl) || '',
       workerKey: localStorage.getItem(STORAGE_KEYS.workerKey) || '',
@@ -3153,6 +3624,12 @@
         const runwayDays = (bm !== null && avgDailyCost7 > 0) ? Math.floor(bm / avgDailyCost7) : null;
 
         if (!latest) {
+          if (bm !== null && bm > 1000) {
+            return { c, idx, hasData: false, bm, runwayDays, severity: 'gfa', badgeLbl: 'GFA · SA미집행', reason: '검색광고(SA) 성과 없음 · 비즈머니 보유(GFA 등)', curCost: 0, curRev: 0, curRoas: null, revPct: null, last7Vals: [], latest: '' };
+          }
+          if (bm !== null) {
+            return { c, idx, hasData: false, bm, runwayDays, severity: 'paused', badgeLbl: '잔액 소진', reason: '최근 30일 검색광고(SA) 노출 없음', curCost: 0, curRev: 0, curRoas: null, revPct: null, last7Vals: [], latest: '' };
+          }
           return { c, idx, hasData: false, bm, runwayDays, severity: 'pending', badgeLbl: '수집 대기', reason: '아직 수집된 성과가 없습니다', curCost: 0, curRev: 0, curRoas: null, revPct: null, last7Vals: [], latest: '' };
         }
         const curRaw = dayMap.get(latest);
@@ -3195,7 +3672,7 @@
         return { c, idx, hasData: true, bm, runwayDays, severity, badgeLbl, reason, curCost: curM.cost, curRev: curM.rev, curRoas: curM.roas, revPct, last7Vals, latest };
       });
 
-      const sevOrder = { critical: 0, warning: 1, win: 2, normal: 3, paused: 4, pending: 5 };
+      const sevOrder = { critical: 0, warning: 1, win: 2, normal: 3, gfa: 4, paused: 5, pending: 6 };
       const filtered = items.filter(it => {
         if (filterMode === 'issues') return it.severity === 'critical' || it.severity === 'warning';
         if (filterMode === 'bizmoney') return it.runwayDays !== null ? it.runwayDays < 14 : (it.bm !== null && it.bm < 100000);
@@ -3209,6 +3686,7 @@
         if (sev === 'critical') return 'bg-rose-50 dark:bg-rose-500/20 text-apple-red dark:text-rose-300';
         if (sev === 'warning') return 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300';
         if (sev === 'win') return 'bg-emerald-50 dark:bg-emerald-500/20 text-apple-green dark:text-emerald-400';
+        if (sev === 'gfa') return 'bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300';
         if (sev === 'pending') return 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300';
         return 'bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300';
       };
@@ -3238,7 +3716,7 @@
                 <span>${esc(displayName)}</span>
                 ${it.c.group ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-ink-100 dark:bg-white/10 text-ink-500 dark:text-zinc-400">${esc(it.c.group)}</span>` : ''}
               </div>
-              <div class="text-[10px] text-ink-400 num">${it.latest || '수집 대기'}${it.c.manager && !state.privacyMode ? ' · ' + esc(it.c.manager) : ''}</div>
+              <div class="text-[10px] text-ink-400 num">${it.latest || it.badgeLbl}${it.c.manager && !state.privacyMode ? ' · ' + esc(it.c.manager) : ''}</div>
             </td>
             <td class="py-3 px-2 text-right num">
               <div class="font-bold text-ink-800 dark:text-zinc-200">${it.bm !== null ? fmtCompactWon(it.bm) : '-'}</div>
@@ -3399,13 +3877,29 @@
       saveJson(STORAGE_KEYS.clientConfigs, map);
       detectClientIssues();
       renderAll();
+      let savedSomewhere = false;
+      const workerBase = getWorkerBaseUrl();
+      if (workerBase && state.workerKey) {
+        try {
+          for (let i = 0; i < list.length; i += 100) {
+            await fetch(`${workerBase}/d1/clients`, {
+              method: 'POST',
+              headers: getWorkerHeaders(),
+              body: JSON.stringify({ clients: list.slice(i, i + 100) })
+            });
+          }
+          savedSomewhere = true;
+        } catch (d1Err) {
+          console.warn('D1 clients save skipped:', d1Err);
+        }
+      }
       if (state.sheetUrl) {
         try {
           const r = await postToSheet({ action: 'config_save', clients: list });
           if (!r || !r.ok) throw new Error(r?.error || '저장 실패');
-          showToast(toastMsg || '구글 시트 _설정 탭에 저장했습니다.');
+          showToast(toastMsg || '구글 시트 · D1에 저장했습니다.');
         } catch (err) {
-          showToast('로컬에만 저장됨: ' + err.message);
+          showToast(savedSomewhere ? (toastMsg || 'D1에 저장했습니다. (시트 지연)') : ('로컬에만 저장됨: ' + err.message));
         }
       } else {
         showToast(toastMsg || '업체 설정을 저장했습니다.');
@@ -3429,9 +3923,14 @@
       document.getElementById('modalClientEdit').classList.remove('hidden');
     }
 
-    function getClientQuickStats(tabName, targetRoas, dailyBudget, status) {
+    function getClientQuickStats(tabName, targetRoas, dailyBudget, status, bizmoney = null) {
       const rows = state.rowsByClient[tabName] || [];
-      if (!rows.length) return { hasData: false, cost: 0, rev: 0, roas: 0, statusKind: 'pending', statusLabel: '수집 대기' };
+      if (!rows.length) {
+        const bm = (bizmoney !== null && bizmoney !== undefined && bizmoney !== '') ? Number(bizmoney) : null;
+        if (bm !== null && bm > 1000) return { hasData: false, cost: 0, rev: 0, roas: 0, statusKind: 'gfa', statusLabel: 'GFA · SA미집행' };
+        if (bm !== null) return { hasData: false, cost: 0, rev: 0, roas: 0, statusKind: 'paused', statusLabel: '잔액 소진' };
+        return { hasData: false, cost: 0, rev: 0, roas: 0, statusKind: 'pending', statusLabel: '수집 대기' };
+      }
       const latest = state.allDates[state.allDates.length - 1] || '';
       let dCost = 0, dRev = 0, dImp = 0, pCost = 0, pRev = 0;
       rows.forEach(r => {
@@ -3456,6 +3955,8 @@
       const mineList = list.filter(c => c.autoSync);
       document.getElementById('acctMineCount').textContent = mineList.length;
       document.getElementById('acctAllCount').textContent = list.length;
+      const subClientsTabEl = document.getElementById('navSubClientsTab');
+      if (subClientsTabEl) subClientsTabEl.textContent = `${mineList.length}/${list.length}`;
 
       document.querySelectorAll('.acct-mode-btn').forEach(btn => {
         const active = btn.dataset.acctMode === state.acctMode;
@@ -3559,7 +4060,7 @@
         </tr>`;
         let sumBm = 0, hasAnyBm = false, sumCost = 0, sumRev = 0;
         const rowStats = filtered.map(c => {
-          const st = getClientQuickStats(c.tabName, c.targetRoas, c.dailyBudget, c.status);
+          const st = getClientQuickStats(c.tabName, c.targetRoas, c.dailyBudget, c.status, c.bizmoney);
           if (c.bizmoney !== null && c.bizmoney !== undefined) { sumBm += Number(c.bizmoney) || 0; hasAnyBm = true; }
           sumCost += st.cost; sumRev += st.rev;
           return { c, st };
@@ -3579,7 +4080,8 @@
         const statusBadge = st => {
           if (st.statusKind === 'critical') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-apple-red dark:bg-rose-500/15 dark:text-rose-300">확인 필요</span>`;
           if (st.statusKind === 'budget') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">예산 도달</span>`;
-          if (st.statusKind === 'paused') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-zinc-400">광고 중단</span>`;
+          if (st.statusKind === 'gfa') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">GFA · SA미집행</span>`;
+          if (st.statusKind === 'paused') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-zinc-400">${esc(st.statusLabel || '광고 중단')}</span>`;
           if (st.statusKind === 'pending') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-apple-blue dark:bg-blue-500/15 dark:text-blue-300">수집 대기</span>`;
           return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-apple-green dark:bg-emerald-500/15 dark:text-emerald-300">이상 없음</span>`;
         };
@@ -5359,35 +5861,505 @@
     }
 
     const PERF_TABS = new Set(['overview', 'top5', 'campaigns', 'groups']);
+    const CLIENT_HUB_TABS = new Set(['clients', 'overview', 'top5', 'campaigns', 'groups']);
+
+    function applyMainSidebarUI() {
+      const pinned = Boolean(state.sidebarPinned);
+      document.body.classList.toggle('dv-sidebar-pinned', pinned);
+      const sb = document.getElementById('dvMainSidebar');
+      if (sb) sb.classList.toggle('is-pinned', pinned);
+      const pinLbl = document.getElementById('sidebarPinLabel');
+      const pinIco = document.getElementById('sidebarPinIcon');
+      if (pinLbl) pinLbl.textContent = pinned ? '자동 축소로 전환' : '사이드바 고정';
+      if (pinIco) pinIco.setAttribute('data-lucide', pinned ? 'panel-left-close' : 'panel-left-open');
+      if (window.lucide) lucide.createIcons();
+      if (PERF_TABS.has(state.activeTab)) setTimeout(() => resizePerfCharts(), 240);
+    }
 
     function switchTab(tabName) {
       state.activeTab = tabName;
+      if (CLIENT_HUB_TABS.has(tabName)) state.lastClientHubTab = tabName;
+
+      // Sync main left sidebar & mobile bottom nav
+      const mainKey = CLIENT_HUB_TABS.has(tabName) ? 'clients' : tabName;
+      document.querySelectorAll('[data-main-nav]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.mainNav === mainKey);
+      });
+
+      // Sync Client Hub subtab bar
+      const subnav = document.getElementById('clientHubSubnav');
+      if (subnav) subnav.classList.toggle('hidden', !CLIENT_HUB_TABS.has(tabName));
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('is-active', active);
         btn.classList.toggle('nav-pill-active', active);
         btn.classList.toggle('nav-pill-inactive', !active);
       });
+
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('panel-' + tabName)?.classList.remove('hidden');
 
       const perfShell = document.getElementById('perfWorkspaceShell');
       perfShell.classList.toggle('hidden', !PERF_TABS.has(tabName));
 
+      if (tabName === 'momcafe' && state.momcafeLoadedYm !== state.momcafeYm) {
+        fetchMomcafeTasks(state.momcafeYm, true);
+      }
+
       renderAll();
       if (PERF_TABS.has(tabName)) { applyPerfSidebarUI(); resizePerfCharts(); }
+    }
+
+    // ============================================================
+    // 13.5. MOM CAFE / VIRAL MONTHLY TASK WORKSPACE (CLOUDFLARE D1)
+    // ============================================================
+    function shiftYmStr(ym, deltaMonths) {
+      const [y, m] = String(ym || CURRENT_YM).split('-').map(Number);
+      const dt = new Date(Date.UTC(y || 2026, (m || 1) - 1 + deltaMonths, 1));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatYmKo(ym) {
+      const [y, m] = String(ym || CURRENT_YM).split('-');
+      return `${y}년 ${Number(m)}월`;
+    }
+
+    function safeExternalUrl(raw) {
+      const u = String(raw || '').trim();
+      return /^https?:\/\/.+/i.test(u) ? u : '';
+    }
+
+    async function fetchMomcafeTasks(ym = state.momcafeYm, silent = false) {
+      state.momcafeYm = ym || CURRENT_YM;
+      const badge = document.getElementById('momcafeSyncBadge');
+      const workerBase = getWorkerBaseUrl();
+      if (!workerBase || !state.workerKey) {
+        if (badge) badge.textContent = '로컬 저장 모드';
+        renderMomcafeView();
+        renderBriefingMomcafeSummary();
+        return;
+      }
+      try {
+        if (badge) badge.textContent = 'D1 불러오는 중...';
+        const res = await fetch(`${workerBase}/d1/momcafe?ym=${encodeURIComponent(state.momcafeYm)}&_t=${Date.now()}`, {
+          method: 'GET',
+          headers: { 'X-Trigger-Key': state.workerKey },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.error || '조회 실패');
+        const others = (state.momcafeTasks || []).filter(t => t.ym !== state.momcafeYm);
+        state.momcafeTasks = [...others, ...(data.tasks || [])];
+        state.momcafeMonths = Array.isArray(data.months) && data.months.length ? data.months : [state.momcafeYm];
+        state.momcafeLoadedYm = state.momcafeYm;
+        saveJson(STORAGE_KEYS.momcafe, state.momcafeTasks);
+        if (badge) badge.textContent = '⚡ D1 동기화 완료';
+        renderMomcafeView();
+        renderBriefingMomcafeSummary();
+        if (!silent) showToast(`${formatYmKo(state.momcafeYm)} 맘카페 작업 ${(data.tasks || []).length}건을 불러왔습니다.`);
+      } catch (err) {
+        if (badge) badge.textContent = '로컬 캐시 표시';
+        if (!silent) showToast('맘카페 D1 조회 실패: ' + err.message);
+        renderMomcafeView();
+        renderBriefingMomcafeSummary();
+      }
+    }
+
+    async function saveMomcafeTask(payload, toastMsg = '') {
+      const workerBase = getWorkerBaseUrl();
+      if (workerBase && state.workerKey) {
+        try {
+          const res = await fetch(`${workerBase}/d1/momcafe`, {
+            method: 'POST',
+            headers: getWorkerHeaders(),
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data?.error || 'D1 저장 실패');
+          const saved = data.task;
+          const idx = state.momcafeTasks.findIndex(t => Number(t.id) === Number(saved.id));
+          if (idx >= 0) state.momcafeTasks[idx] = saved;
+          else state.momcafeTasks.unshift(saved);
+          saveJson(STORAGE_KEYS.momcafe, state.momcafeTasks);
+          renderMomcafeView();
+          renderBriefingMomcafeSummary();
+          if (toastMsg) showToast(toastMsg);
+          return saved;
+        } catch (err) {
+          showToast('D1 저장 오류: ' + err.message);
+          return null;
+        }
+      }
+      // Offline / localStorage fallback
+      const nowStr = TODAY_ISO;
+      const saved = {
+        ...payload,
+        id: payload.id ? Number(payload.id) : Date.now(),
+        targetCount: Math.max(0, Number(payload.targetCount) || 0),
+        doneCount: Math.max(0, Number(payload.doneCount) || 0),
+        updatedAt: nowStr
+      };
+      const idx = state.momcafeTasks.findIndex(t => Number(t.id) === Number(saved.id));
+      if (idx >= 0) state.momcafeTasks[idx] = saved;
+      else state.momcafeTasks.unshift(saved);
+      saveJson(STORAGE_KEYS.momcafe, state.momcafeTasks);
+      renderMomcafeView();
+      renderBriefingMomcafeSummary();
+      if (toastMsg) showToast(toastMsg + ' (로컬 저장)');
+      return saved;
+    }
+
+    async function deleteMomcafeTask(id) {
+      const workerBase = getWorkerBaseUrl();
+      if (workerBase && state.workerKey) {
+        try {
+          const res = await fetch(`${workerBase}/d1/momcafe/delete`, {
+            method: 'POST',
+            headers: getWorkerHeaders(),
+            body: JSON.stringify({ id })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data?.error || 'D1 삭제 실패');
+        } catch (err) {
+          showToast('삭제 오류: ' + err.message);
+          return;
+        }
+      }
+      state.momcafeTasks = state.momcafeTasks.filter(t => Number(t.id) !== Number(id));
+      saveJson(STORAGE_KEYS.momcafe, state.momcafeTasks);
+      renderMomcafeView();
+      renderBriefingMomcafeSummary();
+      showToast('작업을 삭제했습니다.');
+    }
+
+    async function cloneMomcafeFromPrevMonth() {
+      const toYm = state.momcafeYm;
+      const fromYm = shiftYmStr(toYm, -1);
+      const workerBase = getWorkerBaseUrl();
+      if (workerBase && state.workerKey) {
+        try {
+          const res = await fetch(`${workerBase}/d1/momcafe/clone`, {
+            method: 'POST',
+            headers: getWorkerHeaders(),
+            body: JSON.stringify({ fromYm, toYm })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data?.error || '전월 복제 실패');
+          showToast(`${formatYmKo(fromYm)} → ${formatYmKo(toYm)} ${data.cloned}건 복제 완료${data.skipped ? ` (중복 ${data.skipped}건 제외)` : ''}`);
+          await fetchMomcafeTasks(toYm, true);
+          return;
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      }
+      const src = state.momcafeTasks.filter(t => t.ym === fromYm);
+      if (!src.length) return showToast(`${formatYmKo(fromYm)}에 복제할 작업이 없습니다.`);
+      let cloned = 0;
+      src.forEach((r, i) => {
+        state.momcafeTasks.push({
+          ...r, id: Date.now() + i, ym: toYm, doneCount: 0, status: '예정', workDate: '', postUrl: ''
+        });
+        cloned++;
+      });
+      saveJson(STORAGE_KEYS.momcafe, state.momcafeTasks);
+      renderMomcafeView();
+      renderBriefingMomcafeSummary();
+      showToast(`${formatYmKo(fromYm)} 작업 ${cloned}건을 복제했습니다.`);
+    }
+
+    function openMomcafeModal(task = null) {
+      const modal = document.getElementById('momcafeModal');
+      if (!modal) return;
+      // Populate client datalist from configClients + existing tasks
+      const clientNames = Array.from(new Set([
+        ...(state.configClients || []).filter(c => c.autoSync).map(c => c.name),
+        ...(state.momcafeTasks || []).map(t => t.clientName)
+      ].filter(Boolean))).sort();
+      const dl = document.getElementById('mcClientDatalist');
+      if (dl) dl.innerHTML = clientNames.map(n => `<option value="${esc(n)}"></option>`).join('');
+
+      document.getElementById('mcModalTitle').textContent = task ? '맘카페 작업 수정' : '맘카페 작업 추가';
+      document.getElementById('mcEditId').value = task ? String(task.id) : '';
+      document.getElementById('mcInputYm').value = task ? task.ym : state.momcafeYm;
+      document.getElementById('mcInputChannel').value = task ? (task.channel || '맘카페') : '맘카페';
+      document.getElementById('mcInputClient').value = task ? (task.clientName || '') : (state.momcafeClient !== 'ALL' ? state.momcafeClient : '');
+      document.getElementById('mcInputCafe').value = task ? (task.cafeName || '') : '';
+      document.getElementById('mcInputType').value = task ? (task.workType || '게시글') : '게시글';
+      document.getElementById('mcInputTarget').value = task ? (task.targetCount ?? 1) : 1;
+      document.getElementById('mcInputDone').value = task ? (task.doneCount ?? 0) : 0;
+      document.getElementById('mcInputStatus').value = task ? (task.status || '예정') : '예정';
+      document.getElementById('mcInputDate').value = task ? (task.workDate || '') : TODAY_ISO;
+      document.getElementById('mcInputKeyword').value = task ? (task.keyword || '') : '';
+      document.getElementById('mcInputNick').value = task ? (task.accountNick || '') : '';
+      document.getElementById('mcInputCafeUrl').value = task ? (task.cafeUrl || '') : '';
+      document.getElementById('mcInputPostUrl').value = task ? (task.postUrl || '') : '';
+      document.getElementById('mcInputMemo').value = task ? (task.memo || '') : '';
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getMomcafeMonthStats(ym) {
+      const rows = (state.momcafeTasks || []).filter(t => t.ym === ym && t.status !== '삭제됨');
+      let targetAll = 0, doneAll = 0, postTarget = 0, postDone = 0, cmtTarget = 0, cmtDone = 0, remainItems = 0;
+      const cafes = new Set(), clients = new Set();
+      rows.forEach(t => {
+        const tg = Math.max(0, Number(t.targetCount) || 0);
+        const dn = Math.max(0, Number(t.doneCount) || 0);
+        targetAll += tg; doneAll += dn;
+        if (t.workType === '게시글') { postTarget += tg; postDone += dn; }
+        else if (t.workType === '댓글' || t.workType === '대댓글') { cmtTarget += tg; cmtDone += dn; }
+        else { postTarget += tg; postDone += dn; }
+        if (t.status !== '완료' && dn < tg) remainItems++;
+        if (t.cafeName) cafes.add(t.cafeName);
+        if (t.clientName) clients.add(t.clientName);
+      });
+      const pct = targetAll > 0 ? Math.min(100, Math.round((doneAll / targetAll) * 100)) : 0;
+      return { rows, targetAll, doneAll, postTarget, postDone, cmtTarget, cmtDone, remainItems, cafes: cafes.size, clients: clients.size, pct };
+    }
+
+    function renderBriefingMomcafeSummary() {
+      const ym = CURRENT_YM;
+      const st = getMomcafeMonthStats(ym);
+      const navSub = document.getElementById('navSubMomcafe');
+      if (navSub) navSub.textContent = st.targetAll > 0 ? `이번 달 ${st.doneAll}/${st.targetAll}건 (${st.pct}%)` : `이번 달 0건`;
+
+      const pill = document.getElementById('bfMomcafeYmPill');
+      if (pill) pill.textContent = `${formatYmKo(ym)} · ${st.pct}%`;
+      const body = document.getElementById('bfMomcafeSummaryBody');
+      if (!body) return;
+      if (!st.rows.length) {
+        body.innerHTML = `<div class="sm:col-span-3 rounded-2xl border border-dashed border-black/[0.1] dark:border-white/10 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500 dark:text-zinc-400">
+          <span>${formatYmKo(ym)}에 등록된 맘카페 작업이 아직 없습니다. 카페별 게시글·댓글 목표를 등록해 보세요.</span>
+          <button type="button" onclick="openMomcafeModal()" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold cursor-pointer">+ 첫 작업 추가</button>
+        </div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="rounded-2xl bg-ink-50/70 dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.07] p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-ink-500 dark:text-zinc-400">
+            <span>전체 달성률</span>
+            <span class="text-rose-600 dark:text-rose-400 font-extrabold num">${st.pct}%</span>
+          </div>
+          <div class="text-base font-extrabold text-ink-900 dark:text-white num">${st.doneAll} / ${st.targetAll}건</div>
+          <div class="h-1.5 rounded-full bg-ink-200/70 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-dv-500" style="width:${st.pct}%"></div></div>
+        </div>
+        <div class="rounded-2xl bg-ink-50/70 dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.07] p-3.5 space-y-1">
+          <div class="text-[11px] font-bold text-ink-500 dark:text-zinc-400">게시글 · 댓글 현황</div>
+          <div class="text-sm font-extrabold text-ink-900 dark:text-white num">게시글 ${st.postDone}/${st.postTarget} · 댓글 ${st.cmtDone}/${st.cmtTarget}</div>
+          <div class="text-[11px] text-ink-400 num">카페 ${st.cafes}곳 · 업체 ${st.clients}개</div>
+        </div>
+        <div class="rounded-2xl bg-ink-50/70 dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.07] p-3.5 space-y-1">
+          <div class="text-[11px] font-bold text-ink-500 dark:text-zinc-400">남은 작업</div>
+          <div class="text-base font-extrabold ${st.remainItems > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-apple-green dark:text-emerald-400'} num">${st.remainItems > 0 ? `${st.remainItems}개 항목 남음` : '이번 달 모두 완료 🎉'}</div>
+          <div class="text-[11px] text-ink-400 num">잔여 수량 ${Math.max(0, st.targetAll - st.doneAll)}건</div>
+        </div>`;
+    }
+
+    function getFilteredMomcafeTasks() {
+      const monthTasks = (state.momcafeTasks || []).filter(t => t.ym === state.momcafeYm);
+      return monthTasks.filter(t => {
+        if (state.momcafeClient !== 'ALL' && t.clientName !== state.momcafeClient) return false;
+        if (state.momcafeChannel !== 'ALL' && (t.channel || '맘카페') !== state.momcafeChannel) return false;
+        if (state.momcafeType !== 'ALL' && t.workType !== state.momcafeType) return false;
+        if (state.momcafeStatus !== 'ALL' && t.status !== state.momcafeStatus) return false;
+        if (state.momcafeSearch) {
+          const hay = `${t.clientName} ${t.cafeName} ${t.keyword} ${t.accountNick} ${t.memo} ${t.channel}`;
+          if (!matchesSearch(hay, state.momcafeSearch)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMomcafeView() {
+      const ymLabel = document.getElementById('momcafeYmLabel');
+      if (ymLabel) ymLabel.textContent = formatYmKo(state.momcafeYm);
+
+      const st = getMomcafeMonthStats(state.momcafeYm);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('mcKpiPct', `${st.pct}%`);
+      setTxt('mcKpiTotal', `${st.doneAll} / ${st.targetAll}건`);
+      const bar = document.getElementById('mcKpiBar');
+      if (bar) bar.style.width = `${st.pct}%`;
+      setTxt('mcKpiPost', `${st.postDone} / ${st.postTarget}건`);
+      setTxt('mcKpiPostSub', `남은 게시글 ${Math.max(0, st.postTarget - st.postDone)}건`);
+      setTxt('mcKpiComment', `${st.cmtDone} / ${st.cmtTarget}건`);
+      setTxt('mcKpiCommentSub', `남은 댓글 ${Math.max(0, st.cmtTarget - st.cmtDone)}건`);
+      setTxt('mcKpiRemain', `${st.remainItems}건`);
+      setTxt('mcKpiCafes', `등록 카페 ${st.cafes}곳 · 업체 ${st.clients}개`);
+
+      // Populate client filter dropdown
+      const clientSel = document.getElementById('mcFilterClient');
+      if (clientSel) {
+        const curVal = state.momcafeClient;
+        const names = Array.from(new Set((state.momcafeTasks || []).filter(t => t.ym === state.momcafeYm).map(t => t.clientName).filter(Boolean))).sort();
+        clientSel.innerHTML = `<option value="ALL">전체 업체 (${names.length})</option>` + names.map(n => `<option value="${esc(n)}" ${curVal === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
+      }
+
+      const tbody = document.getElementById('momcafeTableBody');
+      if (!tbody) return;
+      const rows = getFilteredMomcafeTasks();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-14 text-center text-xs text-ink-400">
+          <div class="space-y-2">
+            <div>${formatYmKo(state.momcafeYm)}에 표시할 맘카페 작업이 없습니다.</div>
+            <div class="inline-flex items-center gap-2">
+              <button type="button" onclick="openMomcafeModal()" class="btn-obsidian px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">+ 작업 추가</button>
+              <button type="button" onclick="cloneMomcafeFromPrevMonth()" class="px-3.5 py-1.5 rounded-full border border-black/[0.1] dark:border-white/15 text-xs font-bold text-ink-700 dark:text-zinc-200 cursor-pointer">전월 목록 복제</button>
+            </div>
+          </div>
+        </td></tr>`;
+        return;
+      }
+
+      const typeBadge = tp => {
+        if (tp === '게시글') return 'bg-dv-50 text-dv-700 dark:bg-dv-500/20 dark:text-dv-300';
+        if (tp === '댓글') return 'bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300';
+        if (tp === '대댓글') return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300';
+        return 'bg-rose-50 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
+      };
+      const statusCls = s => {
+        if (s === '완료') return 'bg-emerald-50 text-apple-green border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30';
+        if (s === '진행중') return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30';
+        if (s === '검수중') return 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30';
+        if (s === '삭제됨') return 'bg-rose-50 text-apple-red border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30';
+        return 'bg-ink-100 text-ink-600 border-black/[0.08] dark:bg-white/10 dark:text-zinc-300 dark:border-white/10';
+      };
+
+      tbody.innerHTML = rows.map(t => {
+        const tg = Math.max(0, Number(t.targetCount) || 0);
+        const dn = Math.max(0, Number(t.doneCount) || 0);
+        const pct = tg > 0 ? Math.min(100, Math.round((dn / tg) * 100)) : 0;
+        const cafeHref = safeExternalUrl(t.cafeUrl);
+        const postHref = safeExternalUrl(t.postUrl);
+        return `
+          <tr class="hover:bg-rose-50/30 dark:hover:bg-rose-500/[0.05] transition ${t.status === '완료' ? 'opacity-80' : ''}">
+            <td class="py-3 pl-5 pr-2">
+              <div class="font-extrabold text-ink-900 dark:text-white">${esc(t.clientName || '미지정')}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-ink-100 dark:bg-white/10 text-ink-500 dark:text-zinc-400">${esc(t.channel || '맘카페')}</span>
+            </td>
+            <td class="py-3 px-2 max-w-[240px]">
+              <div class="font-bold text-ink-900 dark:text-white truncate">
+                ${cafeHref ? `<a href="${esc(cafeHref)}" target="_blank" rel="noopener" class="hover:text-rose-600 hover:underline inline-flex items-center gap-1">${esc(t.cafeName)}<i data-lucide="external-link" class="w-3 h-3 opacity-60"></i></a>` : esc(t.cafeName || '-')}
+              </div>
+              <div class="text-[11px] text-ink-400 truncate">${esc(t.keyword || '키워드 미입력')}</div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${typeBadge(t.workType)}">${esc(t.workType)}</span>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-mc-step="${t.id}" data-mc-delta="-1" class="w-6 h-6 rounded-lg border border-black/[0.1] dark:border-white/15 hover:bg-ink-100 dark:hover:bg-white/10 font-bold text-ink-600 dark:text-zinc-300 cursor-pointer">−</button>
+                <span class="min-w-[46px] text-center font-extrabold num ${dn >= tg && tg > 0 ? 'text-apple-green dark:text-emerald-400' : 'text-ink-900 dark:text-white'}">${dn} / ${tg}</span>
+                <button type="button" data-mc-step="${t.id}" data-mc-delta="1" class="w-6 h-6 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-bold cursor-pointer">+</button>
+              </div>
+              <div class="w-24 mx-auto mt-1 h-1 rounded-full bg-ink-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${dn >= tg && tg > 0 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${pct}%"></div></div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <select data-mc-status="${t.id}" class="h-7 px-2 rounded-full text-[11px] font-bold border cursor-pointer focus:outline-none ${statusCls(t.status)}">
+                ${['예정', '진행중', '검수중', '완료', '삭제됨'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-2">
+              <div class="font-semibold text-ink-800 dark:text-zinc-200 num">${esc(t.workDate || '-')}</div>
+              <div class="text-[11px] text-ink-400 truncate max-w-[120px]">${esc(t.accountNick || '-')}</div>
+            </td>
+            <td class="py-3 px-2 max-w-[220px]">
+              ${postHref ? `<a href="${esc(postHref)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold text-apple-blue hover:underline"><i data-lucide="link-2" class="w-3 h-3"></i><span>발행글 보기</span></a>` : '<span class="text-[11px] text-ink-300">URL 미등록</span>'}
+              ${t.memo ? `<div class="text-[11px] text-ink-500 dark:text-zinc-400 truncate mt-0.5" title="${esc(t.memo)}">${esc(t.memo)}</div>` : ''}
+            </td>
+            <td class="py-3 pl-2 pr-5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-mc-edit="${t.id}" class="h-7 px-2.5 rounded-lg text-[11px] font-bold border border-black/[0.08] dark:border-white/10 hover:border-dv-400 text-ink-600 dark:text-zinc-300 cursor-pointer">수정</button>
+                <button type="button" data-mc-del="${t.id}" class="h-7 w-7 rounded-lg text-ink-400 hover:text-apple-red hover:bg-rose-50 dark:hover:bg-rose-500/15 inline-flex items-center justify-center cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      // Bind inline steppers, status changes, edit, delete
+      tbody.querySelectorAll('[data-mc-step]').forEach(btn => btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.mcStep), delta = Number(btn.dataset.mcDelta);
+        const t = state.momcafeTasks.find(x => Number(x.id) === id);
+        if (!t) return;
+        const nextDone = Math.max(0, (Number(t.doneCount) || 0) + delta);
+        let nextStatus = t.status;
+        if (t.targetCount > 0 && nextDone >= t.targetCount) nextStatus = '완료';
+        else if (nextDone > 0 && (nextStatus === '예정' || nextStatus === '완료')) nextStatus = '진행중';
+        else if (nextDone === 0 && nextStatus === '완료') nextStatus = '예정';
+        await saveMomcafeTask({ ...t, doneCount: nextDone, status: nextStatus });
+      }));
+      tbody.querySelectorAll('[data-mc-status]').forEach(sel => sel.addEventListener('change', async e => {
+        const id = Number(sel.dataset.mcStatus);
+        const t = state.momcafeTasks.find(x => Number(x.id) === id);
+        if (!t) return;
+        await saveMomcafeTask({ ...t, status: e.target.value }, `상태를 '${e.target.value}'(으)로 변경했습니다.`);
+      }));
+      tbody.querySelectorAll('[data-mc-edit]').forEach(btn => btn.addEventListener('click', () => {
+        const t = state.momcafeTasks.find(x => Number(x.id) === Number(btn.dataset.mcEdit));
+        if (t) openMomcafeModal(t);
+      }));
+      tbody.querySelectorAll('[data-mc-del]').forEach(btn => btn.addEventListener('click', () => {
+        const t = state.momcafeTasks.find(x => Number(x.id) === Number(btn.dataset.mcDel));
+        if (!t) return;
+        openConfirmDelete('맘카페 작업 삭제', `'${t.clientName || ''} · ${t.cafeName}' 작업을 삭제하시겠습니까?`, () => deleteMomcafeTask(t.id));
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyMomcafeReport() {
+      const rows = getFilteredMomcafeTasks();
+      if (!rows.length) return showToast('복사할 작업 내역이 없습니다.');
+      const st = getMomcafeMonthStats(state.momcafeYm);
+      const clientHdr = state.momcafeClient !== 'ALL' ? ` · ${state.momcafeClient}` : '';
+      const lines = [
+        `[${formatYmKo(state.momcafeYm)} 맘카페·바이럴 작업 리포트${clientHdr}]`,
+        `전체 진행: ${st.doneAll}/${st.targetAll}건 (${st.pct}%) | 게시글 ${st.postDone}/${st.postTarget} · 댓글 ${st.cmtDone}/${st.cmtTarget}`,
+        ''
+      ];
+      rows.forEach((t, i) => {
+        const urlPart = t.postUrl ? ` (${t.postUrl})` : '';
+        lines.push(`${i + 1}. [${t.clientName || '-'}] ${t.cafeName} · ${t.workType} ${t.doneCount}/${t.targetCount} (${t.status})${t.keyword ? ' | ' + t.keyword : ''}${urlPart}`);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('맘카페 작업 보고서를 클립보드에 복사했습니다!'));
+    }
+
+    function exportMomcafeCsv() {
+      const rows = getFilteredMomcafeTasks();
+      if (!rows.length) return showToast('내보낼 데이터가 없습니다.');
+      const header = ['월', '채널', '업체명', '카페명', '작업유형', '목표건수', '완료건수', '상태', '작업일', '계정/닉네임', '키워드', '카페URL', '발행URL', '메모'];
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [header, ...rows.map(t => [
+        t.ym, t.channel, t.clientName, t.cafeName, t.workType, t.targetCount, t.doneCount,
+        t.status, t.workDate, t.accountNick, t.keyword, t.cafeUrl, t.postUrl, t.memo
+      ])].map(r => r.map(escCsv).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `dv-revi-momcafe-${state.momcafeYm}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('CSV 파일을 다운로드했습니다.');
     }
 
     function renderAll() {
       const snap = buildPerformanceSnapshot();
 
       // Nav subtitles
-      document.getElementById('navSubOverview').textContent = snap.totalAgg.b.roas !== null ? `ROAS ${fmtPct(snap.totalAgg.b.roas, 0)}` : 'ROAS —';
-      document.getElementById('navSubCampaigns').textContent = `${snap.filteredCampaigns.length}개 캠페인`;
-      document.getElementById('navSubGroups').textContent = `${snap.filteredGroups.length}개 광고그룹`;
+      const subOv = document.getElementById('navSubOverview');
+      if (subOv) subOv.textContent = snap.totalAgg.b.roas !== null ? `ROAS ${fmtPct(snap.totalAgg.b.roas, 0)}` : 'ROAS —';
+      const subCamp = document.getElementById('navSubCampaigns');
+      if (subCamp) subCamp.textContent = `${snap.filteredCampaigns.length}`;
+      const subGrp = document.getElementById('navSubGroups');
+      if (subGrp) subGrp.textContent = `${snap.filteredGroups.length}`;
 
       renderBriefing(snap);
+      renderBriefingMomcafeSummary();
       renderClientConfigEditor();
       renderCalendarView();
+      renderMomcafeView();
       renderNotifCenter();
 
       if (PERF_TABS.has(state.activeTab)) {
@@ -5854,10 +6826,85 @@
         const cb = _pendingDeleteCb; closeConfirm(); if (cb) await cb();
       });
 
+      // Collapsible Vertical Sidebar & Mobile Bottom Nav
+      document.querySelectorAll('[data-main-nav]').forEach(btn => btn.addEventListener('click', () => {
+        const target = btn.dataset.mainNav;
+        if (target === 'clients') {
+          const next = CLIENT_HUB_TABS.has(state.activeTab) ? 'clients' : (state.lastClientHubTab || 'clients');
+          switchTab(next);
+        } else {
+          switchTab(target);
+        }
+      }));
+      document.getElementById('btnToggleSidebarPin')?.addEventListener('click', () => {
+        state.sidebarPinned = !state.sidebarPinned;
+        localStorage.setItem(STORAGE_KEYS.sidebarPinned, state.sidebarPinned ? '1' : '0');
+        applyMainSidebarUI();
+      });
+
+      // Briefing -> Mom Cafe shortcuts
+      document.getElementById('btnBriefingToMomcafe')?.addEventListener('click', () => switchTab('momcafe'));
+      document.getElementById('btnBriefingAddMomcafe')?.addEventListener('click', () => openMomcafeModal());
+
+      // Mom Cafe View & Modal
+      document.getElementById('btnMomcafePrevMonth')?.addEventListener('click', () => fetchMomcafeTasks(shiftYmStr(state.momcafeYm, -1), true));
+      document.getElementById('btnMomcafeNextMonth')?.addEventListener('click', () => fetchMomcafeTasks(shiftYmStr(state.momcafeYm, 1), true));
+      document.getElementById('btnMomcafeClonePrev')?.addEventListener('click', () => cloneMomcafeFromPrevMonth());
+      document.getElementById('btnMomcafeCopyReport')?.addEventListener('click', () => copyMomcafeReport());
+      document.getElementById('btnMomcafeExportCsv')?.addEventListener('click', () => exportMomcafeCsv());
+      document.getElementById('btnMomcafeAdd')?.addEventListener('click', () => openMomcafeModal());
+      document.getElementById('btnMomcafeRefresh')?.addEventListener('click', () => fetchMomcafeTasks(state.momcafeYm, false));
+      document.getElementById('mcFilterSearch')?.addEventListener('input', e => { state.momcafeSearch = e.target.value; renderMomcafeView(); });
+      document.getElementById('mcFilterClient')?.addEventListener('change', e => { state.momcafeClient = e.target.value; renderMomcafeView(); });
+      document.getElementById('mcFilterChannel')?.addEventListener('change', e => { state.momcafeChannel = e.target.value; renderMomcafeView(); });
+      document.getElementById('mcFilterType')?.addEventListener('change', e => { state.momcafeType = e.target.value; renderMomcafeView(); });
+      document.getElementById('mcFilterStatus')?.addEventListener('change', e => { state.momcafeStatus = e.target.value; renderMomcafeView(); });
+
+      const closeMcModal = () => document.getElementById('momcafeModal')?.classList.add('hidden');
+      document.getElementById('btnCloseMomcafeModal')?.addEventListener('click', closeMcModal);
+      document.getElementById('btnCancelMomcafeModal')?.addEventListener('click', closeMcModal);
+      document.getElementById('momcafeBackdrop')?.addEventListener('click', closeMcModal);
+      document.getElementById('btnSaveMomcafeModal')?.addEventListener('click', async () => {
+        const cafeName = document.getElementById('mcInputCafe').value.trim();
+        const clientName = document.getElementById('mcInputClient').value.trim();
+        if (!cafeName && !clientName) return showToast('업체명 또는 카페명을 입력해 주세요.');
+        const ym = document.getElementById('mcInputYm').value || state.momcafeYm;
+        const targetCount = Math.max(0, Number(document.getElementById('mcInputTarget').value) || 0);
+        const doneCount = Math.max(0, Number(document.getElementById('mcInputDone').value) || 0);
+        let status = document.getElementById('mcInputStatus').value || '예정';
+        if (targetCount > 0 && doneCount >= targetCount && status === '예정') status = '완료';
+        const editId = Number(document.getElementById('mcEditId').value) || 0;
+        const payload = {
+          id: editId || undefined,
+          ym,
+          channel: document.getElementById('mcInputChannel').value || '맘카페',
+          clientName,
+          cafeName,
+          workType: document.getElementById('mcInputType').value || '게시글',
+          targetCount,
+          doneCount,
+          status,
+          workDate: document.getElementById('mcInputDate').value || '',
+          keyword: document.getElementById('mcInputKeyword').value.trim(),
+          accountNick: document.getElementById('mcInputNick').value.trim(),
+          cafeUrl: document.getElementById('mcInputCafeUrl').value.trim(),
+          postUrl: document.getElementById('mcInputPostUrl').value.trim(),
+          memo: document.getElementById('mcInputMemo').value.trim()
+        };
+        const saved = await saveMomcafeTask(payload, editId ? '맘카페 작업을 수정했습니다.' : '맘카페 작업을 추가했습니다.');
+        if (saved) {
+          closeMcModal();
+          if (ym !== state.momcafeYm) {
+            state.momcafeYm = ym;
+            await fetchMomcafeTasks(ym, true);
+          }
+        }
+      });
+
       // Esc key closes modals
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        closeDetailDrawer(); closeSync(); closeSheet(); closeEv(); closeInst(); closeClientEdit(); closeConfirm(); closeDvDatePicker();
+        closeDetailDrawer(); closeSync(); closeSheet(); closeEv(); closeInst(); closeClientEdit(); closeConfirm(); closeMcModal(); closeDvDatePicker();
       });
 
       // Electron Desktop Bridge
@@ -5891,11 +6938,13 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(state.darkMode);
+      applyMainSidebarUI();
       initEvents();
       initDvDatePickers();
       initHeaderClockAndWeather();
       startBackgroundSchedulers();
       hydrateFromCache().finally(() => fetchFromGoogleSheets(true));
+      fetchMomcafeTasks(CURRENT_YM, true);
       checkDeployedAppVersion(false);
       if (window.lucide) lucide.createIcons();
     });
