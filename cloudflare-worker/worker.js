@@ -333,8 +333,131 @@ function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
       }
       cur.totalConv += cnt;
       cur.totalRev += rev;
+    } else if (reportTp === 'AD') {
+      if (cols.length < 13) continue;
+      const cid = String(cols[2] || '').trim();
+      const gid = String(cols[3] || '').trim();
+      const mediaCode = String(cols[7] || '').trim();
+      const device = String(cols[8] || '').trim().toUpperCase() || 'U';
+      if (!mediaCode || mediaCode === '-') continue;
+      const imp = toNum(cols[9], 0);
+      const clk = toNum(cols[10], 0);
+      const cost = toNum(cols[11], 0);
+      const rankSum = toNum(cols[12], 0);
+      if (imp === 0 && clk === 0 && cost === 0) continue;
+      const key = `${cid}\u0001${gid}\u0001${mediaCode}\u0001${device}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { cid, gid, mediaCode, device, imp: 0, clk: 0, cost: 0, rankSum: 0 };
+        aggMap.set(key, cur);
+      }
+      cur.imp += imp;
+      cur.clk += clk;
+      cur.cost += cost;
+      cur.rankSum += rankSum;
+    } else if (reportTp === 'AD_CONVERSION') {
+      if (cols.length < 13) continue;
+      const cid = String(cols[2] || '').trim();
+      const gid = String(cols[3] || '').trim();
+      const mediaCode = String(cols[7] || '').trim();
+      const device = String(cols[8] || '').trim().toUpperCase() || 'U';
+      if (!mediaCode || mediaCode === '-') continue;
+      const convType = String(cols[10] || '').trim();
+      const cnt = toNum(cols[11], 0);
+      const rev = toNum(cols[12], 0);
+      if (cnt === 0 && rev === 0) continue;
+      const key = `${cid}\u0001${gid}\u0001${mediaCode}\u0001${device}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { cid, gid, mediaCode, device, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+        aggMap.set(key, cur);
+      }
+      if (convType === '1') {
+        cur.conv += cnt;
+        cur.rev += rev;
+      }
+      cur.totalConv += cnt;
+      cur.totalRev += rev;
+    } else if (reportTp === 'CRITERION') {
+      if (cols.length < 7) continue;
+      const critId = String(cols[2] || '').trim();
+      const tilde = critId.indexOf('~');
+      if (tilde <= 0) continue;
+      const gid = critId.slice(0, tilde);
+      const code = critId.slice(tilde + 1).toUpperCase();
+      let dim = '';
+      if (code.startsWith('GN')) dim = 'gender';
+      else if (code.startsWith('AG')) dim = 'age';
+      else continue;
+      const device = String(cols[3] || '').trim().toUpperCase() || 'U';
+      const imp = toNum(cols[4], 0);
+      const clk = toNum(cols[5], 0);
+      const cost = toNum(cols[6], 0);
+      if (imp === 0 && clk === 0 && cost === 0) continue;
+      const key = `${gid}\u0001${dim}\u0001${code}\u0001${device}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { gid, dim, code, device, imp: 0, clk: 0, cost: 0 };
+        aggMap.set(key, cur);
+      }
+      cur.imp += imp;
+      cur.clk += clk;
+      cur.cost += cost;
+    } else if (reportTp === 'CRITERION_CONVERSION') {
+      if (cols.length < 8) continue;
+      const critId = String(cols[2] || '').trim();
+      const tilde = critId.indexOf('~');
+      if (tilde <= 0) continue;
+      const gid = critId.slice(0, tilde);
+      const code = critId.slice(tilde + 1).toUpperCase();
+      let dim = '';
+      if (code.startsWith('GN')) dim = 'gender';
+      else if (code.startsWith('AG')) dim = 'age';
+      else continue;
+      const device = String(cols[3] || '').trim().toUpperCase() || 'U';
+      const convType = String(cols[5] || '').trim();
+      const cnt = toNum(cols[6], 0);
+      const rev = toNum(cols[7], 0);
+      if (cnt === 0 && rev === 0) continue;
+      const key = `${gid}\u0001${dim}\u0001${code}\u0001${device}`;
+      let cur = aggMap.get(key);
+      if (!cur) {
+        cur = { gid, dim, code, device, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+        aggMap.set(key, cur);
+      }
+      if (convType === '1') {
+        cur.conv += cnt;
+        cur.rev += rev;
+      }
+      cur.totalConv += cnt;
+      cur.totalRev += rev;
     }
   }
+}
+
+function parseMasterMediaTsv(tsvText) {
+  const map = {};
+  if (!tsvText) return map;
+  const lines = tsvText.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    const cols = line.split('\t');
+    if (cols.length < 10) continue;
+    const id = String(cols[1] || '').trim();
+    const name = String(cols[2] || '').trim();
+    if (!id || !name) continue;
+    map[id] = {
+      name,
+      url: String(cols[3] || '').trim(),
+      isNaver: String(cols[4] || '').trim() === '1' || String(cols[4] || '').trim().toUpperCase() === 'Y',
+      isPc: String(cols[6] || '').trim() === '1' || String(cols[6] || '').trim().toUpperCase() === 'Y',
+      isMobile: String(cols[7] || '').trim() === '1' || String(cols[7] || '').trim().toUpperCase() === 'Y',
+      isSearch: String(cols[8] || '').trim() === '1' || String(cols[8] || '').trim().toUpperCase() === 'Y',
+      isContents: String(cols[9] || '').trim() === '1' || String(cols[9] || '').trim().toUpperCase() === 'Y',
+    };
+  }
+  return map;
 }
 
 export default {
@@ -1041,10 +1164,18 @@ export default {
           return jsonResp({ ok: true, stats }, 200, env, request);
         }
 
-        // POST /naver/stat-report/create — 일별 검색어 대용량 리포트 생성 (최대 12일/호출)
+        // POST /naver/stat-report/create — 일별 검색어/매체/타겟 대용량 리포트 생성 (최대 12일/호출)
         if (request.method === 'POST' && url.pathname === '/naver/stat-report/create') {
           const reportTp = String(body.reportTp || '').trim();
-          const validTps = new Set(['EXPKEYWORD', 'SHOPPINGKEYWORD_DETAIL', 'SHOPPINGKEYWORD_CONVERSION_DETAIL']);
+          const validTps = new Set([
+            'EXPKEYWORD',
+            'SHOPPINGKEYWORD_DETAIL',
+            'SHOPPINGKEYWORD_CONVERSION_DETAIL',
+            'AD',
+            'AD_CONVERSION',
+            'CRITERION',
+            'CRITERION_CONVERSION',
+          ]);
           if (!validTps.has(reportTp)) {
             return jsonResp({ ok: false, error: '지원하지 않는 reportTp입니다.' }, 400, env, request);
           }
@@ -1083,7 +1214,15 @@ export default {
         // POST /naver/stat-report/fetch — 생성된 리포트 폴링 + 다운로드 + 서버사이드 TSV 집계 (최대 8건/호출)
         if (request.method === 'POST' && url.pathname === '/naver/stat-report/fetch') {
           const reportTp = String(body.reportTp || '').trim();
-          const validTps = new Set(['EXPKEYWORD', 'SHOPPINGKEYWORD_DETAIL', 'SHOPPINGKEYWORD_CONVERSION_DETAIL']);
+          const validTps = new Set([
+            'EXPKEYWORD',
+            'SHOPPINGKEYWORD_DETAIL',
+            'SHOPPINGKEYWORD_CONVERSION_DETAIL',
+            'AD',
+            'AD_CONVERSION',
+            'CRITERION',
+            'CRITERION_CONVERSION',
+          ]);
           if (!validTps.has(reportTp)) {
             return jsonResp({ ok: false, error: '지원하지 않는 reportTp입니다.' }, 400, env, request);
           }
@@ -1140,6 +1279,35 @@ export default {
             noneCount,
             errorCount,
           }, 200, env, request);
+        }
+
+        // POST /naver/master-media — 네이버 광고 매체 코드 → 한글 매체명/검색·콘텐츠 매핑 조회
+        if (request.method === 'POST' && url.pathname === '/naver/master-media') {
+          try {
+            const created = await naverApiFetch('POST', '/master-reports', customerId, naverApiKey, naverSecretKey, {
+              body: { item: 'Media' },
+            });
+            const jobId = String((created && created.id) || '');
+            let status = String((created && created.status) || '');
+            let downloadUrl = String((created && created.downloadUrl) || '');
+            for (let i = 0; i < 6 && jobId && status !== 'BUILT' && status !== 'NONE' && status !== 'ERROR'; i++) {
+              await sleepMs(650);
+              const st = await naverApiFetch('GET', `/master-reports/${jobId}`, customerId, naverApiKey, naverSecretKey);
+              status = String((st && st.status) || '');
+              downloadUrl = String((st && st.downloadUrl) || '');
+            }
+            if (status === 'BUILT' && downloadUrl) {
+              const tsv = await naverApiFetch('GET', '/report-download', customerId, naverApiKey, naverSecretKey, {
+                rawUrl: downloadUrl,
+                asText: true,
+              });
+              const mediaMap = parseMasterMediaTsv(tsv);
+              return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length }, 200, env, request);
+            }
+            return jsonResp({ ok: true, mediaMap: {}, status }, 200, env, request);
+          } catch (_) {
+            return jsonResp({ ok: true, mediaMap: {} }, 200, env, request);
+          }
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 Naver 프록시 경로입니다.' }, 404, env, request);
