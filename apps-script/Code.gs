@@ -277,6 +277,25 @@ function buildMetaAndData(days, includeRows) {
     if (includeRows) rowsByClient[tabName] = rows;
   });
 
+  const configClients = Object.values(configMap).map(cfg => {
+    const hasSheet = Boolean(ss.getSheetByName(cfg.tabName));
+    const cid = String(cfg.customerId || '');
+    return {
+      tabName: cfg.tabName,
+      name: cfg.name || cfg.tabName,
+      targetRoas: cfg.targetRoas,
+      dailyBudget: cfg.dailyBudget,
+      manager: cfg.manager,
+      status: cfg.status,
+      alertEnabled: cfg.alertEnabled,
+      memo: cfg.memo,
+      autoSync: Boolean(cfg.autoSync),
+      hasCustomerId: Boolean(cid),
+      customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',
+      hasSheet
+    };
+  });
+
   const allDates = Object.keys(allDatesSet).sort();
   return {
     spreadsheetTitle: ss.getName(),
@@ -287,6 +306,7 @@ function buildMetaAndData(days, includeRows) {
     maxDate: allDates[allDates.length - 1] || '',
     dates: allDates,
     clients,
+    configClients,
     rowsByClient: includeRows ? rowsByClient : undefined
   };
 }
@@ -547,21 +567,35 @@ function doPost(e) {
 
     if (action === 'config_save') {
       const existing = readConfigMap();
-      const rows = (body.clients || []).map(c => {
+      (body.clients || []).forEach(c => {
+        if (!c || !c.tabName) return;
         const prev = existing[c.tabName] || {};
-        return [
-          c.name || c.tabName,
-          c.tabName,
-          toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,
-          toNum(c.dailyBudget) || 0,
-          c.manager || '',
-          c.status || '활성',
-          c.alertEnabled !== false,
-          c.memo || '',
-          c.customerId !== undefined ? String(c.customerId || '') : String(prev.customerId || ''),
-          c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync)
-        ];
+        const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\d]/g, '') : String(prev.customerId || '');
+        existing[c.tabName] = {
+          name: c.name !== undefined ? String(c.name || c.tabName) : (prev.name || c.tabName),
+          tabName: String(c.tabName),
+          targetRoas: c.targetRoas !== undefined ? (toNum(c.targetRoas) || DEFAULT_TARGET_ROAS) : (prev.targetRoas || DEFAULT_TARGET_ROAS),
+          dailyBudget: c.dailyBudget !== undefined ? toNum(c.dailyBudget) : (prev.dailyBudget || 0),
+          manager: c.manager !== undefined ? String(c.manager || '') : (prev.manager || ''),
+          status: c.status !== undefined ? String(c.status || '활성') : (prev.status || '활성'),
+          alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),
+          memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),
+          customerId: cid,
+          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync)
+        };
       });
+      const rows = Object.values(existing).map(c => [
+        c.name || c.tabName,
+        c.tabName,
+        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,
+        toNum(c.dailyBudget) || 0,
+        c.manager || '',
+        c.status || '활성',
+        c.alertEnabled !== false,
+        c.memo || '',
+        c.customerId ? ("'" + c.customerId) : '',
+        Boolean(c.autoSync)
+      ]);
       replaceRows(SYSTEM_TABS.config, rows);
       return jsonOut({ ok: true, count: rows.length });
     }
