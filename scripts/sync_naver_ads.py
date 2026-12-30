@@ -49,7 +49,7 @@ CAMPAIGN_TYPE_MAP = {
     "CATALOG": "카탈로그",
 }
 
-STAT_FIELDS = json.dumps(["impCnt", "clkCnt", "salesAmt", "ccnt", "convAmt"])
+STAT_FIELDS = json.dumps(["impCnt", "clkCnt", "salesAmt", "purchaseCcnt", "purchaseConvAmt"])
 
 
 def make_signature(timestamp_ms: str, method: str, uri: str, secret_key: str) -> str:
@@ -219,10 +219,10 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
             imp = int(round(float(item.get("impCnt") or 0)))
             clk = int(round(float(item.get("clkCnt") or 0)))
             cost = int(round(float(item.get("salesAmt") or 0)))
-            conv = float(item.get("ccnt") or 0)
+            conv = float(item.get("purchaseCcnt") or 0)
             if conv.is_integer():
                 conv = int(conv)
-            rev = int(round(float(item.get("convAmt") or 0)))
+            rev = int(round(float(item.get("purchaseConvAmt") or 0)))
             if imp == 0 and clk == 0 and cost == 0 and conv == 0 and rev == 0:
                 continue
             ctype, cname, gname = grp_map[gid]
