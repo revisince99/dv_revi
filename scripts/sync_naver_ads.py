@@ -204,31 +204,125 @@ def fetch_client_rows(customer_id: str, api_key: str, secret_key: str, dates: li
     return rows
 
 
-def discover_clients(my_customer_id: str, api_key: str, secret_key: str) -> list[dict]:
-    """List all client accounts granting access to the caller's own (내계정) account."""
-    res = naver_request(
-        "GET",
-        "/customer-links",
-        my_customer_id,
-        api_key,
-        secret_key,
-        params={"type": "MYCLIENTS"},
-    )
-    items = res if isinstance(res, list) else []
+def _extract_items(res) -> tuple[list, bool]:
+    """Handle both plain JSON list and Spring Page dict ({content, last, totalPages, totalElements})."""
+    if isinstance(res, list):
+        return res, True
+    if isinstance(res, dict):
+        items = res.get("content") or res.get("data") or res.get("items") or []
+        if not isinstance(items, list):
+            return [], True
+        if "last" in res:
+            return items, bool(res.get("last"))
+        total_pages = res.get("totalPages")
+        number = res.get("number")
+        if total_pages is not None and number is not None:
+            return items, (int(number) + 1 >= int(total_pages))
+        total_el = res.get("totalElements")
+        size = res.get("size")
+        if total_el is not None and size and number is not None:
+            return items, ((int(number) + 1) * int(size) >= int(total_el))
+        return items, True
+    return [], True
+
+
+def _fetch_paginated(uri: str, my_customer_id: str, api_key: str, secret_key: str, size: int = 100) -> list:
     out = []
-    seen = set()
-    for it in items:
-        cid = str(it.get("clientCustomerId") or "").strip()
-        if not cid or cid in seen:
-            continue
-        seen.add(cid)
-        login_id = str(it.get("clientLoginId") or it.get("loginId") or "").strip()
-        desc = str(it.get("description") or "").strip()
-        role_id = it.get("roleId", "")
-        label = desc or login_id or f"업체_{cid}"
-        memo = f"API 자동 발견 (loginId: {login_id}, roleId: {role_id})" if login_id else f"API 자동 발견 (roleId: {role_id})"
-        out.append({"customerId": cid, "loginId": login_id, "name": label, "memo": memo})
+    for page in range(50):
+        res = naver_request(
+            "GET",
+            uri,
+            my_customer_id,
+            api_key,
+            secret_key,
+            params={"page": page, "size": size},
+        )
+        items, is_last = _extract_items(res)
+        if not items:
+            break
+        out.extend(items)
+        if is_last:
+            break
+        time.sleep(0.08)
     return out
+
+
+def discover_clients(my_customer_id: str, api_key: str, secret_key: str) -> list[dict]:
+    """
+    List all accessible client ad accounts using Naver's current APIs (replacing retired /customer-links):
+    - GET /ad-accounts (adAccount.masterCustomerId)
+    - GET /manager-accounts -> GET /manager-accounts/{managerAccountNo}/child-ad-accounts (customerId)
+    """
+    found: dict[str, dict] = {}
+
+    def add_entry(cid, name="", memo=""):
+        cid_s = "".join(ch for ch in str(cid or "") if ch.isdigit())
+        if not cid_s or cid_s == str(my_customer_id):
+            return
+        if cid_s in found:
+            if name and found[cid_s]["name"].startswith("업체_"):
+                found[cid_s]["name"] = name
+            return
+        found[cid_s] = {
+            "customerId": cid_s,
+            "loginId": "",
+            "name": name or f"업체_{cid_s}",
+            "memo": memo or "API 자동 발견",
+        }
+
+    # 1) Direct member ad accounts: GET /ad-accounts
+    try:
+        ad_accounts = _fetch_paginated("/ad-accounts", my_customer_id, api_key, secret_key)
+        print(f"  /ad-accounts returned {len(ad_accounts)} item(s)")
+        if ad_accounts and isinstance(ad_accounts[0], dict):
+            print(f"    sample keys: {list(ad_accounts[0].keys())}")
+            if isinstance(ad_accounts[0].get("adAccount"), dict):
+                print(f"    sample adAccount keys: {list(ad_accounts[0]['adAccount'].keys())}")
+        for it in ad_accounts:
+            if not isinstance(it, dict):
+                continue
+            acc = it.get("adAccount") if isinstance(it.get("adAccount"), dict) else it
+            cid = acc.get("masterCustomerId") or acc.get("customerId") or it.get("masterCustomerId") or it.get("customerId")
+            name = str(acc.get("name") or acc.get("adAccountName") or it.get("name") or it.get("alias") or "").strip()
+            acc_no = acc.get("adAccountNo") or it.get("adAccountNo") or ""
+            add_entry(cid, name, f"API 자동 발견 (ad-accounts, accNo: {acc_no})" if acc_no else "API 자동 발견 (ad-accounts)")
+    except Exception as e:
+        print(f"  Warning on /ad-accounts: {e}", file=sys.stderr)
+
+    # 2) Manager accounts -> child ad accounts: GET /manager-accounts/{no}/child-ad-accounts
+    try:
+        managers = _fetch_paginated("/manager-accounts", my_customer_id, api_key, secret_key)
+        print(f"  /manager-accounts returned {len(managers)} item(s)")
+        if managers and isinstance(managers[0], dict):
+            print(f"    sample manager keys: {list(managers[0].keys())}")
+        for m in managers:
+            if not isinstance(m, dict):
+                continue
+            m_obj = m.get("managerAccount") if isinstance(m.get("managerAccount"), dict) else m
+            mno = m_obj.get("managerAccountNo") or m.get("managerAccountNo")
+            if not mno:
+                continue
+            try:
+                children = _fetch_paginated(
+                    f"/manager-accounts/{mno}/child-ad-accounts",
+                    my_customer_id,
+                    api_key,
+                    secret_key,
+                )
+                print(f"    manager {mno}: {len(children)} child ad account(s)")
+                for ch in children:
+                    if not isinstance(ch, dict):
+                        continue
+                    cid = ch.get("customerId") or ch.get("masterCustomerId") or (ch.get("adAccount") or {}).get("masterCustomerId")
+                    name = str(ch.get("name") or ch.get("adAccountName") or ch.get("alias") or (ch.get("adAccount") or {}).get("name") or "").strip()
+                    add_entry(cid, name, f"API 자동 발견 (manager: {mno})")
+            except Exception as e:
+                print(f"    Warning on manager {mno} child-ad-accounts: {e}", file=sys.stderr)
+            time.sleep(0.08)
+    except Exception as e:
+        print(f"  Warning on /manager-accounts: {e}", file=sys.stderr)
+
+    return list(found.values())
 
 
 def run_self_test() -> int:
