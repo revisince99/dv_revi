@@ -14,7 +14,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', '"SUIT Variable"', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', 'sans-serif']
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif']
           },
           colors: {
             ink: {
@@ -34,88 +34,146 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
-    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; box-sizing: border-box; }
     :root {
-      --canvas: #F5F7FB;
-      --hairline: rgba(15, 23, 42, 0.075);
+      --canvas: #F3F5FA;
+      --surface: #FFFFFF;
+      --hairline: rgba(15, 23, 42, 0.08);
+      --top-offset: 0px;
     }
-    html.dark { --canvas: #0B0D14; --hairline: rgba(255, 255, 255, 0.085); }
+    html.dark {
+      --canvas: #0A0D14;
+      --surface: #121724;
+      --hairline: rgba(255, 255, 255, 0.09);
+    }
     body {
-      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       font-feature-settings: "tnum" 1, "ss01" 1;
       background-color: var(--canvas);
       background-image:
-        radial-gradient(ellipse 68% 36% at 50% -12%, rgba(37, 99, 235, 0.09), transparent 65%),
-        radial-gradient(ellipse 42% 30% at 92% 4%, rgba(16, 185, 129, 0.055), transparent 60%);
+        radial-gradient(ellipse 72% 40% at 50% -14%, rgba(37, 99, 235, 0.075), transparent 62%),
+        radial-gradient(ellipse 46% 32% at 95% 4%, rgba(16, 185, 129, 0.045), transparent 58%);
       background-attachment: fixed;
       color: #0F172A;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.014em;
+      line-height: 1.5;
+      padding-top: var(--top-offset);
     }
     html.dark body {
       color: #F1F5F9;
       background-image:
-        radial-gradient(ellipse 68% 36% at 50% -12%, rgba(37, 99, 235, 0.14), transparent 65%),
-        radial-gradient(ellipse 42% 30% at 92% 4%, rgba(16, 185, 129, 0.07), transparent 60%);
+        radial-gradient(ellipse 72% 40% at 50% -14%, rgba(37, 99, 235, 0.14), transparent 62%),
+        radial-gradient(ellipse 46% 32% at 95% 4%, rgba(16, 185, 129, 0.065), transparent 58%);
     }
+
+    /* Electron Desktop Drag Bar (36px) — strictly offsets sticky header + subnav */
+    body.is-desktop { --top-offset: 36px; }
     body.is-desktop .desktop-drag-bar { display: flex; }
-    body.is-desktop header.glass-header { top: 36px; }
     .desktop-drag-bar {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0;
       height: 36px;
-      z-index: 60;
+      z-index: 50;
       -webkit-app-region: drag;
-      background: rgba(245, 247, 251, 0.92);
+      background: rgba(243, 245, 250, 0.94);
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--hairline);
       align-items: center;
-      padding: 0 140px 0 14px;
+      padding: 0 148px 0 16px;
       font-size: 11.5px;
       font-weight: 700;
       color: #475569;
     }
     html.dark .desktop-drag-bar {
-      background: rgba(11, 13, 20, 0.92);
+      background: rgba(10, 13, 20, 0.94);
       color: #94A3B8;
     }
-    .num { font-variant-numeric: tabular-nums; }
-    button:active { transform: scale(0.985); }
 
     .glass-header {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: saturate(190%) blur(24px);
-      -webkit-backdrop-filter: saturate(190%) blur(24px);
+      position: sticky;
+      top: var(--top-offset);
+      z-index: 40;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--hairline);
     }
-    html.dark .glass-header { background: rgba(15, 18, 28, 0.82); }
+    html.dark .glass-header { background: rgba(14, 19, 30, 0.88); }
+
+    .subnav-bar {
+      position: sticky;
+      top: calc(var(--top-offset) + 64px);
+      z-index: 30;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    html.dark .subnav-bar { background: rgba(12, 16, 26, 0.92); }
+
+    .num { font-variant-numeric: tabular-nums; }
+    button:active:not(:disabled) { transform: scale(0.985); }
 
     .surface-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.97);
       border: 1px solid var(--hairline);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -16px rgba(15, 23, 42, 0.09);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -18px rgba(15, 23, 42, 0.11);
     }
     html.dark .surface-card {
-      background: rgba(20, 24, 36, 0.92);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -16px rgba(0, 0, 0, 0.55);
+      background: rgba(18, 23, 36, 0.95);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -18px rgba(0, 0, 0, 0.55);
     }
 
     .bento-kpi {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.97);
       border: 1px solid var(--hairline);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -14px rgba(15, 23, 42, 0.08);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 22px -16px rgba(15, 23, 42, 0.1);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .bento-kpi:hover {
       transform: translateY(-2px);
-      border-color: rgba(37, 99, 235, 0.24);
-      box-shadow: 0 14px 32px -14px rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 12px 28px -14px rgba(37, 99, 235, 0.16);
     }
-    html.dark .bento-kpi { background: rgba(20, 24, 36, 0.92); }
-    html.dark .bento-kpi:hover { border-color: rgba(96, 165, 250, 0.35); }
+    html.dark .bento-kpi { background: rgba(18, 23, 36, 0.95); }
+    html.dark .bento-kpi:hover { border-color: rgba(96, 165, 250, 0.38); }
+
+    .nav-tab {
+      position: relative;
+      height: 50px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      color: #64748B;
+      transition: color 0.16s ease;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: #0F172A; }
+    html.dark .nav-tab { color: #94A3B8; }
+    html.dark .nav-tab:hover { color: #F1F5F9; }
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      left: 10px; right: 10px; bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: transparent;
+      transition: background 0.18s ease;
+    }
+    .nav-tab.nav-tab-active { color: #1D4ED8; }
+    html.dark .nav-tab.nav-tab-active { color: #60A5FA; }
+    .nav-tab.nav-tab-active::after { background: #2563EB; }
+    html.dark .nav-tab.nav-tab-active::after { background: #60A5FA; }
 
     .seg-track {
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(15, 23, 42, 0.055);
       padding: 3px;
       border-radius: 9999px;
     }
@@ -124,47 +182,43 @@
       background: #FFFFFF;
       color: #0F172A;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
     html.dark .seg-active { background: #1E293B; color: #FFFFFF; }
     .seg-inactive { color: #64748B; font-weight: 500; }
     .seg-inactive:hover { color: #0F172A; }
     html.dark .seg-inactive:hover { color: #E2E8F0; }
 
-    .nav-tab {
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      border: 1px solid var(--hairline);
-    }
-    .nav-tab-active {
-      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-      color: #FFFFFF;
-      border-color: transparent;
-      box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.42);
-    }
-    html.dark .nav-tab-active {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-      box-shadow: 0 8px 22px -8px rgba(37, 99, 235, 0.55);
-    }
-    .nav-tab-inactive {
-      background: rgba(255, 255, 255, 0.85);
-      color: #475569;
-    }
-    html.dark .nav-tab-inactive { background: rgba(255, 255, 255, 0.04); color: #94A3B8; }
-    .nav-tab-inactive:hover { color: #0F172A; border-color: rgba(37, 99, 235, 0.28); }
-    html.dark .nav-tab-inactive:hover { color: #F1F5F9; border-color: rgba(96, 165, 250, 0.32); }
-
     .dv-input {
       background: #FFFFFF;
-      border: 1px solid rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.13);
       color: #0F172A;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .dv-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-    html.dark .dv-input { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); color: #F1F5F9; }
-    html.dark .dv-input:focus { border-color: #60A5FA; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18); }
+    .dv-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13); }
+    html.dark .dv-input { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.13); color: #F1F5F9; }
+    html.dark .dv-input:focus { border-color: #60A5FA; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
 
-    .cal-day { min-height: 102px; transition: background 0.15s ease, border-color 0.15s ease; }
+    /* Crisp iOS-style toggle switch */
+    .dv-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+    .dv-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .dv-switch-track {
+      width: 38px; height: 22px; border-radius: 999px;
+      background: #CBD5E1; transition: background 0.18s ease;
+      position: relative; flex-shrink: 0;
+    }
+    html.dark .dv-switch-track { background: #334155; }
+    .dv-switch-track::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 999px;
+      background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s cubic-bezier(.22,1,.36,1);
+    }
+    .dv-switch input:checked + .dv-switch-track { background: #2563EB; }
+    .dv-switch input:checked + .dv-switch-track::after { transform: translateX(16px); }
+
+    .cal-day { min-height: 102px; transition: background 0.15s ease; }
     @media (max-width: 640px) { .cal-day { min-height: 74px; } }
     .cal-day:hover { background: rgba(37, 99, 235, 0.045); }
     html.dark .cal-day:hover { background: rgba(96, 165, 250, 0.08); }
@@ -173,29 +227,31 @@
     .scroll-thin::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); border-radius: 999px; }
     .toast-enter { animation: toastIn 0.22s cubic-bezier(.22,1,.36,1); }
     @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Electron desktop drag bar -->
+  <!-- Electron Desktop Custom Title Bar (36px) -->
   <div class="desktop-drag-bar">
-    <span class="inline-flex items-center gap-1.5">
+    <span class="inline-flex items-center gap-2">
       <span class="w-2 h-2 rounded-full bg-revi-500"></span>
       <span>DV REVI · 업체별 네이버 검색광고 성과 대시보드</span>
     </span>
   </div>
 
-  <!-- Top Header -->
-  <header class="glass-header sticky top-0 z-40">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- Primary Header (64px) -->
+  <header class="glass-header">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-revi-500 to-revi-700 text-white flex flex-col items-center justify-center shadow-md shadow-blue-600/25 flex-shrink-0 leading-none">
           <span class="text-[11px] font-black tracking-tight">DV</span>
-          <span class="text-[7.5px] font-bold opacity-90 mt-0.5">REVI</span>
+          <span class="text-[7px] font-bold opacity-90 mt-0.5 tracking-wider">REVI</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">DV REVI 성과 센터</h1>
-            <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200/70 dark:border-amber-400/20">
+            <h1 class="text-[15px] sm:text-base font-extrabold tracking-tight truncate">DV REVI 성과 센터</h1>
+            <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200/70 dark:border-amber-400/20">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               <span>샘플 데이터</span>
             </span>
@@ -205,16 +261,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        <button id="btnSyncNow" type="button" title="시트 새로고침" class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white/90 dark:bg-white/5 border border-ink-200/70 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
+        <button id="btnSyncNow" type="button" title="시트 새로고침" class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">새로고침</span>
         </button>
-        <button id="btnOpenBriefing" type="button" title="아침 이슈 알림" class="relative h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white/90 dark:bg-white/5 border border-ink-200/70 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
+        <button id="btnOpenBriefing" type="button" title="알림 센터" class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
           <i data-lucide="bell" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">알림</span>
           <span id="unreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold items-center justify-center">0</span>
         </button>
-        <button id="btnToggleDark" type="button" title="다크 모드 전환" class="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-white/90 dark:bg-white/5 border border-ink-200/70 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
+        <button id="btnToggleDark" type="button" title="다크 모드 전환" class="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-white dark:bg-white/5 border border-ink-200/80 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 transition cursor-pointer">
           <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
         </button>
@@ -226,36 +282,52 @@
     </div>
   </header>
 
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5 pb-16 space-y-5">
-    <!-- Navigation Tabs + Client Pills -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <nav class="flex flex-wrap items-center gap-2" aria-label="주요 메뉴">
-        <button data-tab="briefing" type="button" class="nav-tab nav-tab-active h-10 px-4 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer">
+  <!-- Dedicated Sticky Navigation Bar (50px) — Clean Tabs + Right Client Selector -->
+  <div class="subnav-bar">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px" aria-label="주요 메뉴">
+        <button data-tab="briefing" type="button" class="nav-tab nav-tab-active">
           <i data-lucide="sunrise" class="w-4 h-4"></i>
           <span>아침 브리핑</span>
-          <span id="navIssueBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0</span>
+          <span id="navIssueBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-rose-500 text-white items-center justify-center">0</span>
         </button>
-        <button data-tab="overview" type="button" class="nav-tab nav-tab-inactive h-10 px-4 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer">
+        <button data-tab="overview" type="button" class="nav-tab">
           <i data-lucide="layout-grid" class="w-4 h-4"></i>
           <span>전체 업체 비교</span>
         </button>
-        <button data-tab="detail" type="button" class="nav-tab nav-tab-inactive h-10 px-4 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer">
-          <i data-lucide="building-2" class="w-4 h-4"></i>
+        <button data-tab="detail" type="button" class="nav-tab">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>업체별 상세</span>
         </button>
-        <button data-tab="calendar" type="button" class="nav-tab nav-tab-inactive h-10 px-4 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer">
+        <button data-tab="clients" type="button" class="nav-tab">
+          <i data-lucide="building-2" class="w-4 h-4"></i>
+          <span>업체 선택 · 관리</span>
+          <span id="navClientsCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300 num">0</span>
+        </button>
+        <button data-tab="calendar" type="button" class="nav-tab">
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
           <span>캘린더</span>
-          <span id="navTodayEventBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-revi-500 text-white">0</span>
+          <span id="navTodayEventBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-revi-500 text-white items-center justify-center">0</span>
         </button>
       </nav>
 
-      <!-- Client Switcher -->
-      <div id="clientBar" class="flex items-center gap-1.5 overflow-x-auto scroll-thin pb-1 lg:pb-0"></div>
+      <!-- Clean Right-side Client Switcher -->
+      <div class="hidden sm:flex items-center gap-2 flex-shrink-0 py-1.5">
+        <span class="text-[11px] font-bold text-ink-400">보기 업체</span>
+        <select id="clientQuickSelect" aria-label="업체 선택" class="dv-input h-8 px-3 pr-7 rounded-xl text-xs font-bold cursor-pointer max-w-[200px]"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-5">
+    <!-- Mobile Client Switcher -->
+    <div class="sm:hidden">
+      <select id="clientQuickSelectMobile" aria-label="모바일 업체 선택" class="dv-input w-full h-10 px-3.5 rounded-2xl text-xs font-bold"></select>
     </div>
 
     <!-- Period Toolbar (Overview & Detail) -->
-    <section id="periodToolbar" class="hidden surface-card rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <section id="periodToolbar" class="hidden surface-card rounded-2xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-bold text-ink-500 dark:text-zinc-400 mr-1">조회 기간</span>
         <div class="seg-track inline-flex items-center gap-0.5">
@@ -264,94 +336,112 @@
           <button data-preset="30" type="button" class="preset-btn seg-inactive px-3 py-1 rounded-full text-xs cursor-pointer">30일</button>
           <button data-preset="all" type="button" class="preset-btn seg-inactive px-3 py-1 rounded-full text-xs cursor-pointer">전체</button>
         </div>
-        <div class="flex items-center gap-1.5 ml-1">
+        <div class="flex items-center gap-1.5">
           <input id="inputStartB" type="date" class="dv-input h-8 px-2.5 rounded-xl text-xs num" />
           <span class="text-xs text-ink-400">~</span>
           <input id="inputEndB" type="date" class="dv-input h-8 px-2.5 rounded-xl text-xs num" />
-          <button id="btnApplyDates" type="button" class="h-8 px-3 rounded-xl text-xs font-bold bg-ink-900 dark:bg-revi-500 text-white hover:opacity-90 cursor-pointer">적용</button>
+          <button id="btnApplyDates" type="button" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-ink-900 dark:bg-revi-500 text-white hover:opacity-90 cursor-pointer">적용</button>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-xs">
         <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-ink-700 dark:text-zinc-300">
           <input id="chkCompare" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
-          <span>이전 기간 비교</span>
+          <span>이전 동일기간 비교</span>
         </label>
-        <span id="compareLabel" class="text-[11px] text-ink-500 dark:text-zinc-400 num"></span>
+        <span id="compareLabel" class="text-[11px] font-medium text-ink-500 dark:text-zinc-400 num px-2.5 py-1 rounded-lg bg-ink-50 dark:bg-white/5"></span>
       </div>
     </section>
 
-    <!-- ============ TAB: MORNING BRIEFING ============ -->
+    <!-- Outdated Apps Script Banner (shown globally when connected but missing configClients) -->
+    <div id="globalOutdatedBanner" class="hidden rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-500/12 border border-amber-200 dark:border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
+      <div class="flex items-start sm:items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0 text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-0"></i>
+        <span><b>Apps Script 새 버전 배포가 필요합니다.</b> 최신 <code>Code.gs</code>를 배포해야 <code>_설정</code>에 자동 발견된 업체들이 <b>[업체 선택 · 관리]</b> 탭에 모두 나타납니다.</span>
+      </div>
+      <button id="btnOpenGasFromBanner" type="button" class="h-7 px-3 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 text-white flex-shrink-0 self-start sm:self-center cursor-pointer">코드 복사하러 가기</button>
+    </div>
+
+    <!-- ============ TAB 1: MORNING BRIEFING ============ -->
     <section id="view-briefing" class="space-y-5">
       <!-- Briefing Hero -->
-      <div class="surface-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
-        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-revi-500/10 blur-3xl pointer-events-none"></div>
-        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 text-[11px] font-bold">
+      <div class="surface-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-revi-500/8 blur-3xl pointer-events-none"></div>
+        <div class="relative flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 text-[11px] font-bold border border-revi-200/70 dark:border-revi-400/20">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span id="briefingDateLabel">오늘의 아침 이슈 브리핑</span>
             </div>
             <h2 id="briefingHeadline" class="text-xl sm:text-2xl font-extrabold tracking-tight">이슈를 분석하고 있습니다...</h2>
-            <p id="briefingSubline" class="text-xs sm:text-sm text-ink-500 dark:text-zinc-400">전일 데이터 기준 목표 ROAS 미달, 비용 급증, 무전환 캠페인 및 데이터 미갱신 여부를 자동 점검합니다.</p>
+            <p id="briefingSubline" class="text-xs sm:text-[13px] text-ink-500 dark:text-zinc-400">전일 데이터 기준 목표 ROAS 미달, ROAS 급락, 비용 급증, 일예산 초과, 무전환 캠페인 및 데이터 미갱신 여부를 자동 점검합니다.</p>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-shrink-0">
-            <div class="rounded-2xl px-4 py-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200/70 dark:border-rose-400/20 text-center min-w-[84px]">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
+            <button type="button" data-bf-filter="critical" class="bf-stat-btn rounded-2xl px-5 py-3.5 bg-rose-50/90 dark:bg-rose-500/12 border border-rose-200/80 dark:border-rose-400/20 text-left hover:shadow-md transition cursor-pointer min-w-[96px]">
               <div class="text-[11px] font-bold text-rose-600 dark:text-rose-300">긴급</div>
               <div id="bfCritCount" class="text-2xl font-black text-rose-600 dark:text-rose-300 num mt-0.5">0</div>
-            </div>
-            <div class="rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-500/15 border border-amber-200/70 dark:border-amber-400/20 text-center min-w-[84px]">
+            </button>
+            <button type="button" data-bf-filter="warning" class="bf-stat-btn rounded-2xl px-5 py-3.5 bg-amber-50/90 dark:bg-amber-500/12 border border-amber-200/80 dark:border-amber-400/20 text-left hover:shadow-md transition cursor-pointer min-w-[96px]">
               <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300">주의</div>
               <div id="bfWarnCount" class="text-2xl font-black text-amber-700 dark:text-amber-300 num mt-0.5">0</div>
-            </div>
-            <div class="rounded-2xl px-4 py-3 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-400/20 text-center min-w-[84px]">
+            </button>
+            <button type="button" data-bf-filter="good" class="bf-stat-btn rounded-2xl px-5 py-3.5 bg-emerald-50/90 dark:bg-emerald-500/12 border border-emerald-200/80 dark:border-emerald-400/20 text-left hover:shadow-md transition cursor-pointer min-w-[96px]">
               <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">양호</div>
               <div id="bfGoodCount" class="text-2xl font-black text-emerald-700 dark:text-emerald-300 num mt-0.5">0</div>
-            </div>
-            <div class="rounded-2xl px-4 py-3 bg-blue-50 dark:bg-blue-500/15 border border-blue-200/70 dark:border-blue-400/20 text-center min-w-[84px]">
+            </button>
+            <button type="button" id="btnBfJumpCal" class="rounded-2xl px-5 py-3.5 bg-blue-50/90 dark:bg-blue-500/12 border border-blue-200/80 dark:border-blue-400/20 text-left hover:shadow-md transition cursor-pointer min-w-[96px]">
               <div class="text-[11px] font-bold text-blue-700 dark:text-blue-300">오늘 일정</div>
               <div id="bfTodayEventCount" class="text-2xl font-black text-blue-700 dark:text-blue-300 num mt-0.5">0</div>
-            </div>
+            </button>
           </div>
         </div>
 
         <!-- Morning Alert Controls -->
-        <div class="relative mt-5 pt-4 border-t border-ink-200/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="relative mt-6 pt-4 border-t border-ink-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3 text-xs">
-            <label class="inline-flex items-center gap-2 font-bold text-ink-700 dark:text-zinc-200 cursor-pointer">
-              <input id="chkMorningEnabled" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
-              <span>매일 아침 자동 알림</span>
+            <label class="dv-switch gap-2">
+              <input id="chkMorningEnabled" type="checkbox" />
+              <span class="dv-switch-track"></span>
+              <span class="font-bold text-ink-800 dark:text-zinc-200">매일 아침 자동 알림</span>
             </label>
-            <div class="inline-flex items-center gap-1.5">
-              <span class="text-ink-500 dark:text-zinc-400">알림 시각</span>
+            <div class="inline-flex items-center gap-1.5 pl-2 border-l border-ink-200 dark:border-white/10">
+              <span class="text-ink-500 dark:text-zinc-400 font-medium">알림 시각</span>
               <input id="inputMorningTime" type="time" value="09:00" class="dv-input h-8 px-2.5 rounded-xl text-xs font-bold num" />
             </div>
             <span id="morningNextHint" class="text-[11px] text-ink-500 dark:text-zinc-400"></span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnRequestNotifPerm" type="button" class="h-8 px-3 rounded-xl text-xs font-semibold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 text-ink-700 dark:text-zinc-200 cursor-pointer">브라우저 알림 허용</button>
-            <button id="btnTestMorningPopup" type="button" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white cursor-pointer inline-flex items-center gap-1.5">
+            <button id="btnTestMorningPopup" type="button" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white shadow-sm shadow-blue-600/20 cursor-pointer inline-flex items-center gap-1.5">
               <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-              <span>지금 브리핑 알림 테스트</span>
+              <span>브리핑 알림 테스트</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Briefing Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
         <!-- Live Issues -->
-        <div class="lg:col-span-2 surface-card rounded-3xl p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+        <div class="lg:col-span-2 surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm sm:text-base font-extrabold">자동 감지 이슈 리스트</h3>
-              <p class="text-[11px] text-ink-500 dark:text-zinc-400">업체 항목을 클릭하면 해당 업체 상세 성과로 바로 이동합니다.</p>
+              <h3 class="text-base font-extrabold">자동 감지 이슈 리스트</h3>
+              <p class="text-[11.5px] text-ink-500 dark:text-zinc-400">카드를 클릭하면 해당 업체의 캠페인·광고그룹 상세 성과로 바로 이동합니다.</p>
             </div>
-            <span id="issueBasisDate" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300 num"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg-track inline-flex items-center gap-0.5">
+                <button data-if="all" type="button" class="issue-filter-btn seg-active px-2.5 py-1 rounded-full text-[11px] cursor-pointer">전체</button>
+                <button data-if="critical" type="button" class="issue-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">긴급</button>
+                <button data-if="warning" type="button" class="issue-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">주의</button>
+                <button data-if="good" type="button" class="issue-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">양호</button>
+              </div>
+              <span id="issueBasisDate" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300 num"></span>
+            </div>
           </div>
           <div id="liveIssuesList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Today's Schedule + Alert History -->
+        <!-- Side Column -->
         <div class="space-y-5">
           <div class="surface-card rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -366,24 +456,22 @@
               <h3 class="text-sm font-extrabold">최근 알림 로그</h3>
               <button id="btnAckAllAlerts" type="button" class="text-[11px] font-bold text-ink-500 hover:text-revi-600 cursor-pointer">모두 읽음</button>
             </div>
-            <div id="alertHistoryList" class="space-y-2 max-h-[300px] overflow-y-auto scroll-thin pr-1"></div>
+            <div id="alertHistoryList" class="space-y-2 max-h-[340px] overflow-y-auto scroll-thin pr-1"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ TAB: OVERVIEW ============ -->
+    <!-- ============ TAB 2: OVERVIEW ============ -->
     <section id="view-overview" class="hidden space-y-5">
-      <!-- KPI Grid -->
       <div id="overviewKpis" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 surface-card rounded-3xl p-5 flex flex-col">
+        <div class="lg:col-span-2 surface-card rounded-3xl p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="text-sm sm:text-base font-extrabold">전체 업체 일별 추이</h3>
-              <p class="text-[11px] text-ink-500 dark:text-zinc-400">총 광고비·전환 매출액·ROAS 흐름</p>
+              <p class="text-[11px] text-ink-500 dark:text-zinc-400">조회 기간 내 총비용·전환매출액·ROAS 흐름</p>
             </div>
             <div class="seg-track inline-flex items-center gap-0.5">
               <button data-om="rev_cost" type="button" class="ov-metric-btn seg-active px-2.5 py-1 rounded-full text-[11px] cursor-pointer">매출·비용</button>
@@ -391,37 +479,36 @@
               <button data-om="conv" type="button" class="ov-metric-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">전환수</button>
             </div>
           </div>
-          <div class="relative h-[280px] w-full"><canvas id="chartOverviewTrend"></canvas></div>
+          <div class="relative h-[290px] w-full"><canvas id="chartOverviewTrend"></canvas></div>
         </div>
 
-        <div class="surface-card rounded-3xl p-5 flex flex-col">
+        <div class="surface-card rounded-3xl p-5 sm:p-6">
           <div class="mb-4">
             <h3 class="text-sm sm:text-base font-extrabold">업체별 ROAS vs 목표</h3>
-            <p class="text-[11px] text-ink-500 dark:text-zinc-400">조회 기간 실제 ROAS와 목표치 비교</p>
+            <p class="text-[11px] text-ink-500 dark:text-zinc-400">실제 ROAS와 목표치 달성 현황</p>
           </div>
-          <div class="relative h-[280px] w-full"><canvas id="chartClientRoas"></canvas></div>
+          <div class="relative h-[290px] w-full"><canvas id="chartClientRoas"></canvas></div>
         </div>
       </div>
 
-      <!-- Client Ranking Table -->
       <div class="surface-card rounded-3xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-ink-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-5 sm:px-6 py-4 border-b border-ink-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">업체별 성과 비교표</h3>
-            <p class="text-[11px] text-ink-500 dark:text-zinc-400">행을 클릭하면 해당 업체의 캠페인·광고그룹 상세 분석 화면으로 이동합니다.</p>
+            <p class="text-[11px] text-ink-500 dark:text-zinc-400">행을 클릭하면 캠페인·광고그룹 상세 분석 화면으로 이동합니다.</p>
           </div>
           <span id="overviewCountLabel" class="text-xs font-bold text-ink-500 dark:text-zinc-400"></span>
         </div>
         <div class="overflow-x-auto scroll-thin">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-ink-50/90 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
+            <thead class="bg-ink-50 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
               <tr>
                 <th class="px-5 py-3 font-bold">업체명</th>
                 <th class="px-3 py-3 font-bold">상태</th>
                 <th class="px-3 py-3 font-bold text-right">총비용</th>
                 <th class="px-3 py-3 font-bold text-right">전환매출액</th>
                 <th class="px-3 py-3 font-bold text-right">ROAS</th>
-                <th class="px-3 py-3 font-bold text-right">목표 대비</th>
+                <th class="px-3 py-3 font-bold">목표 달성</th>
                 <th class="px-3 py-3 font-bold text-right">전환수</th>
                 <th class="px-3 py-3 font-bold text-right">클릭수</th>
                 <th class="px-3 py-3 font-bold text-right">CTR</th>
@@ -435,17 +522,13 @@
       </div>
     </section>
 
-    <!-- ============ TAB: CLIENT DETAIL ============ -->
+    <!-- ============ TAB 3: CLIENT DETAIL ============ -->
     <section id="view-detail" class="hidden space-y-5">
-      <!-- Client Banner -->
-      <div id="detailClientBanner" class="surface-card rounded-3xl p-5"></div>
-
-      <!-- KPI Grid -->
+      <div id="detailClientBanner" class="surface-card rounded-3xl p-5 sm:p-6"></div>
       <div id="detailKpis" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 surface-card rounded-3xl p-5">
+        <div class="lg:col-span-2 surface-card rounded-3xl p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="text-sm sm:text-base font-extrabold">일별 성과 추이</h3>
@@ -456,21 +539,20 @@
               <button data-dm="roas" type="button" class="dt-metric-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">ROAS</button>
             </div>
           </div>
-          <div class="relative h-[265px] w-full"><canvas id="chartDetailTrend"></canvas></div>
+          <div class="relative h-[270px] w-full"><canvas id="chartDetailTrend"></canvas></div>
         </div>
 
-        <div class="surface-card rounded-3xl p-5">
+        <div class="surface-card rounded-3xl p-5 sm:p-6">
           <div class="mb-4">
             <h3 class="text-sm sm:text-base font-extrabold">캠페인 유형 비중</h3>
             <p class="text-[11px] text-ink-500 dark:text-zinc-400">비용 기준 매체 구성 (파워링크·쇼핑검색 등)</p>
           </div>
-          <div class="relative h-[265px] w-full"><canvas id="chartDetailType"></canvas></div>
+          <div class="relative h-[270px] w-full"><canvas id="chartDetailType"></canvas></div>
         </div>
       </div>
 
-      <!-- Campaigns / Groups Table -->
       <div class="surface-card rounded-3xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-ink-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="px-5 sm:px-6 py-4 border-b border-ink-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="seg-track inline-flex items-center gap-0.5">
               <button data-level="campaign" type="button" class="level-btn seg-active px-3 py-1 rounded-full text-xs cursor-pointer">캠페인별</button>
@@ -480,12 +562,12 @@
           </div>
           <div class="relative">
             <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
-            <input id="inputDetailSearch" type="text" placeholder="캠페인·광고그룹 검색..." class="dv-input h-8 pl-8 pr-3 rounded-xl text-xs w-full sm:w-56" />
+            <input id="inputDetailSearch" type="text" placeholder="캠페인·광고그룹 검색..." class="dv-input h-8 pl-8 pr-3 rounded-xl text-xs w-full sm:w-60" />
           </div>
         </div>
         <div class="overflow-x-auto scroll-thin">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-ink-50/90 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
+            <thead class="bg-ink-50 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
               <tr>
                 <th class="px-5 py-3 font-bold">유형</th>
                 <th class="px-3 py-3 font-bold">이름</th>
@@ -505,15 +587,85 @@
       </div>
     </section>
 
-    <!-- ============ TAB: CALENDAR ============ -->
+    <!-- ============ TAB 4: CLIENT SELECTION & MANAGEMENT (NEW TOP-LEVEL TAB!) ============ -->
+    <section id="view-clients" class="hidden space-y-5">
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">업체 선택 · 자동수집 관리</h2>
+              <span id="cfgSelectedCount" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 border border-revi-200/70 dark:border-revi-400/20 num">0 / 0</span>
+            </div>
+            <p class="text-xs text-ink-500 dark:text-zinc-400"><code>자동수집</code> 스위치를 켠 업체만 매일 아침 네이버 검색광고 데이터를 자동 수집하고 대시보드에 표시합니다. 변경 후 오른쪽 <b>[변경사항 저장]</b>을 눌러 주세요.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <a href="https://docs.google.com/spreadsheets/d/1-U3s2YgSANLccnyXG3TcVxRcgcXJEH60iTACPy6-VuI/edit" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>시트 열기</span>
+            </a>
+            <a href="https://github.com/revisince99/dv_revi/actions/workflows/sync-naver-ads.yml" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-revi-500"></i>
+              <span>수집 실행(Actions)</span>
+            </a>
+            <button id="btnSaveClientConfigs" type="button" class="h-9 px-4 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white shadow-sm shadow-blue-600/20 inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>변경사항 저장</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="pt-3 border-t border-ink-200/60 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
+              <input id="inputCfgSearch" type="text" placeholder="업체명·탭명·담당자 검색..." class="dv-input w-full h-9 pl-8 pr-3 rounded-xl text-xs" />
+            </div>
+            <div class="seg-track inline-flex items-center gap-0.5">
+              <button data-cf-filter="all" type="button" class="cfg-filter-btn seg-active px-2.5 py-1 rounded-full text-[11px] cursor-pointer">전체</button>
+              <button data-cf-filter="on" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">자동수집 ON</button>
+              <button data-cf-filter="off" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">OFF</button>
+              <button data-cf-filter="pending" type="button" class="cfg-filter-btn seg-inactive px-2.5 py-1 rounded-full text-[11px] cursor-pointer">수집 대기</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnCfgSelectAll" type="button" class="h-8 px-3 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 hover:text-revi-600 cursor-pointer">표시 항목 전체 ON</button>
+            <button id="btnCfgClearAll" type="button" class="h-8 px-3 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-rose-400 hover:text-rose-600 cursor-pointer">표시 항목 전체 OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Management Table -->
+      <div class="surface-card rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-ink-50 dark:bg-white/[0.03] text-ink-500 dark:text-zinc-400 border-b border-ink-200/70 dark:border-white/10">
+              <tr>
+                <th class="px-5 py-3.5 font-bold">자동수집</th>
+                <th class="px-3 py-3.5 font-bold min-w-[200px]">업체명 / 시트 탭</th>
+                <th class="px-3 py-3.5 font-bold">Customer ID</th>
+                <th class="px-3 py-3.5 font-bold">데이터 상태</th>
+                <th class="px-3 py-3.5 font-bold">목표 ROAS(%)</th>
+                <th class="px-3 py-3.5 font-bold">일예산(원)</th>
+                <th class="px-3 py-3.5 font-bold">담당자</th>
+                <th class="px-3 py-3.5 font-bold">운영 상태</th>
+                <th class="px-5 py-3.5 font-bold text-right">보기</th>
+              </tr>
+            </thead>
+            <tbody id="clientConfigEditor" class="divide-y divide-ink-100 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 5: CALENDAR ============ -->
     <section id="view-calendar" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Monthly Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
         <div class="lg:col-span-2 surface-card rounded-3xl overflow-hidden">
           <div class="px-5 py-4 border-b border-ink-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <button id="btnCalPrev" type="button" class="w-8 h-8 rounded-xl border border-ink-200 dark:border-white/10 inline-flex items-center justify-center hover:bg-ink-100 dark:hover:bg-white/10 cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-              <h2 id="calMonthTitle" class="text-base font-extrabold num min-w-[110px] text-center">2026년 12월</h2>
+              <h2 id="calMonthTitle" class="text-base font-extrabold num min-w-[116px] text-center">2026년 12월</h2>
               <button id="btnCalNext" type="button" class="w-8 h-8 rounded-xl border border-ink-200 dark:border-white/10 inline-flex items-center justify-center hover:bg-ink-100 dark:hover:bg-white/10 cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
               <button id="btnCalToday" type="button" class="ml-1 h-8 px-2.5 rounded-xl text-xs font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 cursor-pointer">오늘</button>
             </div>
@@ -538,7 +690,6 @@
           <div id="calGrid" class="grid grid-cols-7"></div>
         </div>
 
-        <!-- Selected Day & Upcoming -->
         <div class="space-y-5">
           <div class="surface-card rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -553,7 +704,7 @@
 
           <div class="surface-card rounded-3xl p-5 space-y-3">
             <h3 class="text-sm font-extrabold">미완료 예정 일정</h3>
-            <div id="calUpcomingEvents" class="space-y-2 max-h-[340px] overflow-y-auto scroll-thin pr-1"></div>
+            <div id="calUpcomingEvents" class="space-y-2 max-h-[360px] overflow-y-auto scroll-thin pr-1"></div>
           </div>
         </div>
       </div>
@@ -561,32 +712,30 @@
   </main>
 
   <!-- ============ SETTINGS MODAL ============ -->
-  <div id="modalSettings" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#141824]">
+  <div id="modalSettings" class="hidden fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-[#121724]">
       <div class="px-6 py-4 border-b border-ink-200/70 dark:border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold">구글 시트 연동 · 알림 설정</h2>
-          <p class="text-[11px] text-ink-500 dark:text-zinc-400">Apps Script 웹 앱 URL 연결, 업체별 목표 ROAS, 매일 아침 알림 설정</p>
+          <p class="text-[11px] text-ink-500 dark:text-zinc-400">Apps Script 웹 앱 URL 연결, 이슈 감지 임계치, 최신 Code.gs 복사</p>
         </div>
         <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-full hover:bg-ink-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <div class="px-6 pt-3 border-b border-ink-200/70 dark:border-white/10 flex items-center gap-4 text-xs font-bold">
+      <div class="px-6 pt-3 border-b border-ink-200/70 dark:border-white/10 flex items-center gap-5 text-xs font-bold">
         <button data-stab="sheet" type="button" class="stab-btn pb-2.5 border-b-2 border-revi-500 text-revi-600 dark:text-revi-400 cursor-pointer">시트 연동</button>
         <button data-stab="alerts" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">알림 기준</button>
-        <button data-stab="clients" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">업체 선택 · 목표</button>
         <button data-stab="gas" type="button" class="stab-btn pb-2.5 border-b-2 border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white cursor-pointer">Apps Script 코드</button>
       </div>
 
       <div class="p-6 overflow-y-auto scroll-thin space-y-5 flex-1">
-        <!-- Sheet tab -->
         <div id="stab-sheet" class="space-y-4">
           <div class="rounded-2xl p-4 bg-revi-50/80 dark:bg-revi-500/10 border border-revi-200/70 dark:border-revi-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-xs">
               <div class="font-extrabold text-revi-700 dark:text-revi-300">DV REVI 전용 구글 스프레드시트</div>
-              <div class="text-ink-600 dark:text-zinc-300 mt-0.5">_설정 · _캘린더 · _알림로그 · 업체별 탭 구조가 준비되어 있습니다.</div>
+              <div class="text-ink-600 dark:text-zinc-300 mt-0.5">_설정 · _캘린더 · _알림로그 · 업체별 탭 구조</div>
             </div>
-            <a id="linkSpreadsheet" href="https://docs.google.com/spreadsheets/d/1-U3s2YgSANLccnyXG3TcVxRcgcXJEH60iTACPy6-VuI/edit" target="_blank" rel="noopener" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white inline-flex items-center gap-1.5 flex-shrink-0 justify-center">
+            <a href="https://docs.google.com/spreadsheets/d/1-U3s2YgSANLccnyXG3TcVxRcgcXJEH60iTACPy6-VuI/edit" target="_blank" rel="noopener" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white inline-flex items-center gap-1.5 flex-shrink-0 justify-center">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               <span>시트 열기</span>
             </a>
@@ -601,18 +750,20 @@
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnSaveSheetUrl" type="button" class="h-9 px-4 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white cursor-pointer">저장 및 연동</button>
             <button id="btnClearSheetUrl" type="button" class="h-9 px-4 rounded-xl text-xs font-bold border border-ink-200 dark:border-white/10 hover:bg-ink-100 dark:hover:bg-white/10 cursor-pointer">연결 해제 (샘플 모드)</button>
+            <a href="https://github.com/revisince99/dv_revi/releases/tag/desktop-latest" target="_blank" rel="noopener" class="ml-auto h-9 px-3.5 rounded-xl text-xs font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Windows 앱 (.exe)</span>
+            </a>
           </div>
 
           <div class="rounded-2xl p-4 bg-ink-50 dark:bg-white/[0.03] text-xs space-y-1.5 text-ink-600 dark:text-zinc-300 leading-relaxed">
-            <div class="font-bold text-ink-900 dark:text-white">빠른 연결 순서</div>
-            <div>1. 위 <b>[시트 열기]</b> 클릭 → 상단 <b>[확장 프로그램] → [Apps Script]</b> 실행</div>
-            <div>2. <b>[Apps Script 코드]</b> 탭에서 코드를 복사해 붙여넣고 저장</div>
-            <div>3. 우측 상단 <b>[배포] → [새 배포] → 웹 앱</b> 선택 (액세스 권한: 모든 사용자)</div>
-            <div>4. 발급된 <code>.../exec</code> URL을 위 입력칸에 넣고 <b>[저장 및 연동]</b> 클릭</div>
+            <div class="font-bold text-ink-900 dark:text-white">Apps Script 업데이트 순서</div>
+            <div>1. <b>[시트 열기]</b> → 상단 <b>[확장 프로그램] → [Apps Script]</b> 실행</div>
+            <div>2. <b>[Apps Script 코드]</b> 탭에서 코드 복사 후 붙여넣고 저장</div>
+            <div>3. 우측 상단 <b>[배포] → [배포 관리] → ✏️ → 버전: 새 버전 → [배포]</b> (URL 유지)</div>
           </div>
         </div>
 
-        <!-- Alerts tab -->
         <div id="stab-alerts" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label class="space-y-1 text-xs">
@@ -637,52 +788,23 @@
           </div>
         </div>
 
-        <!-- Clients config tab -->
-        <div id="stab-clients" class="hidden space-y-3">
-          <div id="cfgOutdatedNotice" class="hidden rounded-2xl p-3.5 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-            <b>⚠️ Apps Script 새 버전 배포가 필요합니다.</b><br />
-            현재 배포된 Apps Script가 구버전이라 <code>_설정</code> 탭에 자동 발견된 업체 목록이 아직 전달되지 않고 있습니다. <b>[Apps Script 코드]</b> 탭의 코드를 붙여넣고 <b>[배포 관리] → ✏️ → 새 버전 → [배포]</b> 후 새로고침해 주세요.
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-[11px] text-ink-500 dark:text-zinc-400"><code>자동수집</code>을 체크한 업체만 매일 아침 네이버 검색광고 데이터를 자동 수집합니다. 저장 시 <code>_설정</code> 탭에 반영됩니다.</p>
-            <span id="cfgSelectedCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-revi-50 dark:bg-revi-500/15 text-revi-700 dark:text-revi-300 num"></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative flex-1 min-w-[180px]">
-              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"></i>
-              <input id="inputCfgSearch" type="text" placeholder="업체명·탭명 검색..." class="dv-input w-full h-8 pl-8 pr-3 rounded-xl text-xs" />
-            </div>
-            <button id="btnCfgSelectAll" type="button" class="h-8 px-2.5 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-revi-400 cursor-pointer">전체 ON</button>
-            <button id="btnCfgClearAll" type="button" class="h-8 px-2.5 rounded-xl text-[11px] font-bold border border-ink-200 dark:border-white/10 hover:border-rose-400 cursor-pointer">전체 OFF</button>
-          </div>
-          <div id="clientConfigEditor" class="space-y-2.5 max-h-[340px] overflow-y-auto scroll-thin pr-1"></div>
-          <div class="pt-2 flex items-center justify-between gap-2">
-            <a href="https://github.com/revisince99/dv_revi/releases/tag/desktop-latest" target="_blank" rel="noopener" class="text-[11px] font-bold text-ink-500 hover:text-revi-600 inline-flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Windows 앱 (.exe) 다운로드</span>
-            </a>
-            <button id="btnSaveClientConfigs" type="button" class="h-9 px-4 rounded-xl text-xs font-bold bg-revi-500 hover:bg-revi-600 text-white cursor-pointer">업체 설정 저장</button>
-          </div>
-        </div>
-
-        <!-- GAS code tab -->
         <div id="stab-gas" class="hidden space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] text-ink-500 dark:text-zinc-400">Google Apps Script 편집기에 그대로 붙여넣어 배포하세요.</p>
-            <button id="btnCopyGas" type="button" class="h-8 px-3 rounded-xl text-xs font-bold bg-ink-900 dark:bg-revi-500 text-white inline-flex items-center gap-1.5 cursor-pointer">
+            <p class="text-[11px] text-ink-500 dark:text-zinc-400">최신 <code>Code.gs</code> 전체 코드입니다. 복사해 Apps Script에 붙여넣고 새 버전 배포하세요.</p>
+            <button id="btnCopyGas" type="button" class="h-8 px-3.5 rounded-xl text-xs font-bold bg-ink-900 dark:bg-revi-500 text-white inline-flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>코드 복사</span>
             </button>
           </div>
-          <pre id="gasCodeBox" class="p-4 rounded-2xl bg-slate-950 text-slate-100 text-[11px] leading-relaxed overflow-auto max-h-[340px] scroll-thin font-mono"></pre>
+          <pre id="gasCodeBox" class="p-4 rounded-2xl bg-slate-950 text-slate-100 text-[11px] leading-relaxed overflow-auto max-h-[360px] scroll-thin font-mono"></pre>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ============ EVENT MODAL ============ -->
-  <div id="modalEvent" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-3xl w-full max-w-md overflow-hidden bg-white dark:bg-[#141824]">
+  <div id="modalEvent" class="hidden fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-3xl w-full max-w-md overflow-hidden bg-white dark:bg-[#121724]">
       <div class="px-6 py-4 border-b border-ink-200/70 dark:border-white/10 flex items-center justify-between">
         <h2 id="eventModalTitle" class="text-base font-extrabold">일정 추가</h2>
         <button id="btnCloseEventModal" type="button" class="w-8 h-8 rounded-full hover:bg-ink-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -741,9 +863,9 @@
 
   <script>
     // ============================================================
-    // 1. CONSTANTS, SAMPLE DATA & EMBEDDED APPS SCRIPT TEMPLATE
+    // 1. CONSTANTS, DEFAULT URL & EMBEDDED APPS SCRIPT TEMPLATE
     // ============================================================
-    const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/1-U3s2YgSANLccnyXG3TcVxRcgcXJEH60iTACPy6-VuI/edit';
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
     const STORAGE_KEYS = {
       sheetUrl: 'dv_revi_sheet_url_v1',
       prefs: 'dv_revi_prefs_v1',
@@ -765,7 +887,6 @@
       '기타':     { bg: 'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300', dot: 'bg-slate-500' }
     };
 
-    // Deterministic sample generator matching the newly created Google Sheet
     function buildSampleData() {
       function makeRand(seed) {
         let s = seed;
@@ -774,11 +895,7 @@
       const rand = makeRand(20261229);
       const end = new Date('2026-12-29T00:00:00');
       const dates = [];
-      for (let i = 20; i >= 0; i--) {
-        const d = new Date(end.getTime() - i * 86400000);
-        dates.push(toIso(d));
-      }
-
+      for (let i = 20; i >= 0; i--) dates.push(toIso(new Date(end.getTime() - i * 86400000)));
       const mkRows = (groups, isB) => {
         const out = [];
         dates.forEach((d, idx) => {
@@ -792,54 +909,40 @@
             let cost = Math.round((costB * f * (0.93 + rand() * 0.14)) / 100) * 100;
             let conv = Math.max(0, Math.round(convB * f * (0.85 + rand() * 0.3)));
             let rev = conv > 0 ? Math.round((conv * (revB / Math.max(1, convB)) * (0.92 + rand() * 0.16)) / 100) * 100 : 0;
-            if (isB && d === '2026-12-29' && camp === '쇼핑_신상품') {
-              cost = Math.round(costB * 1.52 / 100) * 100;
-              clk = Math.round(clkB * 1.28);
-              conv = 3; rev = 185000;
-            }
-            if (isB && d === '2026-12-29' && camp === '논브랜드_유입') {
-              cost = Math.round(costB * 1.38 / 100) * 100;
-              clk = Math.round(clkB * 0.72);
-              conv = 0; rev = 0;
-            }
+            if (isB && d === '2026-12-29' && camp === '쇼핑_신상품') { cost = Math.round(costB * 1.52 / 100) * 100; clk = Math.round(clkB * 1.28); conv = 3; rev = 185000; }
+            if (isB && d === '2026-12-29' && camp === '논브랜드_유입') { cost = Math.round(costB * 1.38 / 100) * 100; clk = Math.round(clkB * 0.72); conv = 0; rev = 0; }
             out.push([d, type, camp, grp, imp, clk, cost, conv, rev]);
           });
         });
         return out;
       };
-
       const rowsA = mkRows([
         ['파워링크', '브랜드_핵심', '브랜드명_PC', 4800, 390, 95000, 14, 720000],
         ['파워링크', '브랜드_핵심', '브랜드명_MO', 9200, 710, 145000, 22, 1120000],
         ['쇼핑검색', '쇼핑_베스트', '주력상품_스마트스토어', 18500, 420, 125000, 11, 560000],
         ['파워링크', '일반_카테고리', '핵심키워드_확장', 11200, 185, 82000, 4, 210000]
       ], false);
-
       const rowsB = mkRows([
         ['쇼핑검색', '쇼핑_신상품', '겨울시즌_프로모션', 24000, 480, 230000, 12, 740000],
         ['파워링크', '브랜드_검색', '자사몰_브랜드', 6200, 440, 110000, 15, 890000],
         ['쇼핑검색', '쇼핑_카탈로그', '가격비교_주력', 16500, 310, 150000, 7, 420000],
         ['파워링크', '논브랜드_유입', '경쟁키워드_테스트', 14800, 210, 115000, 3, 190000]
       ], true);
-
       return {
         clients: [
-          { tabName: '샘플업체A', name: '샘플업체A', targetRoas: 350, dailyBudget: 450000, manager: '민수', status: '활성', alertEnabled: true, memo: '주력 브랜드·쇼핑 안정 운영 중', rowCount: rowsA.length, minDate: dates[0], maxDate: dates[dates.length - 1] },
-          { tabName: '샘플업체B', name: '샘플업체B', targetRoas: 300, dailyBudget: 600000, manager: '서연', status: '활성', alertEnabled: true, memo: '겨울 시즌 프로모션 집중 모니터링 중', rowCount: rowsB.length, minDate: dates[0], maxDate: dates[dates.length - 1] }
+          { tabName: '샘플업체A', name: '샘플업체A', targetRoas: 350, dailyBudget: 450000, manager: '민수', status: '활성', alertEnabled: true, autoSync: false, hasSheet: true, memo: '주력 브랜드·쇼핑 안정 운영 중', rowCount: rowsA.length, minDate: dates[0], maxDate: dates[dates.length - 1] },
+          { tabName: '샘플업체B', name: '샘플업체B', targetRoas: 300, dailyBudget: 600000, manager: '서연', status: '활성', alertEnabled: true, autoSync: false, hasSheet: true, memo: '겨울 시즌 프로모션 집중 모니터링 중', rowCount: rowsB.length, minDate: dates[0], maxDate: dates[dates.length - 1] }
         ],
         rowsByClient: { '샘플업체A': rowsA, '샘플업체B': rowsB },
         dates,
         calendar: [
           { id: 'ev_1', date: toIso(new Date()), client: '전체', title: '오전 업체별 네이버 검색광고 이슈 점검', category: '보고', assignee: '민수', isDone: false, memo: '아침 브리핑 알림 확인 후 이상 업체 입찰 조정' },
           { id: 'ev_2', date: toIso(new Date()), client: '샘플업체B', title: '겨울시즌 프로모션 광고비 급증 원인 확인', category: '이슈', assignee: '서연', isDone: false, memo: '전일 쇼핑_신상품 ROAS 하락 및 비브랜드 무전환 점검' },
-          { id: 'ev_3', date: addDaysIso(toIso(new Date()), 1), client: '샘플업체A', title: '연말 주력 키워드 입찰가 조정', category: '입찰조정', assignee: '민수', isDone: false, memo: '목표 ROAS 350% 이상 유지 체크' },
-          { id: 'ev_4', date: addDaysIso(toIso(new Date()), 3), client: '샘플업체B', title: '신년 소재 교체 및 확장소재 업데이트', category: '소재교체', assignee: '서연', isDone: false, memo: '' },
-          { id: 'ev_5', date: addDaysIso(toIso(new Date()), 6), client: '전체', title: '주간 성과 리포트 공유', category: '보고', assignee: '민수', isDone: false, memo: '업체별 전주 대비 요약 정리' }
+          { id: 'ev_3', date: addDaysIso(toIso(new Date()), 1), client: '샘플업체A', title: '연말 주력 키워드 입찰가 조정', category: '입찰조정', assignee: '민수', isDone: false, memo: '목표 ROAS 350% 이상 유지 체크' }
         ],
         alerts: [
           { id: 'al_1', createdAt: `${toIso(new Date())} 08:30:00`, date: '2026-12-29', client: '샘플업체B', severity: 'critical', title: '목표 ROAS 크게 미달 및 비용 급증 감지', body: '전일 쇼핑_신상품 캠페인 비용이 급증하며 ROAS가 목표치를 하회했습니다.', read: false },
-          { id: 'al_2', createdAt: `${toIso(new Date())} 08:30:00`, date: '2026-12-29', client: '샘플업체B', severity: 'warning', title: '논브랜드_유입 무전환 발생', body: '전일 비용 집행 대비 구매 전환 0건입니다. 검색어 보고서를 확인하세요.', read: false },
-          { id: 'al_3', createdAt: `${toIso(new Date())} 08:30:00`, date: '2026-12-29', client: '샘플업체A', severity: 'good', title: '전일 목표 ROAS 초과 달성', body: '브랜드/쇼핑 캠페인 전반이 안정적인 효율을 유지하고 있습니다.', read: true }
+          { id: 'al_2', createdAt: `${toIso(new Date())} 08:30:00`, date: '2026-12-29', client: '샘플업체B', severity: 'warning', title: '논브랜드_유입 무전환 발생', body: '전일 비용 집행 대비 구매 전환 0건입니다.', read: false }
         ]
       };
     }
@@ -848,16 +951,9 @@
     // 2. STATE & HELPERS
     // ============================================================
     const DEFAULT_PREFS = {
-      dark: false,
-      morningEnabled: true,
-      morningTime: '09:00',
-      thrCostSpike: 30,
-      thrRoasDrop: 25,
-      thrZeroConvCost: 100000,
-      thrStaleDays: 2
+      dark: false, morningEnabled: true, morningTime: '09:00',
+      thrCostSpike: 30, thrRoasDrop: 25, thrZeroConvCost: 100000, thrStaleDays: 2
     };
-
-    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
 
     const state = {
       activeTab: 'briefing',
@@ -870,6 +966,8 @@
       configClients: [],
       hasConfigClients: false,
       cfgSearch: '',
+      cfgFilter: 'all',
+      issueFilter: 'all',
       rowsByClient: {},
       allDates: [],
       calendar: [],
@@ -877,8 +975,7 @@
       issues: [],
       prefs: { ...DEFAULT_PREFS },
       preset: '7',
-      startB: '', endB: '',
-      startA: '', endA: '',
+      startB: '', endB: '', startA: '', endA: '',
       compare: true,
       ovMetric: 'rev_cost',
       dtMetric: 'rev_cost',
@@ -891,17 +988,8 @@
       charts: {}
     };
 
-    function toIso(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-    function addDaysIso(iso, delta) {
-      const d = new Date(iso + 'T00:00:00');
-      d.setDate(d.getDate() + delta);
-      return toIso(d);
-    }
+    function toIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function addDaysIso(iso, delta) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + delta); return toIso(d); }
     function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
     function fmtWon(n) {
       const v = Number(n) || 0;
@@ -911,125 +999,63 @@
     }
     function fmtWonExact(n) { return fmtInt(n) + '원'; }
     function fmtPct(n, d = 1) { return (Number(n) || 0).toFixed(d) + '%'; }
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function showToast(msg, type = 'info') {
       const wrap = document.getElementById('toastWrap');
       const el = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white');
+      const colors = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white');
       el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl ${colors}`;
       el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
     }
-    function loadJson(key, fallback) {
-      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
-    }
-    function saveJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
+    function loadJson(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
     // ============================================================
     // 3. METRICS & ISSUE DETECTION
     // ============================================================
     function aggRows(rows) {
       let imp = 0, click = 0, cost = 0, conv = 0, rev = 0;
-      for (const r of rows) {
-        imp += Number(r[4]) || 0;
-        click += Number(r[5]) || 0;
-        cost += Number(r[6]) || 0;
-        conv += Number(r[7]) || 0;
-        rev += Number(r[8]) || 0;
-      }
-      return {
-        imp, click, cost, conv, rev,
-        ctr: imp > 0 ? (click / imp) * 100 : 0,
-        cpc: click > 0 ? cost / click : 0,
-        cvr: click > 0 ? (conv / click) * 100 : 0,
-        roas: cost > 0 ? (rev / cost) * 100 : 0
-      };
+      for (const r of rows) { imp += Number(r[4]) || 0; click += Number(r[5]) || 0; cost += Number(r[6]) || 0; conv += Number(r[7]) || 0; rev += Number(r[8]) || 0; }
+      return { imp, click, cost, conv, rev, ctr: imp > 0 ? (click / imp) * 100 : 0, cpc: click > 0 ? cost / click : 0, cvr: click > 0 ? (conv / click) * 100 : 0, roas: cost > 0 ? (rev / cost) * 100 : 0 };
     }
-
-    function filterRange(rows, start, end) {
-      return rows.filter(r => (!start || r[0] >= start) && (!end || r[0] <= end));
-    }
-
-    function getClientRows(tabName) {
-      return state.rowsByClient[tabName] || [];
-    }
-
-    function getActiveRows(start, end) {
-      if (state.selectedClient === '__ALL__') {
-        const merged = [];
-        state.clients.forEach(c => {
-          getClientRows(c.tabName).forEach(r => {
-            if ((!start || r[0] >= start) && (!end || r[0] <= end)) merged.push(r);
-          });
-        });
-        return merged;
-      }
-      return filterRange(getClientRows(state.selectedClient), start, end);
-    }
-
+    function filterRange(rows, s, e) { return rows.filter(r => (!s || r[0] >= s) && (!e || r[0] <= e)); }
+    function getClientRows(tabName) { return state.rowsByClient[tabName] || []; }
     function buildDailySeries(rows) {
       const map = {};
       rows.forEach(r => {
         const d = r[0];
         if (!map[d]) map[d] = { date: d, imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
-        map[d].imp += Number(r[4]) || 0;
-        map[d].click += Number(r[5]) || 0;
-        map[d].cost += Number(r[6]) || 0;
-        map[d].conv += Number(r[7]) || 0;
-        map[d].rev += Number(r[8]) || 0;
+        map[d].imp += Number(r[4]) || 0; map[d].click += Number(r[5]) || 0; map[d].cost += Number(r[6]) || 0; map[d].conv += Number(r[7]) || 0; map[d].rev += Number(r[8]) || 0;
       });
-      return Object.keys(map).sort().map(d => {
-        const x = map[d];
-        return { ...x, roas: x.cost > 0 ? (x.rev / x.cost) * 100 : 0, ctr: x.imp > 0 ? (x.click / x.imp) * 100 : 0 };
-      });
+      return Object.keys(map).sort().map(d => ({ ...map[d], roas: map[d].cost > 0 ? (map[d].rev / map[d].cost) * 100 : 0 }));
     }
-
     function computePresetDates(preset) {
       const dates = state.allDates;
       if (!dates.length) return;
       const maxD = dates[dates.length - 1];
-      if (preset === 'all') {
-        state.startB = dates[0];
-        state.endB = maxD;
-        state.startA = '';
-        state.endA = '';
-      } else {
+      if (preset === 'all') { state.startB = dates[0]; state.endB = maxD; state.startA = ''; state.endA = ''; }
+      else {
         const n = Number(preset) || 7;
-        state.endB = maxD;
-        state.startB = addDaysIso(maxD, -(n - 1));
-        state.endA = addDaysIso(state.startB, -1);
-        state.startA = addDaysIso(state.endA, -(n - 1));
+        state.endB = maxD; state.startB = addDaysIso(maxD, -(n - 1));
+        state.endA = addDaysIso(state.startB, -1); state.startA = addDaysIso(state.endA, -(n - 1));
       }
       syncDateInputs();
     }
-
     function syncDateInputs() {
       document.getElementById('inputStartB').value = state.startB || '';
       document.getElementById('inputEndB').value = state.endB || '';
-      const lbl = document.getElementById('compareLabel');
-      if (state.compare && state.startA && state.endA) {
-        lbl.textContent = `비교 기준: ${state.startA} ~ ${state.endA}`;
-      } else {
-        lbl.textContent = state.startB ? `조회 구간: ${state.startB} ~ ${state.endB}` : '';
-      }
+      document.getElementById('compareLabel').textContent = (state.compare && state.startA && state.endA)
+        ? `비교 기준: ${state.startA} ~ ${state.endA}`
+        : (state.startB ? `조회: ${state.startB} ~ ${state.endB}` : '');
       document.querySelectorAll('.preset-btn').forEach(b => {
-        const on = b.dataset.preset === state.preset;
-        b.className = `preset-btn px-3 py-1 rounded-full text-xs cursor-pointer ${on ? 'seg-active' : 'seg-inactive'}`;
+        b.className = `preset-btn px-3 py-1 rounded-full text-xs cursor-pointer ${b.dataset.preset === state.preset ? 'seg-active' : 'seg-inactive'}`;
       });
     }
-
     function recalcCompareRange() {
       if (!state.startB || !state.endB) return;
-      const ms1 = new Date(state.startB + 'T00:00:00').getTime();
-      const ms2 = new Date(state.endB + 'T00:00:00').getTime();
-      const span = Math.max(1, Math.round((ms2 - ms1) / 86400000) + 1);
+      const span = Math.max(1, Math.round((new Date(state.endB + 'T00:00:00') - new Date(state.startB + 'T00:00:00')) / 86400000) + 1);
       state.endA = addDaysIso(state.startB, -1);
       state.startA = addDaysIso(state.endA, -(span - 1));
       syncDateInputs();
@@ -1040,7 +1066,6 @@
       const todayIso = toIso(new Date());
       const todayMs = new Date(todayIso + 'T00:00:00').getTime();
       const { thrCostSpike, thrRoasDrop, thrZeroConvCost, thrStaleDays } = state.prefs;
-
       state.clients.forEach(c => {
         if (c.status === '일시정지' || c.alertEnabled === false) return;
         const rows = getClientRows(c.tabName);
@@ -1051,16 +1076,12 @@
         const dates = Array.from(new Set(rows.map(r => r[0]))).sort();
         const latest = dates[dates.length - 1];
         const prev = dates.length > 1 ? dates[dates.length - 2] : '';
-
-        const latestMs = new Date(latest + 'T00:00:00').getTime();
-        const diffDays = Math.floor((todayMs - latestMs) / 86400000);
+        const diffDays = Math.floor((todayMs - new Date(latest + 'T00:00:00').getTime()) / 86400000);
         if (diffDays >= thrStaleDays && state.connected) {
           issues.push({ tabName: c.tabName, client: c.name, severity: 'warning', date: latest, title: `데이터 미갱신 (${diffDays}일 경과)`, body: `최근 데이터가 ${latest} 기준입니다. 시트를 확인하세요.` });
         }
-
         const cur = aggRows(rows.filter(r => r[0] === latest));
         const prv = prev ? aggRows(rows.filter(r => r[0] === prev)) : null;
-
         let hasProblem = false;
         if (cur.cost > 0 && cur.roas < c.targetRoas * 0.8) {
           hasProblem = true;
@@ -1069,35 +1090,23 @@
           hasProblem = true;
           issues.push({ tabName: c.tabName, client: c.name, severity: 'warning', date: latest, title: `목표 ROAS 미달 (${Math.round(cur.roas)}% / 목표 ${c.targetRoas}%)`, body: `${latest} 비용 ${fmtWonExact(cur.cost)} · 매출 ${fmtWonExact(cur.rev)}` });
         }
-
         if (prv && prv.cost > 0) {
           const costChg = ((cur.cost - prv.cost) / prv.cost) * 100;
           if (costChg >= thrCostSpike) {
             hasProblem = true;
             issues.push({ tabName: c.tabName, client: c.name, severity: 'warning', date: latest, title: `전일 대비 비용 급증 (+${Math.round(costChg)}%)`, body: `${fmtWonExact(prv.cost)} → ${fmtWonExact(cur.cost)}` });
           }
-          if (prv.roas > 0) {
-            const roasChg = ((cur.roas - prv.roas) / prv.roas) * 100;
-            if (roasChg <= -thrRoasDrop) {
-              hasProblem = true;
-              issues.push({ tabName: c.tabName, client: c.name, severity: 'critical', date: latest, title: `전일 대비 ROAS 급락 (${Math.round(prv.roas)}% → ${Math.round(cur.roas)}%)`, body: `전환수 ${prv.conv}건 → ${cur.conv}건` });
-            }
+          if (prv.roas > 0 && ((cur.roas - prv.roas) / prv.roas) * 100 <= -thrRoasDrop) {
+            hasProblem = true;
+            issues.push({ tabName: c.tabName, client: c.name, severity: 'critical', date: latest, title: `전일 대비 ROAS 급락 (${Math.round(prv.roas)}% → ${Math.round(cur.roas)}%)`, body: `전환수 ${prv.conv}건 → ${cur.conv}건` });
           }
         }
-
         if (c.dailyBudget > 0 && cur.cost > c.dailyBudget * 1.15) {
           hasProblem = true;
           issues.push({ tabName: c.tabName, client: c.name, severity: 'warning', date: latest, title: `일예산 초과 집행 (${Math.round((cur.cost / c.dailyBudget) * 100)}%)`, body: `예산 ${fmtWonExact(c.dailyBudget)} / 집행 ${fmtWonExact(cur.cost)}` });
         }
-
-        // Campaign zero conversion check
         const cMap = {};
-        rows.filter(r => r[0] === latest).forEach(r => {
-          const k = r[2] || '기타';
-          if (!cMap[k]) cMap[k] = { cost: 0, conv: 0 };
-          cMap[k].cost += Number(r[6]) || 0;
-          cMap[k].conv += Number(r[7]) || 0;
-        });
+        rows.filter(r => r[0] === latest).forEach(r => { const k = r[2] || '기타'; if (!cMap[k]) cMap[k] = { cost: 0, conv: 0 }; cMap[k].cost += Number(r[6]) || 0; cMap[k].conv += Number(r[7]) || 0; });
         Object.keys(cMap).forEach(camp => {
           const v = cMap[camp];
           if (v.cost >= thrZeroConvCost && v.conv === 0) {
@@ -1105,16 +1114,13 @@
             issues.push({ tabName: c.tabName, client: c.name, severity: 'warning', date: latest, title: `${camp} 무전환 비용 발생`, body: `비용 ${fmtWonExact(v.cost)} 집행 대비 전환 0건` });
           }
         });
-
         if (!hasProblem) {
           issues.push({ tabName: c.tabName, client: c.name, severity: 'good', date: latest, title: `목표 ROAS 달성 및 안정 운영 (${Math.round(cur.roas)}%)`, body: `${latest} 비용 ${fmtWonExact(cur.cost)} · 매출 ${fmtWonExact(cur.rev)} (전환 ${cur.conv}건)` });
         }
       });
-
       const order = { critical: 0, warning: 1, good: 2 };
       issues.sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9));
       state.issues = issues;
-      return issues;
     }
 
     function clientSeverity(tabName) {
@@ -1125,13 +1131,10 @@
     }
 
     // ============================================================
-    // 4. GOOGLE SHEETS SYNC (APPS SCRIPT)
+    // 4. GOOGLE SHEETS SYNC
     // ============================================================
     async function fetchSheetBundle(silent = false) {
-      if (!state.sheetUrl) {
-        loadDemoData();
-        return;
-      }
+      if (!state.sheetUrl) { loadDemoData(); return; }
       state.syncing = true;
       updateSyncBadge();
       try {
@@ -1154,17 +1157,15 @@
         saveJson(STORAGE_KEYS.calendar, state.calendar);
         saveJson(STORAGE_KEYS.alerts, state.alerts);
 
-        if (state.selectedClient !== '__ALL__' && !state.clients.some(c => c.tabName === state.selectedClient)) {
-          state.selectedClient = '__ALL__';
-        }
+        if (state.selectedClient !== '__ALL__' && !state.clients.some(c => c.tabName === state.selectedClient)) state.selectedClient = '__ALL__';
         computePresetDates(state.preset);
         detectClientIssues();
         renderAll();
-        document.getElementById('settingsSheetStatus').textContent = `✓ 연결 성공 (조회 ${state.clients.length}개 · _설정 전체 ${state.configClients.length}개 · ${state.allDates.length}일치 · ${state.lastSyncedAt})`;
+        document.getElementById('settingsSheetStatus').textContent = `✓ 연결됨 (조회 ${state.clients.length}개 · _설정 ${state.configClients.length}개 · ${state.allDates.length}일치 · ${state.lastSyncedAt})`;
         if (!silent) showToast(`시트 동기화 완료 (${state.clients.length}개 업체)`, 'success');
       } catch (err) {
         state.connected = false;
-        document.getElementById('settingsSheetStatus').textContent = `연결 실패: ${err.message} (샘플 데이터 표시 중)`;
+        document.getElementById('settingsSheetStatus').textContent = `연결 실패: ${err.message}`;
         if (!silent) showToast('시트 연동 실패 · 샘플 데이터로 표시합니다.', 'error');
         if (!state.clients.length) loadDemoData();
       } finally {
@@ -1177,6 +1178,7 @@
       const demo = buildSampleData();
       const savedCfgs = loadJson(STORAGE_KEYS.clientConfigs, {});
       state.connected = false;
+      state.hasConfigClients = true;
       state.clients = demo.clients.map(c => savedCfgs[c.tabName] ? { ...c, ...savedCfgs[c.tabName] } : c);
       state.configClients = state.clients.map(c => ({ ...c, autoSync: Boolean(c.autoSync), hasSheet: true }));
       state.rowsByClient = demo.rowsByClient;
@@ -1193,44 +1195,35 @@
       const badge = document.getElementById('syncBadge');
       const meta = document.getElementById('headerMeta');
       if (state.syncing) {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 border border-blue-200/70 dark:border-blue-400/20';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 border border-blue-200/70 dark:border-blue-400/20';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span><span>동기화 중...</span>';
       } else if (state.connected) {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-400/20';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-400/20';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>시트 연동됨</span>';
         meta.textContent = `구글 시트 실시간 조회 · ${state.clients.length}개 업체 · 기준일 ${state.allDates[state.allDates.length - 1] || '-'}`;
       } else {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200/70 dark:border-amber-400/20';
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200/70 dark:border-amber-400/20';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>샘플 데이터</span>';
         meta.textContent = 'Apps Script URL 연결 전 미리보기 · [연동 · 설정]에서 시트 연결';
       }
+      document.getElementById('globalOutdatedBanner').classList.toggle('hidden', !(state.connected && !state.hasConfigClients));
     }
 
     async function postToSheet(payload) {
       if (!state.sheetUrl) return { ok: true, localOnly: true };
-      const res = await fetch(state.sheetUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch(state.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       return res.json();
     }
 
     // ============================================================
-    // 5. NOTIFICATIONS (MORNING BRIEFING & ELECTRON POPUP)
+    // 5. NOTIFICATIONS
     // ============================================================
     function dispatchNotification(payload) {
-      // 1) Electron native desktop popup (bottom-right tray popup)
       if (window.dvDesktop && typeof window.dvDesktop.notify === 'function') {
         window.dvDesktop.notify({ ...payload, force: Boolean(payload.force) });
-      }
-      // 2) Web Notification API fallback (browser mode)
-      else if ('Notification' in window && Notification.permission === 'granted') {
+      } else if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          const n = new Notification(payload.title || 'DV REVI 아침 브리핑', {
-            body: payload.body || '',
-            tag: payload.kind || 'dv-revi-morning'
-          });
+          const n = new Notification(payload.title || 'DV REVI 아침 브리핑', { body: payload.body || '', tag: payload.kind || 'dv-revi-morning' });
           n.onclick = () => { window.focus(); switchTab(payload.tab || 'briefing'); n.close(); };
         } catch {}
       }
@@ -1242,73 +1235,44 @@
       const crit = state.issues.filter(i => i.severity === 'critical');
       const warn = state.issues.filter(i => i.severity === 'warning');
       const todayEv = state.calendar.filter(e => e.date === todayIso && !e.isDone);
-
-      const title = crit.length > 0
-        ? `[긴급 ${crit.length} · 주의 ${warn.length}] 오늘 아침 광고 이슈 브리핑`
-        : (warn.length > 0 ? `[주의 ${warn.length}건] 오늘 아침 광고 점검 알림` : '전 업체 특이 이슈 없음 · 정상 운영 중');
-
+      const title = crit.length > 0 ? `[긴급 ${crit.length} · 주의 ${warn.length}] 오늘 아침 광고 이슈 브리핑` : (warn.length > 0 ? `[주의 ${warn.length}건] 오늘 아침 광고 점검 알림` : '전 업체 특이 이슈 없음 · 정상 운영 중');
       const topIssue = crit[0] || warn[0];
       const parts = [];
       if (topIssue) parts.push(`${topIssue.client}: ${topIssue.title}`);
       if (todayEv.length) parts.push(`오늘 일정 ${todayEv.length}건`);
       if (!parts.length) parts.push(`활성 ${state.clients.length}개 업체 목표 ROAS 안정`);
-
       dispatchNotification({
         kind: crit.length > 0 ? 'perf' : (warn.length > 0 ? 'reminder' : 'briefing'),
         badge: isTest ? 'TEST · 아침 브리핑' : 'MORNING · 아침 브리핑',
-        author: 'DV REVI 성과 센터',
-        title,
-        body: parts.join(' · '),
-        tab: 'briefing',
-        actionLabel: '브리핑 열기',
-        durationMs: 10000,
-        force: isTest
+        author: 'DV REVI 성과 센터', title, body: parts.join(' · '), tab: 'briefing', actionLabel: '브리핑 열기', durationMs: 10000, force: isTest
       });
-
       if (!isTest) {
         localStorage.setItem(STORAGE_KEYS.lastMorningDate, todayIso);
-        const newLog = {
-          id: 'al_local_' + Date.now(),
-          createdAt: `${todayIso} ${new Date().toTimeString().slice(0, 8)}`,
-          date: state.allDates[state.allDates.length - 1] || todayIso,
-          client: topIssue ? topIssue.client : '전체',
-          severity: crit.length > 0 ? 'critical' : (warn.length > 0 ? 'warning' : 'good'),
-          title,
-          body: parts.join(' · '),
-          read: false
-        };
-        state.alerts.unshift(newLog);
+        state.alerts.unshift({ id: 'al_local_' + Date.now(), createdAt: `${todayIso} ${new Date().toTimeString().slice(0, 8)}`, date: state.allDates[state.allDates.length - 1] || todayIso, client: topIssue ? topIssue.client : '전체', severity: crit.length > 0 ? 'critical' : (warn.length > 0 ? 'warning' : 'good'), title, body: parts.join(' · '), read: false });
         saveJson(STORAGE_KEYS.alerts, state.alerts);
         renderBriefing();
       }
       updateBadges();
     }
-
     function checkMorningSchedule() {
       if (!state.prefs.morningEnabled) return;
-      const now = new Date();
-      const todayIso = toIso(now);
+      const now = new Date(); const todayIso = toIso(now);
       if (localStorage.getItem(STORAGE_KEYS.lastMorningDate) === todayIso) return;
       const [hh, mm] = String(state.prefs.morningTime || '09:00').split(':').map(Number);
-      if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) {
-        sendMorningBriefingNotification(false);
-      }
+      if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) sendMorningBriefingNotification(false);
     }
-
-    window.runBackgroundReviHeartbeat = async function () {
-      if (state.sheetUrl) await fetchSheetBundle(true);
-      checkMorningSchedule();
-    };
+    window.runBackgroundReviHeartbeat = async function () { if (state.sheetUrl) await fetchSheetBundle(true); checkMorningSchedule(); };
 
     // ============================================================
     // 6. RENDERING
     // ============================================================
     function renderAll() {
       updateBadges();
-      renderClientBar();
+      renderClientSelectors();
       renderBriefing();
       renderOverview();
       renderDetail();
+      renderClientConfigEditor();
       renderCalendar();
       renderSettingsForms();
       if (window.lucide) lucide.createIcons();
@@ -1319,7 +1283,6 @@
       const unread = state.alerts.filter(a => !a.read).length;
       const todayIso = toIso(new Date());
       const todayEv = state.calendar.filter(e => e.date === todayIso && !e.isDone).length;
-
       const setPill = (id, count) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1329,71 +1292,26 @@
       setPill('navIssueBadge', critWarn);
       setPill('unreadBadge', unread);
       setPill('navTodayEventBadge', todayEv);
-      if (window.dvDesktop && typeof window.dvDesktop.setUnread === 'function') {
-        window.dvDesktop.setUnread(unread + critWarn);
+      const cfgBadge = document.getElementById('navClientsCountBadge');
+      if (cfgBadge) {
+        const list = state.configClients.length ? state.configClients : state.clients;
+        cfgBadge.textContent = `${list.length}`;
       }
+      if (window.dvDesktop && typeof window.dvDesktop.setUnread === 'function') window.dvDesktop.setUnread(unread + critWarn);
     }
 
-    function renderClientBar() {
-      const bar = document.getElementById('clientBar');
-      const items = [
-        { tabName: '__ALL__', name: '전체 업체', dot: '', sevLabel: '' },
-        ...state.clients.map(c => {
+    function renderClientSelectors() {
+      const opts = `<option value="__ALL__">전체 업체 (${state.clients.length}개)</option>` +
+        state.clients.map(c => {
           const sev = clientSeverity(c.tabName);
-          return {
-            tabName: c.tabName,
-            name: c.name,
-            dot: sev === 'critical' ? 'bg-rose-500' : (sev === 'warning' ? 'bg-amber-500' : 'bg-emerald-500'),
-            sevLabel: sev === 'critical' ? '🔴 ' : (sev === 'warning' ? '🟠 ' : '🟢 ')
-          };
-        })
-      ];
-      const selectHtml = `<select id="clientQuickSelect" aria-label="업체 선택" class="dv-input h-8 px-2.5 pr-7 rounded-full text-xs font-bold flex-shrink-0 cursor-pointer max-w-[180px]">
-        ${items.map(it => `<option value="${esc(it.tabName)}" ${state.selectedClient === it.tabName ? 'selected' : ''}>${it.sevLabel}${esc(it.name)}</option>`).join('')}
-      </select>`;
-      const pills = state.clients.length <= 5
-        ? items.map(it => {
-            const active = state.selectedClient === it.tabName;
-            return `<button type="button" data-client="${esc(it.tabName)}" class="client-pill h-8 px-3 rounded-full text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 transition cursor-pointer ${
-              active
-                ? 'bg-revi-500 text-white shadow-sm shadow-blue-600/25'
-                : 'bg-white/90 dark:bg-white/5 text-ink-600 dark:text-zinc-300 border border-ink-200/70 dark:border-white/10 hover:border-revi-400'
-            }">
-              ${it.dot ? `<span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : it.dot}"></span>` : ''}
-              <span>${esc(it.name)}</span>
-            </button>`;
-          }).join('')
-        : '';
-      const cfgList = state.configClients.length ? state.configClients : state.clients;
-      const syncOnCount = cfgList.filter(c => c.autoSync).length;
-      const manageBtnHtml = `<button type="button" id="btnManageClientsShortcut" class="h-8 px-3 rounded-full text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 bg-ink-900 text-white dark:bg-revi-500 hover:opacity-90 shadow-sm cursor-pointer">
-        <span>업체 선택</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] num">${syncOnCount}/${cfgList.length}</span>
-      </button>`;
-
-      bar.innerHTML = selectHtml + pills + manageBtnHtml;
-      const sel = document.getElementById('clientQuickSelect');
-      if (sel) {
-        sel.addEventListener('change', () => {
-          state.selectedClient = sel.value;
-          if (state.selectedClient !== '__ALL__' && state.activeTab === 'overview') switchTab('detail');
-          else renderAll();
-        });
-      }
-      const manageBtn = document.getElementById('btnManageClientsShortcut');
-      if (manageBtn) {
-        manageBtn.addEventListener('click', () => {
-          renderSettingsForms();
-          document.getElementById('modalSettings').classList.remove('hidden');
-          document.querySelector('[data-stab="clients"]')?.click();
-        });
-      }
-      bar.querySelectorAll('.client-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedClient = btn.dataset.client;
-          if (state.selectedClient !== '__ALL__' && state.activeTab === 'overview') switchTab('detail');
-          else renderAll();
-        });
+          const dot = sev === 'critical' ? '🔴 ' : (sev === 'warning' ? '🟠 ' : '🟢 ');
+          return `<option value="${esc(c.tabName)}">${dot}${esc(c.name)}</option>`;
+        }).join('');
+      ['clientQuickSelect', 'clientQuickSelectMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = opts;
+        el.value = state.selectedClient;
       });
     }
 
@@ -1406,7 +1324,7 @@
       const todayEv = state.calendar.filter(e => e.date === todayIso && !e.isDone);
 
       document.getElementById('briefingDateLabel').textContent = `${todayIso} 아침 이슈 브리핑`;
-      document.getElementById('issueBasisDate').textContent = `데이터 기준일: ${latestDate}`;
+      document.getElementById('issueBasisDate').textContent = `기준일 ${latestDate}`;
       document.getElementById('bfCritCount').textContent = crit.length;
       document.getElementById('bfWarnCount').textContent = warn.length;
       document.getElementById('bfGoodCount').textContent = good.length;
@@ -1421,122 +1339,92 @@
       document.getElementById('inputMorningTime').value = state.prefs.morningTime || '09:00';
       const lastSent = localStorage.getItem(STORAGE_KEYS.lastMorningDate);
       document.getElementById('morningNextHint').textContent = state.prefs.morningEnabled
-        ? (lastSent === todayIso ? `오늘(${todayIso}) 브리핑 알림 발송 완료` : `매일 ${state.prefs.morningTime} 자동 알림 대기 중`)
+        ? (lastSent === todayIso ? `오늘(${todayIso}) 알림 발송 완료` : `매일 ${state.prefs.morningTime} 자동 알림 대기`)
         : '자동 알림 꺼짐';
 
-      const listEl = document.getElementById('liveIssuesList');
-      if (!state.issues.length) {
-        listEl.innerHTML = `<div class="p-8 text-center text-xs text-ink-500">감지된 이슈가 없습니다.</div>`;
-      } else {
-        listEl.innerHTML = state.issues.map(it => {
-          const style = it.severity === 'critical'
-            ? { wrap: 'bg-rose-50/80 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-400/25', pill: 'bg-rose-500 text-white', label: '긴급' }
-            : it.severity === 'warning'
-              ? { wrap: 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-400/25', pill: 'bg-amber-500 text-white', label: '주의' }
-              : { wrap: 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-400/20', pill: 'bg-emerald-600 text-white', label: '양호' };
-          return `<button type="button" data-jump="${esc(it.tabName)}" class="w-full text-left p-3.5 rounded-2xl border transition hover:shadow-md cursor-pointer ${style.wrap}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${style.pill}">${style.label}</span>
-                <span class="text-xs font-extrabold text-ink-900 dark:text-white truncate">${esc(it.client)}</span>
-                <span class="text-[10px] text-ink-500 dark:text-zinc-400 num flex-shrink-0">${esc(it.date)}</span>
-              </div>
-              <span class="text-[11px] font-bold text-revi-600 dark:text-revi-400 flex-shrink-0">상세 →</span>
-            </div>
-            <div class="text-[13px] font-bold text-ink-900 dark:text-white mt-1.5">${esc(it.title)}</div>
-            <div class="text-[11.5px] text-ink-600 dark:text-zinc-300 mt-0.5">${esc(it.body)}</div>
-          </button>`;
-        }).join('');
-        listEl.querySelectorAll('[data-jump]').forEach(b => {
-          b.addEventListener('click', () => {
-            state.selectedClient = b.dataset.jump;
-            switchTab('detail');
-          });
-        });
-      }
+      document.querySelectorAll('.issue-filter-btn').forEach(b => {
+        b.className = `issue-filter-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${b.dataset.if === state.issueFilter ? 'seg-active' : 'seg-inactive'}`;
+      });
 
-      // Upcoming events sidebar
-      const evEl = document.getElementById('briefingEventsList');
-      const upcoming = state.calendar
-        .filter(e => !e.isDone && e.date >= todayIso)
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 5);
-      evEl.innerHTML = upcoming.length ? upcoming.map(ev => {
+      const shown = state.issues.filter(it =>
+        (state.selectedClient === '__ALL__' || it.tabName === state.selectedClient) &&
+        (state.issueFilter === 'all' || it.severity === state.issueFilter)
+      );
+      const listEl = document.getElementById('liveIssuesList');
+      listEl.innerHTML = shown.length ? shown.map(it => {
+        const s = it.severity === 'critical'
+          ? { wrap: 'bg-rose-50/75 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-400/20 border-l-4 border-l-rose-500', pill: 'bg-rose-500 text-white', label: '긴급' }
+          : it.severity === 'warning'
+            ? { wrap: 'bg-amber-50/75 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-400/20 border-l-4 border-l-amber-500', pill: 'bg-amber-500 text-white', label: '주의' }
+            : { wrap: 'bg-emerald-50/65 dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-400/20 border-l-4 border-l-emerald-500', pill: 'bg-emerald-600 text-white', label: '양호' };
+        return `<button type="button" data-jump="${esc(it.tabName)}" class="w-full text-left px-4 py-3.5 rounded-2xl border transition hover:shadow-md hover:-translate-y-0.5 cursor-pointer ${s.wrap}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold flex-shrink-0 ${s.pill}">${s.label}</span>
+              <span class="text-xs font-extrabold text-ink-900 dark:text-white truncate">${esc(it.client)}</span>
+              <span class="text-[10.5px] text-ink-400 num flex-shrink-0">${esc(it.date)}</span>
+            </div>
+            <span class="text-[11px] font-bold text-revi-600 dark:text-revi-400 flex-shrink-0">상세 →</span>
+          </div>
+          <div class="text-[13.5px] font-bold text-ink-900 dark:text-white mt-1.5">${esc(it.title)}</div>
+          <div class="text-[11.5px] text-ink-600 dark:text-zinc-300 mt-0.5">${esc(it.body)}</div>
+        </button>`;
+      }).join('') : `<div class="py-12 text-center text-xs text-ink-400">해당 조건에 맞는 이슈가 없습니다.</div>`;
+
+      listEl.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { state.selectedClient = b.dataset.jump; switchTab('detail'); }));
+
+      const upcoming = state.calendar.filter(e => !e.isDone && e.date >= todayIso).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+      document.getElementById('briefingEventsList').innerHTML = upcoming.length ? upcoming.map(ev => {
         const cm = CATEGORY_META[ev.category] || CATEGORY_META['기타'];
         const isToday = ev.date === todayIso;
         return `<div class="p-3 rounded-2xl bg-ink-50/90 dark:bg-white/[0.04] border border-ink-200/50 dark:border-white/5 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${cm.bg}">${esc(ev.category)}</span>
-              <span class="text-[11px] font-bold text-ink-700 dark:text-zinc-300">${esc(ev.client)}</span>
-            </div>
+            <div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${cm.bg}">${esc(ev.category)}</span><span class="text-[11px] font-bold text-ink-600 dark:text-zinc-300">${esc(ev.client)}</span></div>
             <span class="text-[10px] font-bold num ${isToday ? 'text-revi-600 dark:text-revi-400' : 'text-ink-400'}">${isToday ? '오늘' : esc(ev.date.slice(5))}</span>
           </div>
-          <div class="text-xs font-bold">${esc(ev.title)}</div>
+          <div class="text-xs font-bold leading-snug">${esc(ev.title)}</div>
         </div>`;
-      }).join('') : `<div class="text-xs text-ink-400 py-3 text-center">예정된 미완료 일정이 없습니다.</div>`;
+      }).join('') : `<div class="text-xs text-ink-400 py-4 text-center">예정된 미완료 일정이 없습니다.</div>`;
 
-      // Alert history
-      const histEl = document.getElementById('alertHistoryList');
-      histEl.innerHTML = state.alerts.length ? state.alerts.slice(0, 12).map(al => {
+      document.getElementById('alertHistoryList').innerHTML = state.alerts.length ? state.alerts.slice(0, 14).map(al => {
         const dot = al.severity === 'critical' ? 'bg-rose-500' : (al.severity === 'warning' ? 'bg-amber-500' : 'bg-emerald-500');
-        return `<div class="p-2.5 rounded-xl border ${al.read ? 'border-transparent bg-ink-50/60 dark:bg-white/[0.02] opacity-75' : 'border-revi-200/70 dark:border-revi-400/25 bg-revi-50/40 dark:bg-revi-500/10'}">
-          <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full ${dot} flex-shrink-0"></span>
-            <span class="text-[11px] font-extrabold truncate">${esc(al.client)} · ${esc(al.title)}</span>
-          </div>
-          <div class="text-[10.5px] text-ink-500 dark:text-zinc-400 mt-0.5 line-clamp-2">${esc(al.body)}</div>
+        return `<div class="p-3 rounded-xl border ${al.read ? 'border-transparent bg-ink-50/70 dark:bg-white/[0.025]' : 'border-revi-200/80 dark:border-revi-400/25 bg-revi-50/50 dark:bg-revi-500/10'}">
+          <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${dot} flex-shrink-0"></span><span class="text-[11px] font-extrabold truncate">${esc(al.client)} · ${esc(al.title)}</span></div>
+          <div class="text-[10.5px] text-ink-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${esc(al.body)}</div>
           <div class="text-[10px] text-ink-400 num mt-1">${esc(al.createdAt)}</div>
         </div>`;
-      }).join('') : `<div class="text-xs text-ink-400 py-3 text-center">아직 저장된 알림 로그가 없습니다.</div>`;
+      }).join('') : `<div class="text-xs text-ink-400 py-4 text-center">저장된 알림 로그가 없습니다.</div>`;
     }
 
     function deltaHtml(cur, prev, invertGood = false, isPctPt = false) {
       if (!state.compare || !state.startA) return '';
-      if (prev === 0) return cur > 0 ? `<span class="text-[10.5px] font-bold text-ink-400">NEW</span>` : '';
+      if (prev === 0) return cur > 0 ? `<span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md bg-ink-100 dark:bg-white/10 text-ink-500">NEW</span>` : '';
       const diff = isPctPt ? (cur - prev) : ((cur - prev) / prev) * 100;
-      const up = diff >= 0;
-      const good = invertGood ? !up : up;
-      const color = Math.abs(diff) < 0.05 ? 'text-ink-400' : (good ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
-      const arrow = up ? '▲' : '▼';
-      const val = isPctPt ? `${Math.abs(diff).toFixed(1)}%p` : `${Math.abs(diff).toFixed(1)}%`;
-      return `<span class="text-[10.5px] font-bold num ${color}">${arrow} ${val}</span>`;
+      const good = invertGood ? diff <= 0 : diff >= 0;
+      const cls = Math.abs(diff) < 0.05 ? 'bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-zinc-400' : (good ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300');
+      return `<span class="text-[10.5px] font-bold num px-1.5 py-0.5 rounded-md ${cls}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(1)}${isPctPt ? '%p' : '%'}</span>`;
     }
-
     function kpiCard(label, value, sub, delta = '', accent = 'text-ink-900 dark:text-white') {
-      return `<div class="bento-kpi rounded-2xl p-4 flex flex-col justify-between gap-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-ink-500 dark:text-zinc-400">${label}</span>
-          ${delta}
-        </div>
-        <div class="text-xl sm:text-2xl font-black tracking-tight num ${accent}">${value}</div>
+      return `<div class="bento-kpi rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2"><span class="text-[11.5px] font-bold text-ink-500 dark:text-zinc-400">${label}</span>${delta}</div>
+        <div class="text-2xl font-black tracking-tight num ${accent}">${value}</div>
         <div class="text-[11px] text-ink-400 dark:text-zinc-500 num truncate">${sub}</div>
       </div>`;
     }
-
     function chartTheme() {
       const dark = document.documentElement.classList.contains('dark');
-      return {
-        text: dark ? '#94A3B8' : '#64748B',
-        grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'
-      };
+      return { text: dark ? '#94A3B8' : '#64748B', grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)' };
     }
-
-    function destroyChart(key) {
-      if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; }
-    }
+    function destroyChart(key) { if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; } }
 
     function renderOverview() {
-      const allB = [];
-      const allA = [];
+      const allB = [], allA = [];
       state.clients.forEach(c => {
         const rows = getClientRows(c.tabName);
         filterRange(rows, state.startB, state.endB).forEach(r => allB.push(r));
         if (state.compare && state.startA) filterRange(rows, state.startA, state.endA).forEach(r => allA.push(r));
       });
-      const kB = aggRows(allB);
-      const kA = aggRows(allA);
-
+      const kB = aggRows(allB), kA = aggRows(allA);
       document.getElementById('overviewKpis').innerHTML = [
         kpiCard('총 광고비', fmtWon(kB.cost), fmtWonExact(kB.cost), deltaHtml(kB.cost, kA.cost, true)),
         kpiCard('구매 전환매출액', fmtWon(kB.rev), fmtWonExact(kB.rev), deltaHtml(kB.rev, kA.rev, false), 'text-revi-600 dark:text-revi-400'),
@@ -1545,88 +1433,54 @@
         kpiCard('총 클릭수', fmtInt(kB.click), `노출 ${fmtInt(kB.imp)}`, deltaHtml(kB.click, kA.click, false)),
         kpiCard('평균 CTR', fmtPct(kB.ctr, 2), `이전 ${fmtPct(kA.ctr, 2)}`, deltaHtml(kB.ctr, kA.ctr, false, true)),
         kpiCard('평균 CPC', fmtWonExact(kB.cpc), `이전 ${fmtWonExact(kA.cpc)}`, deltaHtml(kB.cpc, kA.cpc, true)),
-        kpiCard('모니터링 업체', `${state.clients.length}개`, `긴급 ${state.issues.filter(i => i.severity === 'critical').length} · 주의 ${state.issues.filter(i => i.severity === 'warning').length}`)
+        kpiCard('조회 업체', `${state.clients.length}개`, `긴급 ${state.issues.filter(i => i.severity === 'critical').length} · 주의 ${state.issues.filter(i => i.severity === 'warning').length}`)
       ].join('');
 
-      // Daily trend chart
       const series = buildDailySeries(allB);
       const th = chartTheme();
       destroyChart('ovTrend');
-      const ctx1 = document.getElementById('chartOverviewTrend').getContext('2d');
-      const labels = series.map(s => s.date.slice(5));
-      let datasets = [];
-      if (state.ovMetric === 'rev_cost') {
-        datasets = [
-          { type: 'bar', label: '총비용', data: series.map(s => s.cost), backgroundColor: 'rgba(100,116,139,0.28)', borderRadius: 6, maxBarThickness: 22 },
-          { type: 'line', label: '전환매출액', data: series.map(s => s.rev), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.35, fill: true, pointRadius: 3 }
-        ];
-      } else if (state.ovMetric === 'roas') {
-        datasets = [
-          { type: 'line', label: 'ROAS (%)', data: series.map(s => Math.round(s.roas)), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.14)', tension: 0.35, fill: true, pointRadius: 3 }
-        ];
-      } else {
-        datasets = [
-          { type: 'bar', label: '구매 전환수', data: series.map(s => s.conv), backgroundColor: 'rgba(37,99,235,0.75)', borderRadius: 6, maxBarThickness: 22 }
-        ];
-      }
-      state.charts.ovTrend = new Chart(ctx1, {
-        data: { labels, datasets },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } },
-          scales: {
-            x: { ticks: { color: th.text, font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: th.text, font: { size: 10 } }, grid: { color: th.grid } }
-          }
-        }
+      state.charts.ovTrend = new Chart(document.getElementById('chartOverviewTrend').getContext('2d'), {
+        data: {
+          labels: series.map(s => s.date.slice(5)),
+          datasets: state.ovMetric === 'rev_cost'
+            ? [
+                { type: 'bar', label: '총비용', data: series.map(s => s.cost), backgroundColor: 'rgba(100,116,139,0.24)', borderRadius: 6, maxBarThickness: 22 },
+                { type: 'line', label: '전환매출액', data: series.map(s => s.rev), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.35, fill: true, pointRadius: 3 }
+              ]
+            : state.ovMetric === 'roas'
+              ? [{ type: 'line', label: 'ROAS (%)', data: series.map(s => Math.round(s.roas)), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', tension: 0.35, fill: true, pointRadius: 3 }]
+              : [{ type: 'bar', label: '구매 전환수', data: series.map(s => s.conv), backgroundColor: 'rgba(37,99,235,0.78)', borderRadius: 6, maxBarThickness: 22 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } }, scales: { x: { ticks: { color: th.text, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: th.text, font: { size: 10 } }, grid: { color: th.grid } } } }
       });
 
-      // Client comparison bar chart + table
-      const cStats = state.clients.map(c => {
-        const rows = getClientRows(c.tabName);
-        const cur = aggRows(filterRange(rows, state.startB, state.endB));
-        const prv = state.compare && state.startA ? aggRows(filterRange(rows, state.startA, state.endA)) : { roas: 0, cost: 0, rev: 0 };
-        const sev = clientSeverity(c.tabName);
-        return { c, cur, prv, sev };
-      }).sort((a, b) => b.cur.rev - a.cur.rev);
-
+      const cStats = state.clients.map(c => ({ c, cur: aggRows(filterRange(getClientRows(c.tabName), state.startB, state.endB)), sev: clientSeverity(c.tabName) })).sort((a, b) => b.cur.rev - a.cur.rev);
       destroyChart('clientRoas');
-      const ctx2 = document.getElementById('chartClientRoas').getContext('2d');
-      state.charts.clientRoas = new Chart(ctx2, {
+      state.charts.clientRoas = new Chart(document.getElementById('chartClientRoas').getContext('2d'), {
         type: 'bar',
         data: {
           labels: cStats.map(x => x.c.name),
           datasets: [
             { label: '실제 ROAS (%)', data: cStats.map(x => Math.round(x.cur.roas)), backgroundColor: cStats.map(x => x.cur.roas >= x.c.targetRoas ? '#10B981' : '#F43F5E'), borderRadius: 8, maxBarThickness: 36 },
-            { label: '목표 ROAS (%)', data: cStats.map(x => x.c.targetRoas), backgroundColor: 'rgba(148,163,184,0.35)', borderRadius: 8, maxBarThickness: 36 }
+            { label: '목표 ROAS (%)', data: cStats.map(x => x.c.targetRoas), backgroundColor: 'rgba(148,163,184,0.32)', borderRadius: 8, maxBarThickness: 36 }
           ]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } },
-          scales: {
-            x: { ticks: { color: th.text, font: { size: 11, weight: 'bold' } }, grid: { display: false } },
-            y: { ticks: { color: th.text, font: { size: 10 }, callback: v => v + '%' }, grid: { color: th.grid } }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } }, scales: { x: { ticks: { color: th.text, font: { size: 11, weight: 'bold' } }, grid: { display: false } }, y: { ticks: { color: th.text, font: { size: 10 }, callback: v => v + '%' }, grid: { color: th.grid } } } }
       });
 
       document.getElementById('overviewCountLabel').textContent = `총 ${cStats.length}개 업체`;
       document.getElementById('overviewTableBody').innerHTML = cStats.map(({ c, cur, sev }) => {
-        const diffGoal = cur.roas - c.targetRoas;
-        const badge = sev === 'critical'
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">긴급</span>'
-          : sev === 'warning'
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">주의</span>'
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">양호</span>';
+        const pct = c.targetRoas > 0 ? Math.min(100, Math.round((cur.roas / c.targetRoas) * 100)) : 0;
+        const badge = sev === 'critical' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">긴급</span>' : sev === 'warning' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">주의</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">양호</span>';
         return `<tr data-open-client="${esc(c.tabName)}" class="hover:bg-revi-50/60 dark:hover:bg-revi-500/10 cursor-pointer transition">
-          <td class="px-5 py-3.5 font-extrabold text-ink-900 dark:text-white">${esc(c.name)} <span class="text-[10px] font-semibold text-ink-400 ml-1">${esc(c.manager || '')}</span></td>
+          <td class="px-5 py-3.5 font-extrabold">${esc(c.name)} <span class="text-[10.5px] font-medium text-ink-400 ml-1">${esc(c.manager || '')}</span></td>
           <td class="px-3 py-3.5">${badge}</td>
           <td class="px-3 py-3.5 text-right num font-semibold">${fmtWonExact(cur.cost)}</td>
           <td class="px-3 py-3.5 text-right num font-bold text-revi-600 dark:text-revi-400">${fmtWonExact(cur.rev)}</td>
           <td class="px-3 py-3.5 text-right num font-extrabold">${fmtPct(cur.roas, 0)}</td>
-          <td class="px-3 py-3.5 text-right num font-bold ${diffGoal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${diffGoal >= 0 ? '+' : ''}${Math.round(diffGoal)}%p</td>
+          <td class="px-3 py-3.5 min-w-[120px]">
+            <div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-ink-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${cur.roas >= c.targetRoas ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${pct}%"></div></div><span class="text-[10.5px] font-bold num w-9 text-right">${pct}%</span></div>
+          </td>
           <td class="px-3 py-3.5 text-right num">${fmtInt(cur.conv)}건</td>
           <td class="px-3 py-3.5 text-right num">${fmtInt(cur.click)}</td>
           <td class="px-3 py-3.5 text-right num">${fmtPct(cur.ctr, 2)}</td>
@@ -1634,53 +1488,31 @@
           <td class="px-5 py-3.5 text-right num text-ink-400">${esc(c.maxDate || '-')}</td>
         </tr>`;
       }).join('');
-      document.querySelectorAll('[data-open-client]').forEach(tr => {
-        tr.addEventListener('click', () => { state.selectedClient = tr.dataset.openClient; switchTab('detail'); });
-      });
+      document.querySelectorAll('[data-open-client]').forEach(tr => tr.addEventListener('click', () => { state.selectedClient = tr.dataset.openClient; switchTab('detail'); }));
     }
 
     function renderDetail() {
-      const targetTab = state.selectedClient === '__ALL__'
-        ? (state.clients[0]?.tabName || '')
-        : state.selectedClient;
+      const targetTab = state.selectedClient === '__ALL__' ? (state.clients[0]?.tabName || '') : state.selectedClient;
       const client = state.clients.find(c => c.tabName === targetTab);
-      if (!client) return;
-
+      if (!client) { document.getElementById('detailClientBanner').innerHTML = `<div class="py-8 text-center text-xs text-ink-400">조회할 업체 데이터가 없습니다. <b>[업체 선택 · 관리]</b> 탭에서 업체를 선택해 주세요.</div>`; return; }
       const allRows = getClientRows(client.tabName);
       const rowsB = filterRange(allRows, state.startB, state.endB);
       const rowsA = state.compare && state.startA ? filterRange(allRows, state.startA, state.endA) : [];
-      const kB = aggRows(rowsB);
-      const kA = aggRows(rowsA);
-
-      const goalPct = client.targetRoas > 0 ? Math.min(150, Math.round((kB.roas / client.targetRoas) * 100)) : 0;
+      const kB = aggRows(rowsB), kA = aggRows(rowsA);
+      const goalPct = client.targetRoas > 0 ? Math.round((kB.roas / client.targetRoas) * 100) : 0;
       const sev = clientSeverity(client.tabName);
-      const sevBadge = sev === 'critical'
-        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">긴급 점검</span>'
-        : sev === 'warning'
-          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white">주의 필요</span>'
-          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">양호</span>';
+      const sevBadge = sev === 'critical' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">긴급 점검</span>' : sev === 'warning' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white">주의 필요</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">양호</span>';
 
-      document.getElementById('detailClientBanner').innerHTML = `
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-extrabold">${esc(client.name)}</h2>
-              ${sevBadge}
-              ${client.manager ? `<span class="text-xs font-semibold text-ink-500 dark:text-zinc-400">담당: ${esc(client.manager)}</span>` : ''}
-            </div>
-            <p class="text-xs text-ink-500 dark:text-zinc-400">${esc(client.memo || `시트 탭명: ${client.tabName}`)} · 목표 ROAS <b class="num text-ink-800 dark:text-zinc-200">${client.targetRoas}%</b> ${client.dailyBudget ? `· 일예산 <b class="num text-ink-800 dark:text-zinc-200">${fmtWonExact(client.dailyBudget)}</b>` : ''}</p>
-          </div>
-          <div class="w-full md:w-72 space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="text-ink-500 dark:text-zinc-400">목표 ROAS 달성률</span>
-              <span class="num ${kB.roas >= client.targetRoas ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${Math.round(kB.roas)}% / ${client.targetRoas}% (${goalPct}%)</span>
-            </div>
-            <div class="h-2.5 rounded-full bg-ink-100 dark:bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full transition-all ${kB.roas >= client.targetRoas ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${Math.min(100, goalPct)}%"></div>
-            </div>
-          </div>
+      document.getElementById('detailClientBanner').innerHTML = `<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap"><h2 class="text-lg sm:text-xl font-extrabold">${esc(client.name)}</h2>${sevBadge}${client.manager ? `<span class="text-xs font-semibold text-ink-500 dark:text-zinc-400">담당: ${esc(client.manager)}</span>` : ''}</div>
+          <p class="text-xs text-ink-500 dark:text-zinc-400">${esc(client.memo || `시트 탭명: ${client.tabName}`)} · 목표 ROAS <b class="num text-ink-800 dark:text-zinc-200">${client.targetRoas}%</b> ${client.dailyBudget ? `· 일예산 <b class="num text-ink-800 dark:text-zinc-200">${fmtWonExact(client.dailyBudget)}</b>` : ''}</p>
         </div>
-      `;
+        <div class="w-full md:w-72 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold"><span class="text-ink-500 dark:text-zinc-400">목표 ROAS 달성률</span><span class="num ${kB.roas >= client.targetRoas ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${Math.round(kB.roas)}% / ${client.targetRoas}% (${goalPct}%)</span></div>
+          <div class="h-2.5 rounded-full bg-ink-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full transition-all ${kB.roas >= client.targetRoas ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${Math.min(100, goalPct)}%"></div></div>
+        </div>
+      </div>`;
 
       document.getElementById('detailKpis').innerHTML = [
         kpiCard('총 광고비', fmtWon(kB.cost), fmtWonExact(kB.cost), deltaHtml(kB.cost, kA.cost, true)),
@@ -1689,72 +1521,39 @@
         kpiCard('구매 전환수', fmtInt(kB.conv) + '건', `CVR ${fmtPct(kB.cvr, 2)}`, deltaHtml(kB.conv, kA.conv, false))
       ].join('');
 
-      // Detail trend chart
-      const series = buildDailySeries(rowsB);
-      const th = chartTheme();
+      const series = buildDailySeries(rowsB); const th = chartTheme();
       destroyChart('dtTrend');
       state.charts.dtTrend = new Chart(document.getElementById('chartDetailTrend').getContext('2d'), {
         data: {
           labels: series.map(s => s.date.slice(5)),
           datasets: state.dtMetric === 'roas'
-            ? [{ type: 'line', label: 'ROAS (%)', data: series.map(s => Math.round(s.roas)), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.14)', tension: 0.35, fill: true }]
-            : [
-                { type: 'bar', label: '총비용', data: series.map(s => s.cost), backgroundColor: 'rgba(100,116,139,0.28)', borderRadius: 6, maxBarThickness: 22 },
-                { type: 'line', label: '전환매출액', data: series.map(s => s.rev), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.35, fill: true }
-              ]
+            ? [{ type: 'line', label: 'ROAS (%)', data: series.map(s => Math.round(s.roas)), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.35, fill: true }]
+            : [{ type: 'bar', label: '총비용', data: series.map(s => s.cost), backgroundColor: 'rgba(100,116,139,0.24)', borderRadius: 6, maxBarThickness: 22 }, { type: 'line', label: '전환매출액', data: series.map(s => s.rev), borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.35, fill: true }]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } },
-          scales: {
-            x: { ticks: { color: th.text, font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: th.text, font: { size: 10 } }, grid: { color: th.grid } }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { color: th.text, font: { size: 11, weight: 'bold' } } } }, scales: { x: { ticks: { color: th.text, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: th.text, font: { size: 10 } }, grid: { color: th.grid } } } }
       });
 
-      // Campaign type breakdown doughnut
-      const typeMap = {};
-      rowsB.forEach(r => { const t = r[1] || '기타'; typeMap[t] = (typeMap[t] || 0) + (Number(r[6]) || 0); });
+      const typeMap = {}; rowsB.forEach(r => { const t = r[1] || '기타'; typeMap[t] = (typeMap[t] || 0) + (Number(r[6]) || 0); });
       const tKeys = Object.keys(typeMap);
       destroyChart('dtType');
       state.charts.dtType = new Chart(document.getElementById('chartDetailType').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: tKeys,
-          datasets: [{ data: tKeys.map(k => typeMap[k]), backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'], borderWidth: 0 }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false, cutout: '64%',
-          plugins: { legend: { position: 'bottom', labels: { color: th.text, font: { size: 11, weight: 'bold' } } } }
-        }
+        type: 'doughnut', data: { labels: tKeys, datasets: [{ data: tKeys.map(k => typeMap[k]), backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: th.text, font: { size: 11, weight: 'bold' } } } } }
       });
 
-      // Table by campaign or group
       const agg = {};
       rowsB.forEach(r => {
         const key = state.detailLevel === 'campaign' ? `${r[1]}|||${r[2]}` : `${r[1]}|||${r[2]} · ${r[3]}`;
         if (!agg[key]) agg[key] = { type: r[1] || '기타', name: state.detailLevel === 'campaign' ? r[2] : `${r[2]} / ${r[3]}`, imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
-        agg[key].imp += Number(r[4]) || 0;
-        agg[key].click += Number(r[5]) || 0;
-        agg[key].cost += Number(r[6]) || 0;
-        agg[key].conv += Number(r[7]) || 0;
-        agg[key].rev += Number(r[8]) || 0;
+        agg[key].imp += Number(r[4]) || 0; agg[key].click += Number(r[5]) || 0; agg[key].cost += Number(r[6]) || 0; agg[key].conv += Number(r[7]) || 0; agg[key].rev += Number(r[8]) || 0;
       });
       const q = state.detailSearch.trim().toLowerCase();
-      const list = Object.values(agg)
-        .filter(x => !q || x.name.toLowerCase().includes(q) || x.type.toLowerCase().includes(q))
-        .sort((a, b) => b.cost - a.cost);
+      const list = Object.values(agg).filter(x => !q || x.name.toLowerCase().includes(q) || x.type.toLowerCase().includes(q)).sort((a, b) => b.cost - a.cost);
       document.getElementById('detailTableMeta').textContent = `${list.length}개 항목`;
       document.getElementById('detailTableBody').innerHTML = list.map(x => {
-        const ctr = x.imp > 0 ? (x.click / x.imp) * 100 : 0;
-        const cpc = x.click > 0 ? x.cost / x.click : 0;
-        const roas = x.cost > 0 ? (x.rev / x.cost) * 100 : 0;
+        const ctr = x.imp > 0 ? (x.click / x.imp) * 100 : 0, cpc = x.click > 0 ? x.cost / x.click : 0, roas = x.cost > 0 ? (x.rev / x.cost) * 100 : 0;
         const roasCls = roas >= client.targetRoas ? 'text-emerald-600 dark:text-emerald-400' : (x.cost > 0 ? 'text-rose-600 dark:text-rose-400' : '');
-        const tag = (x.cost >= state.prefs.thrZeroConvCost && x.conv === 0)
-          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">무전환</span>'
-          : '';
+        const tag = (x.cost >= state.prefs.thrZeroConvCost && x.conv === 0) ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">무전환</span>' : '';
         return `<tr class="hover:bg-ink-50/80 dark:hover:bg-white/[0.03]">
           <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300">${esc(x.type)}</span></td>
           <td class="px-3 py-3 font-bold">${esc(x.name)}${tag}</td>
@@ -1770,11 +1569,68 @@
       }).join('') || `<tr><td colspan="10" class="py-10 text-center text-ink-400">표시할 데이터가 없습니다.</td></tr>`;
     }
 
+    function renderClientConfigEditor() {
+      const list = state.configClients.length ? state.configClients : state.clients;
+      const q = (state.cfgSearch || '').trim().toLowerCase();
+      const selectedCnt = list.filter(c => c.autoSync).length;
+      document.getElementById('cfgSelectedCount').textContent = `자동수집 ON ${selectedCnt} / 전체 ${list.length}개`;
+      document.querySelectorAll('.cfg-filter-btn').forEach(b => {
+        b.className = `cfg-filter-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${b.dataset.cfFilter === state.cfgFilter ? 'seg-active' : 'seg-inactive'}`;
+      });
+
+      const filtered = list.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+        if (state.cfgFilter === 'on' && !c.autoSync) return false;
+        if (state.cfgFilter === 'off' && c.autoSync) return false;
+        if (state.cfgFilter === 'pending' && c.hasSheet !== false) return false;
+        if (q && !(`${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('clientConfigEditor');
+      tbody.innerHTML = filtered.map(({ c, idx }) => {
+        const statusPill = c.hasSheet === false
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">수집 대기</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">연결 완료</span>';
+        const rowBg = c.autoSync ? 'bg-revi-50/35 dark:bg-revi-500/[0.06]' : '';
+        return `<tr class="hover:bg-ink-50/80 dark:hover:bg-white/[0.03] ${rowBg}">
+          <td class="px-5 py-3">
+            <label class="dv-switch"><input data-ci="${idx}" data-cf="autoSync" type="checkbox" ${c.autoSync ? 'checked' : ''} /><span class="dv-switch-track"></span></label>
+          </td>
+          <td class="px-3 py-3">
+            <input data-ci="${idx}" data-cf="name" type="text" value="${esc(c.name)}" class="dv-input h-8 px-2.5 rounded-lg text-xs font-extrabold w-48" />
+            <div class="text-[10px] text-ink-400 mt-0.5">탭: ${esc(c.tabName)}</div>
+          </td>
+          <td class="px-3 py-3 num text-ink-500 dark:text-zinc-400">${c.customerIdMasked ? `<span class="px-2 py-0.5 rounded-md bg-ink-100 dark:bg-white/10 font-mono text-[11px]">${esc(c.customerIdMasked)}</span>` : '<span class="text-ink-300">-</span>'}</td>
+          <td class="px-3 py-3">${statusPill}</td>
+          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="targetRoas" type="number" value="${c.targetRoas}" class="dv-input h-8 px-2 rounded-lg w-20 text-right num" /></td>
+          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="dailyBudget" type="number" value="${c.dailyBudget || 0}" class="dv-input h-8 px-2 rounded-lg w-28 text-right num" /></td>
+          <td class="px-3 py-3"><input data-ci="${idx}" data-cf="manager" type="text" value="${esc(c.manager || '')}" placeholder="담당자" class="dv-input h-8 px-2 rounded-lg w-24" /></td>
+          <td class="px-3 py-3">
+            <select data-ci="${idx}" data-cf="status" class="dv-input h-8 px-2 rounded-lg text-xs">
+              <option value="활성" ${c.status !== '일시정지' ? 'selected' : ''}>활성</option>
+              <option value="일시정지" ${c.status === '일시정지' ? 'selected' : ''}>일시정지</option>
+            </select>
+          </td>
+          <td class="px-5 py-3 text-right">
+            ${c.hasSheet !== false ? `<button type="button" data-cfg-open="${esc(c.tabName)}" class="h-7 px-2.5 rounded-lg text-[11px] font-bold text-revi-600 dark:text-revi-400 bg-revi-50 dark:bg-revi-500/15 hover:bg-revi-100 cursor-pointer">성과 →</button>` : '<span class="text-[10.5px] text-ink-300">-</span>'}
+          </td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="9" class="py-12 text-center text-xs text-ink-400">조건에 맞는 업체가 없습니다.</td></tr>`;
+
+      tbody.querySelectorAll('[data-ci][data-cf="autoSync"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const item = list[Number(chk.dataset.ci)];
+          if (item) item.autoSync = chk.checked;
+          document.getElementById('cfgSelectedCount').textContent = `자동수집 ON ${list.filter(x => x.autoSync).length} / 전체 ${list.length}개`;
+        });
+      });
+      tbody.querySelectorAll('[data-cfg-open]').forEach(b => b.addEventListener('click', () => { state.selectedClient = b.dataset.cfgOpen; switchTab('detail'); }));
+    }
+
     function renderCalendar() {
       const sel = document.getElementById('calFilterClient');
       const curVal = state.calFilterClient;
-      sel.innerHTML = `<option value="__ALL__">전체 업체</option><option value="전체">공통 일정</option>` +
-        state.clients.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      sel.innerHTML = `<option value="__ALL__">전체 업체</option><option value="전체">공통 일정</option>` + state.clients.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
       sel.value = curVal;
 
       const y = state.calYear, m = state.calMonth;
@@ -1782,80 +1638,49 @@
       const firstDay = new Date(y, m, 1).getDay();
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       const todayIso = toIso(new Date());
-
       const filtered = state.calendar.filter(e => state.calFilterClient === '__ALL__' || e.client === state.calFilterClient);
-      const byDate = {};
-      filtered.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+      const byDate = {}; filtered.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
 
       const cells = [];
-      for (let i = 0; i < firstDay; i++) {
-        cells.push(`<div class="cal-day border-r border-b border-ink-100 dark:border-white/5 bg-ink-50/40 dark:bg-white/[0.01]"></div>`);
-      }
+      for (let i = 0; i < firstDay; i++) cells.push(`<div class="cal-day border-r border-b border-ink-100 dark:border-white/5 bg-ink-50/40 dark:bg-white/[0.01]"></div>`);
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isToday = iso === todayIso;
-        const isSel = iso === state.calSelectedDate;
-        const evs = byDate[iso] || [];
-        const dow = (firstDay + d - 1) % 7;
-        const numCls = isToday
-          ? 'bg-revi-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center'
-          : (dow === 0 ? 'text-rose-500' : (dow === 6 ? 'text-blue-500' : 'text-ink-700 dark:text-zinc-300'));
+        const isToday = iso === todayIso, isSel = iso === state.calSelectedDate, evs = byDate[iso] || [], dow = (firstDay + d - 1) % 7;
+        const numCls = isToday ? 'bg-revi-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center' : (dow === 0 ? 'text-rose-500' : (dow === 6 ? 'text-blue-500' : 'text-ink-700 dark:text-zinc-300'));
         cells.push(`<button type="button" data-date="${iso}" class="cal-day text-left p-1.5 border-r border-b border-ink-100 dark:border-white/5 flex flex-col gap-1 cursor-pointer ${isSel ? 'bg-revi-50/80 dark:bg-revi-500/15 ring-1 ring-inset ring-revi-400/50' : ''}">
           <div class="text-[11px] font-bold num ${numCls}">${d}</div>
           <div class="space-y-0.5 overflow-hidden">
-            ${evs.slice(0, 3).map(ev => {
-              const cm = CATEGORY_META[ev.category] || CATEGORY_META['기타'];
-              return `<div class="px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${ev.isDone ? 'opacity-45 line-through' : ''} ${cm.bg}">${esc(ev.title)}</div>`;
-            }).join('')}
+            ${evs.slice(0, 3).map(ev => `<div class="px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${ev.isDone ? 'opacity-45 line-through' : ''} ${(CATEGORY_META[ev.category] || CATEGORY_META['기타']).bg}">${esc(ev.title)}</div>`).join('')}
             ${evs.length > 3 ? `<div class="text-[9.5px] font-bold text-ink-400 px-1">+${evs.length - 3}건</div>` : ''}
           </div>
         </button>`);
       }
       const grid = document.getElementById('calGrid');
       grid.innerHTML = cells.join('');
-      grid.querySelectorAll('[data-date]').forEach(btn => {
-        btn.addEventListener('click', () => { state.calSelectedDate = btn.dataset.date; renderCalendar(); });
-      });
+      grid.querySelectorAll('[data-date]').forEach(btn => btn.addEventListener('click', () => { state.calSelectedDate = btn.dataset.date; renderCalendar(); }));
 
-      // Side panel
       document.getElementById('calSideDate').textContent = state.calSelectedDate;
-      const selList = (byDate[state.calSelectedDate] || []);
-      const renderEvRow = ev => {
-        const cm = CATEGORY_META[ev.category] || CATEGORY_META['기타'];
-        return `<div class="p-3 rounded-2xl bg-ink-50/90 dark:bg-white/[0.04] border border-ink-200/50 dark:border-white/5 flex items-start gap-2.5">
-          <input type="checkbox" data-toggle-ev="${esc(ev.id)}" ${ev.isDone ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-blue-600 cursor-pointer flex-shrink-0" />
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cm.bg}">${esc(ev.category)}</span>
-              <span class="text-[10.5px] font-bold text-ink-500 dark:text-zinc-400">${esc(ev.client)}</span>
-              ${ev.assignee ? `<span class="text-[10px] text-ink-400">· ${esc(ev.assignee)}</span>` : ''}
-            </div>
-            <button type="button" data-edit-ev="${esc(ev.id)}" class="text-left text-xs font-bold mt-1 hover:text-revi-600 cursor-pointer ${ev.isDone ? 'line-through opacity-50' : ''}">${esc(ev.title)}</button>
-            ${ev.memo ? `<p class="text-[11px] text-ink-500 dark:text-zinc-400 mt-0.5">${esc(ev.memo)}</p>` : ''}
-            <div class="text-[10px] text-ink-400 num mt-1">${esc(ev.date)}</div>
-          </div>
-        </div>`;
-      };
+      const renderEvRow = ev => `<div class="p-3 rounded-2xl bg-ink-50/90 dark:bg-white/[0.04] border border-ink-200/50 dark:border-white/5 flex items-start gap-2.5">
+        <input type="checkbox" data-toggle-ev="${esc(ev.id)}" ${ev.isDone ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-blue-600 cursor-pointer flex-shrink-0" />
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${(CATEGORY_META[ev.category] || CATEGORY_META['기타']).bg}">${esc(ev.category)}</span><span class="text-[10.5px] font-bold text-ink-500 dark:text-zinc-400">${esc(ev.client)}</span>${ev.assignee ? `<span class="text-[10px] text-ink-400">· ${esc(ev.assignee)}</span>` : ''}</div>
+          <button type="button" data-edit-ev="${esc(ev.id)}" class="text-left text-xs font-bold mt-1 hover:text-revi-600 cursor-pointer ${ev.isDone ? 'line-through opacity-50' : ''}">${esc(ev.title)}</button>
+          ${ev.memo ? `<p class="text-[11px] text-ink-500 dark:text-zinc-400 mt-0.5">${esc(ev.memo)}</p>` : ''}
+          <div class="text-[10px] text-ink-400 num mt-1">${esc(ev.date)}</div>
+        </div>
+      </div>`;
+      const selList = byDate[state.calSelectedDate] || [];
       document.getElementById('calSelectedEvents').innerHTML = selList.length ? selList.map(renderEvRow).join('') : `<div class="text-xs text-ink-400 py-4 text-center">선택한 날짜에 등록된 일정이 없습니다.</div>`;
       const upcoming = filtered.filter(e => !e.isDone && e.date >= todayIso).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
       document.getElementById('calUpcomingEvents').innerHTML = upcoming.length ? upcoming.map(renderEvRow).join('') : `<div class="text-xs text-ink-400 py-4 text-center">미완료 예정 일정이 없습니다.</div>`;
 
-      document.querySelectorAll('[data-toggle-ev]').forEach(chk => {
-        chk.addEventListener('change', async () => {
-          const ev = state.calendar.find(x => x.id === chk.dataset.toggleEv);
-          if (!ev) return;
-          ev.isDone = chk.checked;
-          ev.doneAt = ev.isDone ? new Date().toISOString().slice(0, 16).replace('T', ' ') : '';
-          saveJson(STORAGE_KEYS.calendar, state.calendar);
-          renderAll();
-          if (state.sheetUrl) {
-            try { await postToSheet({ action: 'calendar_upsert', event: ev }); } catch {}
-          }
-        });
-      });
-      document.querySelectorAll('[data-edit-ev]').forEach(b => {
-        b.addEventListener('click', () => openEventModal(b.dataset.editEv));
-      });
+      document.querySelectorAll('[data-toggle-ev]').forEach(chk => chk.addEventListener('change', async () => {
+        const ev = state.calendar.find(x => x.id === chk.dataset.toggleEv); if (!ev) return;
+        ev.isDone = chk.checked; ev.doneAt = ev.isDone ? new Date().toISOString().slice(0, 16).replace('T', ' ') : '';
+        saveJson(STORAGE_KEYS.calendar, state.calendar); renderAll();
+        if (state.sheetUrl) { try { await postToSheet({ action: 'calendar_upsert', event: ev }); } catch {} }
+      }));
+      document.querySelectorAll('[data-edit-ev]').forEach(b => b.addEventListener('click', () => openEventModal(b.dataset.editEv)));
     }
 
     function renderSettingsForms() {
@@ -1865,70 +1690,24 @@
       document.getElementById('thrZeroConvCost').value = state.prefs.thrZeroConvCost;
       document.getElementById('thrStaleDays').value = state.prefs.thrStaleDays;
       document.getElementById('gasCodeBox').textContent = GAS_CODE_TEMPLATE;
-
-      renderClientConfigEditor();
-    }
-
-    function renderClientConfigEditor() {
-      const notice = document.getElementById('cfgOutdatedNotice');
-      if (notice) notice.classList.toggle('hidden', !(state.connected && !state.hasConfigClients));
-
-      const list = state.configClients.length ? state.configClients : state.clients;
-      const q = (state.cfgSearch || '').trim().toLowerCase();
-      const selectedCnt = list.filter(c => c.autoSync).length;
-      const badge = document.getElementById('cfgSelectedCount');
-      if (badge) badge.textContent = `자동수집 선택 ${selectedCnt} / ${list.length}개`;
-
-      const editor = document.getElementById('clientConfigEditor');
-      const filtered = list
-        .map((c, idx) => ({ c, idx }))
-        .filter(({ c }) => !q || String(c.name || '').toLowerCase().includes(q) || String(c.tabName || '').toLowerCase().includes(q) || String(c.manager || '').toLowerCase().includes(q));
-
-      editor.innerHTML = filtered.map(({ c, idx }) => `
-        <div class="p-3 rounded-2xl border ${c.autoSync ? 'border-revi-300 dark:border-revi-500/40 bg-revi-50/40 dark:bg-revi-500/10' : 'border-ink-200/70 dark:border-white/10'} grid grid-cols-2 sm:grid-cols-6 gap-2 items-end text-xs">
-          <div class="col-span-2 sm:col-span-2 flex items-start gap-2 min-w-0">
-            <input data-ci="${idx}" data-cf="autoSync" type="checkbox" ${c.autoSync ? 'checked' : ''} title="매일 아침 자동 수집" class="w-4 h-4 mt-1 accent-blue-600 cursor-pointer flex-shrink-0" />
-            <div class="min-w-0 flex-1 space-y-0.5">
-              <input data-ci="${idx}" data-cf="name" type="text" value="${esc(c.name)}" class="dv-input w-full h-7 px-2 rounded-lg font-extrabold text-xs" />
-              <div class="flex items-center gap-1.5 text-[10px] text-ink-400 flex-wrap">
-                <span>탭: ${esc(c.tabName)}</span>
-                ${c.customerIdMasked ? `<span class="px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10 num">${esc(c.customerIdMasked)}</span>` : ''}
-                ${c.hasSheet === false ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 font-bold">수집 대기</span>' : ''}
-              </div>
-            </div>
-          </div>
-          <label class="space-y-0.5"><span class="text-[10px] font-bold text-ink-500">목표 ROAS(%)</span><input data-ci="${idx}" data-cf="targetRoas" type="number" value="${c.targetRoas}" class="dv-input w-full h-8 px-2 rounded-lg num" /></label>
-          <label class="space-y-0.5"><span class="text-[10px] font-bold text-ink-500">일예산(원)</span><input data-ci="${idx}" data-cf="dailyBudget" type="number" value="${c.dailyBudget || 0}" class="dv-input w-full h-8 px-2 rounded-lg num" /></label>
-          <label class="space-y-0.5"><span class="text-[10px] font-bold text-ink-500">담당자</span><input data-ci="${idx}" data-cf="manager" type="text" value="${esc(c.manager || '')}" class="dv-input w-full h-8 px-2 rounded-lg" /></label>
-          <label class="space-y-0.5"><span class="text-[10px] font-bold text-ink-500">상태</span>
-            <select data-ci="${idx}" data-cf="status" class="dv-input w-full h-8 px-2 rounded-lg">
-              <option value="활성" ${c.status !== '일시정지' ? 'selected' : ''}>활성</option>
-              <option value="일시정지" ${c.status === '일시정지' ? 'selected' : ''}>일시정지</option>
-            </select>
-          </label>
-        </div>
-      `).join('') || `<div class="py-8 text-center text-xs text-ink-400">검색 결과가 없습니다.</div>`;
-
-      editor.querySelectorAll('[data-ci][data-cf="autoSync"]').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const item = list[Number(chk.dataset.ci)];
-          if (item) item.autoSync = chk.checked;
-          if (badge) badge.textContent = `자동수집 선택 ${list.filter(x => x.autoSync).length} / ${list.length}개`;
-        });
-      });
     }
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ['briefing', 'overview', 'detail', 'calendar'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `nav-tab h-10 px-4 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer ${active ? 'nav-tab-active' : 'nav-tab-inactive'}`;
-      });
+      ['briefing', 'overview', 'detail', 'clients', 'calendar'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('nav-tab-active', btn.dataset.tab === tab));
       document.getElementById('periodToolbar').classList.toggle('hidden', !(tab === 'overview' || tab === 'detail'));
       renderAll();
+    }
+
+    function openSettingsTab(subTab = 'sheet') {
+      renderSettingsForms();
+      document.getElementById('modalSettings').classList.remove('hidden');
+      document.querySelectorAll('.stab-btn').forEach(b => {
+        const on = b.dataset.stab === subTab;
+        b.className = `stab-btn pb-2.5 border-b-2 cursor-pointer ${on ? 'border-revi-500 text-revi-600 dark:text-revi-400' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white'}`;
+      });
+      ['sheet', 'alerts', 'gas'].forEach(k => document.getElementById(`stab-${k}`).classList.toggle('hidden', k !== subTab));
     }
 
     function openEventModal(editId = '') {
@@ -1936,38 +1715,26 @@
       sel.innerHTML = `<option value="전체">전체</option>` + state.clients.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
       const delBtn = document.getElementById('btnDeleteEvent');
       if (editId) {
-        const ev = state.calendar.find(x => x.id === editId);
-        if (!ev) return;
+        const ev = state.calendar.find(x => x.id === editId); if (!ev) return;
         document.getElementById('eventModalTitle').textContent = '일정 수정';
-        document.getElementById('evId').value = ev.id;
-        document.getElementById('evDate').value = ev.date;
-        sel.value = ev.client || '전체';
-        document.getElementById('evTitle').value = ev.title;
-        document.getElementById('evCategory').value = ev.category || '기타';
-        document.getElementById('evAssignee').value = ev.assignee || '';
-        document.getElementById('evMemo').value = ev.memo || '';
-        delBtn.classList.remove('hidden');
+        document.getElementById('evId').value = ev.id; document.getElementById('evDate').value = ev.date;
+        sel.value = ev.client || '전체'; document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evCategory').value = ev.category || '기타'; document.getElementById('evAssignee').value = ev.assignee || '';
+        document.getElementById('evMemo').value = ev.memo || ''; delBtn.classList.remove('hidden');
       } else {
         document.getElementById('eventModalTitle').textContent = '일정 추가';
-        document.getElementById('evId').value = '';
-        document.getElementById('evDate').value = state.calSelectedDate || toIso(new Date());
+        document.getElementById('evId').value = ''; document.getElementById('evDate').value = state.calSelectedDate || toIso(new Date());
         sel.value = state.selectedClient === '__ALL__' ? '전체' : (state.clients.find(c => c.tabName === state.selectedClient)?.name || '전체');
-        document.getElementById('evTitle').value = '';
-        document.getElementById('evCategory').value = '보고';
-        document.getElementById('evAssignee').value = '';
-        document.getElementById('evMemo').value = '';
-        delBtn.classList.add('hidden');
+        document.getElementById('evTitle').value = ''; document.getElementById('evCategory').value = '보고';
+        document.getElementById('evAssignee').value = ''; document.getElementById('evMemo').value = ''; delBtn.classList.add('hidden');
       }
       document.getElementById('modalEvent').classList.remove('hidden');
     }
 
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
-      if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') {
-        window.dvDesktop.setTheme(dark);
-      }
-      renderOverview();
-      renderDetail();
+      if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') window.dvDesktop.setTheme(dark);
+      renderOverview(); renderDetail();
     }
 
     // ============================================================
@@ -1976,84 +1743,69 @@
     function init() {
       if (window.dvDesktop && window.dvDesktop.isDesktopApp) {
         document.body.classList.add('is-desktop');
-        window.dvDesktop.onNavigate(payload => {
-          if (payload && payload.tab) switchTab(payload.tab);
-        });
+        window.dvDesktop.onNavigate(payload => { if (payload && payload.tab) switchTab(payload.tab); });
       }
-
       state.prefs = { ...DEFAULT_PREFS, ...loadJson(STORAGE_KEYS.prefs, {}) };
-      const savedSheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl);
-      state.sheetUrl = savedSheetUrl !== null ? savedSheetUrl : DEFAULT_SHEET_URL;
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl);
+      state.sheetUrl = savedUrl !== null ? savedUrl : DEFAULT_SHEET_URL;
       if (state.prefs.dark) document.documentElement.classList.add('dark');
-      if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') {
-        window.dvDesktop.setTheme(Boolean(state.prefs.dark));
-      }
+      if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') window.dvDesktop.setTheme(Boolean(state.prefs.dark));
 
-      // Bind nav tabs
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.getElementById('btnOpenBriefing').addEventListener('click', () => switchTab('briefing'));
       document.getElementById('btnGoCalendarFromBrief').addEventListener('click', () => switchTab('calendar'));
+      document.getElementById('btnBfJumpCal').addEventListener('click', () => switchTab('calendar'));
+      document.getElementById('btnOpenGasFromBanner').addEventListener('click', () => openSettingsTab('gas'));
 
-      // Header buttons
-      document.getElementById('btnSyncNow').addEventListener('click', () => fetchSheetBundle(false));
-      document.getElementById('btnToggleDark').addEventListener('click', () => {
-        state.prefs.dark = !state.prefs.dark;
-        saveJson(STORAGE_KEYS.prefs, state.prefs);
-        applyTheme(state.prefs.dark);
-      });
-      document.getElementById('btnOpenSettings').addEventListener('click', () => {
-        renderSettingsForms();
-        document.getElementById('modalSettings').classList.remove('hidden');
-      });
-      document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.add('hidden'));
-
-      // Settings sub-tabs
-      document.querySelectorAll('.stab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.stab;
-          document.querySelectorAll('.stab-btn').forEach(b => {
-            const on = b.dataset.stab === t;
-            b.className = `stab-btn pb-2.5 border-b-2 cursor-pointer ${on ? 'border-revi-500 text-revi-600 dark:text-revi-400' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white'}`;
-          });
-          ['sheet', 'alerts', 'clients', 'gas'].forEach(k => document.getElementById(`stab-${k}`).classList.toggle('hidden', k !== t));
+      ['clientQuickSelect', 'clientQuickSelectMobile'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => {
+          state.selectedClient = e.target.value;
+          if (state.selectedClient !== '__ALL__' && state.activeTab === 'overview') switchTab('detail');
+          else renderAll();
         });
       });
+
+      document.querySelectorAll('.bf-stat-btn').forEach(b => b.addEventListener('click', () => { state.issueFilter = state.issueFilter === b.dataset.bfFilter ? 'all' : b.dataset.bfFilter; renderBriefing(); }));
+      document.querySelectorAll('.issue-filter-btn').forEach(b => b.addEventListener('click', () => { state.issueFilter = b.dataset.if; renderBriefing(); }));
+
+      document.getElementById('btnSyncNow').addEventListener('click', () => fetchSheetBundle(false));
+      document.getElementById('btnToggleDark').addEventListener('click', () => { state.prefs.dark = !state.prefs.dark; saveJson(STORAGE_KEYS.prefs, state.prefs); applyTheme(state.prefs.dark); });
+      document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsTab('sheet'));
+      document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('modalSettings').classList.add('hidden'));
+      document.querySelectorAll('.stab-btn').forEach(btn => btn.addEventListener('click', () => openSettingsTab(btn.dataset.stab)));
 
       document.getElementById('btnSaveSheetUrl').addEventListener('click', async () => {
         const u = document.getElementById('inputSheetUrl').value.trim();
         if (!u) { showToast('Apps Script 웹 앱 URL을 입력해 주세요.', 'error'); return; }
-        state.sheetUrl = u;
-        localStorage.setItem(STORAGE_KEYS.sheetUrl, u);
-        await fetchSheetBundle(false);
+        state.sheetUrl = u; localStorage.setItem(STORAGE_KEYS.sheetUrl, u); await fetchSheetBundle(false);
       });
       document.getElementById('btnClearSheetUrl').addEventListener('click', () => {
-        state.sheetUrl = '';
-        localStorage.setItem(STORAGE_KEYS.sheetUrl, '');
-        document.getElementById('inputSheetUrl').value = '';
-        loadDemoData();
-        showToast('연결이 해제되어 샘플 데이터로 전환했습니다.');
+        state.sheetUrl = ''; localStorage.setItem(STORAGE_KEYS.sheetUrl, '');
+        document.getElementById('inputSheetUrl').value = ''; loadDemoData(); showToast('연결이 해제되어 샘플 데이터로 전환했습니다.');
       });
       document.getElementById('btnSaveThresholds').addEventListener('click', () => {
         state.prefs.thrCostSpike = Number(document.getElementById('thrCostSpike').value) || 30;
         state.prefs.thrRoasDrop = Number(document.getElementById('thrRoasDrop').value) || 25;
         state.prefs.thrZeroConvCost = Number(document.getElementById('thrZeroConvCost').value) || 100000;
         state.prefs.thrStaleDays = Number(document.getElementById('thrStaleDays').value) || 2;
-        saveJson(STORAGE_KEYS.prefs, state.prefs);
-        detectClientIssues();
-        renderAll();
-        showToast('알림 기준을 저장했습니다.', 'success');
+        saveJson(STORAGE_KEYS.prefs, state.prefs); detectClientIssues(); renderAll(); showToast('알림 기준을 저장했습니다.', 'success');
       });
-      document.getElementById('inputCfgSearch').addEventListener('input', e => {
-        state.cfgSearch = e.target.value;
-        renderClientConfigEditor();
+      document.getElementById('btnCopyGas').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(GAS_CODE_TEMPLATE); showToast('최신 Apps Script 코드를 복사했습니다.', 'success'); }
+        catch { showToast('복사 권한이 없습니다. 직접 드래그해 복사하세요.', 'error'); }
       });
+
+      // Client management tab controls
+      document.getElementById('inputCfgSearch').addEventListener('input', e => { state.cfgSearch = e.target.value; renderClientConfigEditor(); });
+      document.querySelectorAll('.cfg-filter-btn').forEach(b => b.addEventListener('click', () => { state.cfgFilter = b.dataset.cfFilter; renderClientConfigEditor(); }));
       document.getElementById('btnCfgSelectAll').addEventListener('click', () => {
         const list = state.configClients.length ? state.configClients : state.clients;
         const q = (state.cfgSearch || '').trim().toLowerCase();
         list.forEach(c => {
-          if (!q || String(c.name || '').toLowerCase().includes(q) || String(c.tabName || '').toLowerCase().includes(q)) c.autoSync = true;
+          if (state.cfgFilter === 'on' && !c.autoSync) return;
+          if (state.cfgFilter === 'off' && c.autoSync) return;
+          if (state.cfgFilter === 'pending' && c.hasSheet !== false) return;
+          if (!q || `${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q)) c.autoSync = true;
         });
         renderClientConfigEditor();
       });
@@ -2061,128 +1813,63 @@
         const list = state.configClients.length ? state.configClients : state.clients;
         const q = (state.cfgSearch || '').trim().toLowerCase();
         list.forEach(c => {
-          if (!q || String(c.name || '').toLowerCase().includes(q) || String(c.tabName || '').toLowerCase().includes(q)) c.autoSync = false;
+          if (state.cfgFilter === 'on' && !c.autoSync) return;
+          if (state.cfgFilter === 'off' && c.autoSync) return;
+          if (state.cfgFilter === 'pending' && c.hasSheet !== false) return;
+          if (!q || `${c.name} ${c.tabName} ${c.manager || ''}`.toLowerCase().includes(q)) c.autoSync = false;
         });
         renderClientConfigEditor();
       });
       document.getElementById('btnSaveClientConfigs').addEventListener('click', async () => {
         const list = state.configClients.length ? state.configClients : state.clients;
         document.querySelectorAll('[data-ci]').forEach(el => {
-          const c = list[Number(el.dataset.ci)];
-          if (!c) return;
+          const c = list[Number(el.dataset.ci)]; if (!c) return;
           const f = el.dataset.cf;
           if (f === 'autoSync') c.autoSync = Boolean(el.checked);
           else if (f === 'targetRoas' || f === 'dailyBudget') c[f] = Number(el.value) || 0;
           else c[f] = el.value.trim();
         });
-        // Sync updated config back into active state.clients
-        const byTab = {};
-        list.forEach(c => { byTab[c.tabName] = c; });
-        state.clients.forEach(c => {
-          if (byTab[c.tabName]) {
-            c.name = byTab[c.tabName].name;
-            c.targetRoas = byTab[c.tabName].targetRoas;
-            c.dailyBudget = byTab[c.tabName].dailyBudget;
-            c.manager = byTab[c.tabName].manager;
-            c.status = byTab[c.tabName].status;
-            c.autoSync = byTab[c.tabName].autoSync;
-          }
-        });
-        const map = {};
-        list.forEach(c => { map[c.tabName] = { name: c.name, targetRoas: c.targetRoas, dailyBudget: c.dailyBudget, manager: c.manager, status: c.status, autoSync: Boolean(c.autoSync) }; });
+        const byTab = {}; list.forEach(c => { byTab[c.tabName] = c; });
+        state.clients.forEach(c => { if (byTab[c.tabName]) Object.assign(c, { name: byTab[c.tabName].name, targetRoas: byTab[c.tabName].targetRoas, dailyBudget: byTab[c.tabName].dailyBudget, manager: byTab[c.tabName].manager, status: byTab[c.tabName].status, autoSync: byTab[c.tabName].autoSync }); });
+        const map = {}; list.forEach(c => { map[c.tabName] = { name: c.name, targetRoas: c.targetRoas, dailyBudget: c.dailyBudget, manager: c.manager, status: c.status, autoSync: Boolean(c.autoSync) }; });
         saveJson(STORAGE_KEYS.clientConfigs, map);
-        detectClientIssues();
-        renderAll();
+        detectClientIssues(); renderAll();
         if (state.sheetUrl) {
           try {
             const r = await postToSheet({ action: 'config_save', clients: list });
             if (!r || !r.ok) throw new Error(r?.error || '저장 실패');
-            showToast(`구글 시트 _설정 탭에 저장했습니다 (자동수집 ${list.filter(x => x.autoSync).length}개).`, 'success');
-          } catch (err) {
-            showToast('로컬에만 저장됨: ' + err.message, 'error');
-          }
-        } else {
-          showToast('업체 목표 설정을 저장했습니다.', 'success');
-        }
-      });
-      document.getElementById('btnCopyGas').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(GAS_CODE_TEMPLATE); showToast('Apps Script 코드를 복사했습니다.', 'success'); }
-        catch { showToast('복사 권한이 없습니다. 코드를 직접 드래그해 복사하세요.', 'error'); }
+            showToast(`구글 시트 _설정 탭에 저장했습니다 (자동수집 ON ${list.filter(x => x.autoSync).length}개).`, 'success');
+          } catch (err) { showToast('로컬에만 저장됨: ' + err.message, 'error'); }
+        } else showToast('업체 설정을 저장했습니다.', 'success');
       });
 
-      // Briefing controls
-      document.getElementById('chkMorningEnabled').addEventListener('change', e => {
-        state.prefs.morningEnabled = e.target.checked;
-        saveJson(STORAGE_KEYS.prefs, state.prefs);
-        renderBriefing();
-      });
-      document.getElementById('inputMorningTime').addEventListener('change', e => {
-        state.prefs.morningTime = e.target.value || '09:00';
-        saveJson(STORAGE_KEYS.prefs, state.prefs);
-        renderBriefing();
-        showToast(`매일 아침 알림 시각이 ${state.prefs.morningTime}으로 설정되었습니다.`);
-      });
+      document.getElementById('chkMorningEnabled').addEventListener('change', e => { state.prefs.morningEnabled = e.target.checked; saveJson(STORAGE_KEYS.prefs, state.prefs); renderBriefing(); });
+      document.getElementById('inputMorningTime').addEventListener('change', e => { state.prefs.morningTime = e.target.value || '09:00'; saveJson(STORAGE_KEYS.prefs, state.prefs); renderBriefing(); showToast(`매일 아침 알림 시각: ${state.prefs.morningTime}`); });
       document.getElementById('btnRequestNotifPerm').addEventListener('click', async () => {
-        if (window.dvDesktop && window.dvDesktop.isDesktopApp) { showToast('데스크톱 앱은 별도 권한 없이 OS 팝업 알림이 자동 동작합니다.', 'success'); return; }
+        if (window.dvDesktop && window.dvDesktop.isDesktopApp) { showToast('데스크톱 앱은 OS 팝업 알림이 자동 동작합니다.', 'success'); return; }
         if (!('Notification' in window)) { showToast('이 브라우저는 알림을 지원하지 않습니다.', 'error'); return; }
         const p = await Notification.requestPermission();
         showToast(p === 'granted' ? '브라우저 알림이 허용되었습니다.' : '알림 권한이 거부되었습니다.', p === 'granted' ? 'success' : 'error');
       });
       document.getElementById('btnTestMorningPopup').addEventListener('click', () => sendMorningBriefingNotification(true));
       document.getElementById('btnAckAllAlerts').addEventListener('click', async () => {
-        state.alerts.forEach(a => a.read = true);
-        saveJson(STORAGE_KEYS.alerts, state.alerts);
-        renderBriefing();
-        updateBadges();
+        state.alerts.forEach(a => a.read = true); saveJson(STORAGE_KEYS.alerts, state.alerts); renderBriefing(); updateBadges();
         if (state.sheetUrl) { try { await postToSheet({ action: 'alert_ack' }); } catch {} }
         showToast('모든 알림을 읽음 처리했습니다.');
       });
 
-      // Period controls
-      document.querySelectorAll('.preset-btn').forEach(b => {
-        b.addEventListener('click', () => { state.preset = b.dataset.preset; computePresetDates(state.preset); renderOverview(); renderDetail(); });
-      });
-      document.getElementById('btnApplyDates').addEventListener('click', () => {
-        state.preset = '';
-        state.startB = document.getElementById('inputStartB').value;
-        state.endB = document.getElementById('inputEndB').value;
-        recalcCompareRange();
-        renderOverview(); renderDetail();
-      });
-      document.getElementById('chkCompare').addEventListener('change', e => {
-        state.compare = e.target.checked;
-        syncDateInputs();
-        renderOverview(); renderDetail();
-      });
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { state.preset = b.dataset.preset; computePresetDates(state.preset); renderOverview(); renderDetail(); }));
+      document.getElementById('btnApplyDates').addEventListener('click', () => { state.preset = ''; state.startB = document.getElementById('inputStartB').value; state.endB = document.getElementById('inputEndB').value; recalcCompareRange(); renderOverview(); renderDetail(); });
+      document.getElementById('chkCompare').addEventListener('change', e => { state.compare = e.target.checked; syncDateInputs(); renderOverview(); renderDetail(); });
 
-      // Chart metric toggles
-      document.querySelectorAll('.ov-metric-btn').forEach(b => b.addEventListener('click', () => {
-        state.ovMetric = b.dataset.om;
-        document.querySelectorAll('.ov-metric-btn').forEach(x => x.className = `ov-metric-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${x.dataset.om === state.ovMetric ? 'seg-active' : 'seg-inactive'}`);
-        renderOverview();
-      }));
-      document.querySelectorAll('.dt-metric-btn').forEach(b => b.addEventListener('click', () => {
-        state.dtMetric = b.dataset.dm;
-        document.querySelectorAll('.dt-metric-btn').forEach(x => x.className = `dt-metric-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${x.dataset.dm === state.dtMetric ? 'seg-active' : 'seg-inactive'}`);
-        renderDetail();
-      }));
-      document.querySelectorAll('.level-btn').forEach(b => b.addEventListener('click', () => {
-        state.detailLevel = b.dataset.level;
-        document.querySelectorAll('.level-btn').forEach(x => x.className = `level-btn px-3 py-1 rounded-full text-xs cursor-pointer ${x.dataset.level === state.detailLevel ? 'seg-active' : 'seg-inactive'}`);
-        renderDetail();
-      }));
+      document.querySelectorAll('.ov-metric-btn').forEach(b => b.addEventListener('click', () => { state.ovMetric = b.dataset.om; document.querySelectorAll('.ov-metric-btn').forEach(x => x.className = `ov-metric-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${x.dataset.om === state.ovMetric ? 'seg-active' : 'seg-inactive'}`); renderOverview(); }));
+      document.querySelectorAll('.dt-metric-btn').forEach(b => b.addEventListener('click', () => { state.dtMetric = b.dataset.dm; document.querySelectorAll('.dt-metric-btn').forEach(x => x.className = `dt-metric-btn px-2.5 py-1 rounded-full text-[11px] cursor-pointer ${x.dataset.dm === state.dtMetric ? 'seg-active' : 'seg-inactive'}`); renderDetail(); }));
+      document.querySelectorAll('.level-btn').forEach(b => b.addEventListener('click', () => { state.detailLevel = b.dataset.level; document.querySelectorAll('.level-btn').forEach(x => x.className = `level-btn px-3 py-1 rounded-full text-xs cursor-pointer ${x.dataset.level === state.detailLevel ? 'seg-active' : 'seg-inactive'}`); renderDetail(); }));
       document.getElementById('inputDetailSearch').addEventListener('input', e => { state.detailSearch = e.target.value; renderDetail(); });
 
-      // Calendar controls
-      document.getElementById('btnCalPrev').addEventListener('click', () => {
-        state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar();
-      });
-      document.getElementById('btnCalNext').addEventListener('click', () => {
-        state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar();
-      });
-      document.getElementById('btnCalToday').addEventListener('click', () => {
-        const now = new Date(); state.calYear = now.getFullYear(); state.calMonth = now.getMonth(); state.calSelectedDate = toIso(now); renderCalendar();
-      });
+      document.getElementById('btnCalPrev').addEventListener('click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+      document.getElementById('btnCalNext').addEventListener('click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+      document.getElementById('btnCalToday').addEventListener('click', () => { const n = new Date(); state.calYear = n.getFullYear(); state.calMonth = n.getMonth(); state.calSelectedDate = toIso(n); renderCalendar(); });
       document.getElementById('calFilterClient').addEventListener('change', e => { state.calFilterClient = e.target.value; renderCalendar(); });
       document.getElementById('btnNewEvent').addEventListener('click', () => openEventModal(''));
       document.getElementById('btnAddEventForSelected').addEventListener('click', () => openEventModal(''));
@@ -2193,56 +1880,27 @@
         e.preventDefault();
         const id = document.getElementById('evId').value || ('ev_' + Date.now());
         const existing = state.calendar.find(x => x.id === id);
-        const ev = {
-          id,
-          date: document.getElementById('evDate').value,
-          client: document.getElementById('evClient').value,
-          title: document.getElementById('evTitle').value.trim(),
-          category: document.getElementById('evCategory').value,
-          assignee: document.getElementById('evAssignee').value.trim(),
-          memo: document.getElementById('evMemo').value.trim(),
-          isDone: existing ? Boolean(existing.isDone) : false,
-          doneBy: existing ? existing.doneBy : '',
-          doneAt: existing ? existing.doneAt : ''
-        };
+        const ev = { id, date: document.getElementById('evDate').value, client: document.getElementById('evClient').value, title: document.getElementById('evTitle').value.trim(), category: document.getElementById('evCategory').value, assignee: document.getElementById('evAssignee').value.trim(), memo: document.getElementById('evMemo').value.trim(), isDone: existing ? Boolean(existing.isDone) : false, doneBy: existing ? existing.doneBy : '', doneAt: existing ? existing.doneAt : '' };
         const idx = state.calendar.findIndex(x => x.id === id);
         if (idx >= 0) state.calendar[idx] = ev; else state.calendar.push(ev);
-        saveJson(STORAGE_KEYS.calendar, state.calendar);
-        state.calSelectedDate = ev.date;
-        document.getElementById('modalEvent').classList.add('hidden');
-        renderAll();
-        if (state.sheetUrl) {
-          try { await postToSheet({ action: 'calendar_upsert', event: ev }); showToast('일정이 시트에 저장되었습니다.', 'success'); }
-          catch (err) { showToast('로컬에만 저장됨: ' + err.message, 'error'); }
-        } else {
-          showToast('일정을 저장했습니다.', 'success');
-        }
+        saveJson(STORAGE_KEYS.calendar, state.calendar); state.calSelectedDate = ev.date;
+        document.getElementById('modalEvent').classList.add('hidden'); renderAll();
+        if (state.sheetUrl) { try { await postToSheet({ action: 'calendar_upsert', event: ev }); showToast('일정이 시트에 저장되었습니다.', 'success'); } catch (err) { showToast('로컬에만 저장됨: ' + err.message, 'error'); } }
+        else showToast('일정을 저장했습니다.', 'success');
       });
-
       document.getElementById('btnDeleteEvent').addEventListener('click', async () => {
-        const id = document.getElementById('evId').value;
-        if (!id) return;
+        const id = document.getElementById('evId').value; if (!id) return;
         state.calendar = state.calendar.filter(x => x.id !== id);
-        saveJson(STORAGE_KEYS.calendar, state.calendar);
-        document.getElementById('modalEvent').classList.add('hidden');
-        renderAll();
+        saveJson(STORAGE_KEYS.calendar, state.calendar); document.getElementById('modalEvent').classList.add('hidden'); renderAll();
         if (state.sheetUrl) { try { await postToSheet({ action: 'calendar_delete', id }); } catch {} }
         showToast('일정을 삭제했습니다.');
       });
 
-      // Boot data
-      if (state.sheetUrl) {
-        fetchSheetBundle(true);
-      } else {
-        loadDemoData();
-      }
-
-      // Check morning notification every 30s & refresh sheet every 5 min
+      if (state.sheetUrl) fetchSheetBundle(true); else loadDemoData();
       setInterval(checkMorningSchedule, 30000);
       setInterval(() => { if (state.sheetUrl) fetchSheetBundle(true); }, 300000);
       checkMorningSchedule();
     }
-
     init();
   </script>
 </body>
