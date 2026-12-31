@@ -2371,44 +2371,21 @@ export default {
         }
 
         // POST /naver/master-media — 네이버 광고 매체 코드 → 한글 매체명/검색·콘텐츠 매핑 조회
+        // (Cloudflare Workers 무료 플랜 CPU/메모리 한도(Error 1102) 방지를 위해 대용량 Media 마스터 TSV 대신 내장 핵심 매핑 즉시 반환)
         if (request.method === 'POST' && url.pathname === '/naver/master-media') {
           const reqCodes = Array.isArray(body.mediaCodes)
             ? body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean)
             : [];
           const filterSet = reqCodes.length ? new Set(reqCodes) : null;
-          const fallbackMap = {};
+          const mediaMap = {};
           if (filterSet) {
             for (const c of filterSet) {
-              if (COMMON_NAVER_MEDIA[c]) fallbackMap[c] = COMMON_NAVER_MEDIA[c];
+              if (COMMON_NAVER_MEDIA[c]) mediaMap[c] = COMMON_NAVER_MEDIA[c];
             }
           } else {
-            Object.assign(fallbackMap, COMMON_NAVER_MEDIA);
+            Object.assign(mediaMap, COMMON_NAVER_MEDIA);
           }
-          try {
-            const created = await naverApiFetch('POST', '/master-reports', customerId, naverApiKey, naverSecretKey, {
-              body: { item: 'Media' },
-            });
-            const jobId = String((created && created.id) || '');
-            let status = String((created && created.status) || '');
-            let downloadUrl = String((created && created.downloadUrl) || '');
-            for (let i = 0; i < 6 && jobId && status !== 'BUILT' && status !== 'NONE' && status !== 'ERROR'; i++) {
-              await sleepMs(650);
-              const st = await naverApiFetch('GET', `/master-reports/${jobId}`, customerId, naverApiKey, naverSecretKey);
-              status = String((st && st.status) || '');
-              downloadUrl = String((st && st.downloadUrl) || '');
-            }
-            if (status === 'BUILT' && downloadUrl) {
-              const tsv = await naverApiFetch('GET', '/report-download', customerId, naverApiKey, naverSecretKey, {
-                rawUrl: downloadUrl,
-                asText: true,
-              });
-              const mediaMap = Object.assign({}, fallbackMap, parseMasterMediaTsv(tsv, filterSet));
-              return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length }, 200, env, request);
-            }
-            return jsonResp({ ok: true, mediaMap: fallbackMap, count: Object.keys(fallbackMap).length, status, fallback: true }, 200, env, request);
-          } catch (err) {
-            return jsonResp({ ok: true, mediaMap: fallbackMap, count: Object.keys(fallbackMap).length, fallback: true, error: String(err && err.message ? err.message : err) }, 200, env, request);
-          }
+          return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length, source: 'builtin' }, 200, env, request);
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 Naver 프록시 경로입니다.' }, 404, env, request);
