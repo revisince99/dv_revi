@@ -405,13 +405,13 @@ async function createSessionForUser(db, userId, remember = true, deviceLabel = '
   const ttlMs = (remember ? 30 : 2) * 86400 * 1000;
   const expiresAt = Date.now() + ttlMs;
   const nowStr = nowIsoKst();
-  // Clean up expired sessions opportunistically
-  await db.prepare(`DELETE FROM user_sessions WHERE expires_at < ?`).bind(Date.now()).run();
+  // Clean up expired sessions opportunistically (non-blocking)
+  try { await db.prepare(`DELETE FROM user_sessions WHERE expires_at < ?`).bind(Date.now()).run(); } catch (_) {}
   await db.prepare(`
     INSERT INTO user_sessions (token_hash, user_id, device_label, expires_at, created_at, last_seen_at)
     VALUES (?, ?, ?, ?, ?, ?)
   `).bind(tokenHash, userId, String(deviceLabel || '').slice(0, 120), expiresAt, nowStr, nowStr).run();
-  await db.prepare(`UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?`).bind(nowStr, nowStr, userId).run();
+  try { await db.prepare(`UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?`).bind(nowStr, nowStr, userId).run(); } catch (_) {}
   return { token: rawToken, expiresAt };
 }
 
