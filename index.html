@@ -12,6 +12,7 @@
   <title>DV REVI · 네이버 검색광고 멀티업체 성과 센터</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
     tailwind.config = {
@@ -2100,6 +2101,60 @@
             </div>
           </div>
 
+          <!-- Excel / CSV Direct Import & 2-Period Compare Bar (Coexists with API Fetch) -->
+          <div id="kwExcelBar" class="rounded-2xl border border-dashed border-black/[0.14] dark:border-white/[0.16] bg-ink-50/60 dark:bg-white/[0.025] px-3.5 py-2.5 flex flex-wrap items-center gap-2 transition">
+            <input id="kwExcelInput" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple class="hidden" />
+            <button id="btnKwExcelUpload" type="button" class="h-8 px-3 rounded-xl bg-white dark:bg-white/10 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 border border-black/[0.1] dark:border-white/15 text-[11.5px] font-extrabold text-ink-800 dark:text-zinc-100 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+              <span>엑셀/CSV 올리기 (1~2개)</span>
+            </button>
+            <span id="kwExcelHint" class="text-[11px] text-ink-400 dark:text-zinc-400">또는 파일을 여기로 드래그 · 예: <b>최근 30일</b> + <b>최근 90일</b> (기간·유형 자동 인식)</span>
+            <div id="kwExcelFilePills" class="hidden flex flex-wrap items-center gap-1.5"></div>
+            <div id="kwExcelSwitchWrap" class="hidden ml-auto inline-flex items-center gap-1 p-0.5 rounded-xl bg-white/80 dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10">
+              <button type="button" data-kw-xview="primary" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer">파일 A</button>
+              <button type="button" data-kw-xview="secondary" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer">파일 B</button>
+              <button type="button" data-kw-xview="compare" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer">비교</button>
+            </div>
+            <button id="btnKwExcelClear" type="button" class="hidden h-7 px-2.5 rounded-lg text-[11px] font-bold text-ink-400 hover:text-apple-red hover:bg-rose-50 dark:hover:bg-rose-500/15 cursor-pointer transition">닫기</button>
+          </div>
+
+          <!-- 2-File Period Comparison Panel (Shown when 2 Excel files loaded & Compare active) -->
+          <div id="kwComparePanel" class="hidden rounded-2xl border border-indigo-200/80 dark:border-indigo-500/30 bg-white dark:bg-[#141418] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">기간 비교</span>
+                  <h4 id="kwCompareTitle" class="text-xs font-extrabold text-ink-900 dark:text-white">단기 vs 장기 효율 비교</h4>
+                </div>
+                <p id="kwCompareSub" class="text-[11px] text-ink-400 num"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input id="kwCompareSearch" type="text" placeholder="항목 검색..." class="h-8 px-2.5 rounded-lg border border-black/[0.08] dark:border-white/10 bg-[#FAFAFC] dark:bg-white/[0.04] text-[11.5px] font-semibold w-36 focus:outline-none focus:border-indigo-500" />
+                <select id="kwCompareFilter" class="h-8 px-2 rounded-lg border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1E1E24] text-[11px] font-bold">
+                  <option value="all">전체</option>
+                  <option value="down">ROAS 하락 ↓</option>
+                  <option value="up">ROAS 개선 ↑</option>
+                  <option value="new">신규 항목</option>
+                  <option value="gone">이탈 항목</option>
+                </select>
+                <select id="kwCompareSort" class="h-8 px-2 rounded-lg border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1E1E24] text-[11px] font-bold">
+                  <option value="cost_desc">단기 광고비순</option>
+                  <option value="roas_drop">ROAS 하락폭순</option>
+                  <option value="roas_rise">ROAS 상승폭순</option>
+                  <option value="rev_diff">매출 증감순</option>
+                </select>
+                <button id="btnKwCompareCsv" type="button" class="h-8 px-2.5 rounded-lg border border-black/[0.08] dark:border-white/10 hover:border-indigo-400 text-[11px] font-bold cursor-pointer">CSV</button>
+              </div>
+            </div>
+            <div id="kwCompareSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div class="rounded-xl border border-black/[0.06] dark:border-white/10 overflow-x-auto max-h-[460px] overflow-y-auto custom-scroll">
+              <table class="w-full text-[11.5px]">
+                <thead id="kwCompareThead" class="sticky top-0 bg-ink-50 dark:bg-[#1C1C22] text-ink-500 dark:text-zinc-400 z-10"></thead>
+                <tbody id="kwCompareTbody" class="divide-y divide-black/[0.05] dark:divide-white/[0.06]"></tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- Real-Time Fetch Progress Bar -->
           <div id="kwProgressWrap" class="hidden rounded-2xl p-3.5 bg-violet-50/70 dark:bg-violet-500/10 border border-violet-200/70 dark:border-violet-500/25 space-y-2">
             <div class="flex items-center justify-between gap-2 text-xs">
@@ -3039,7 +3094,7 @@
     // ============================================================
     // 1. CONSTANTS, TEMPLATES & STATE
     // ============================================================
-    const APP_VERSION = '2026-12-30.16';
+    const APP_VERSION = '2026-12-30.17';
     const DEFAULT_WORKER_URL = 'https://dv-revi-sync.tltkzkdl2.workers.dev';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxB3l7rc9UF7ioMkX557LitNKlGAsa5vDSYiO7738J7LP9cAW2E645cvLGC8AWIlbgBaA/exec';
     const GAS_CODE_TEMPLATE = "/**\n * DV REVI - \uc5c5\uccb4\ubcc4 \ub124\uc774\ubc84 \uac80\uc0c9\uad11\uace0 \uc131\uacfc \ub300\uc2dc\ubcf4\ub4dc (Google Apps Script)\n *\n * \uc0ac\uc6a9\ubc95:\n * 1. Google \uc2a4\ud504\ub808\ub4dc\uc2dc\ud2b8 \uc0c1\ub2e8 \uba54\ub274 [\ud655\uc7a5 \ud504\ub85c\uadf8\ub7a8] -> [Apps Script]\n * 2. \uae30\uc874 \ucf54\ub4dc\ub97c \ubaa8\ub450 \uc9c0\uc6b0\uace0 \uc774 \ud30c\uc77c \ub0b4\uc6a9\uc744 \ubd99\uc5ec\ub123\uae30 \ud6c4 \uc800\uc7a5\n * 3. \uc6b0\uce21 \uc0c1\ub2e8 [\ubc30\ud3ec] -> [\uc0c8 \ubc30\ud3ec] -> \uc720\ud615: [\uc6f9 \uc571]\n *    - \uc2e4\ud589 \uc0ac\uc6a9\uc790: \ub098\n *    - \uc561\uc138\uc2a4 \uad8c\ud55c: \ubaa8\ub4e0 \uc0ac\uc6a9\uc790 (\ub610\ub294 \uc870\uc9c1 \ub0b4 \uc0ac\uc6a9\uc790)\n * 4. \uc0dd\uc131\ub41c \uc6f9 \uc571 URL(.../exec)\uc744 DV REVI \ub300\uc2dc\ubcf4\ub4dc [\uc124\uc815]\uc5d0 \uc785\ub825\n *\n * \uc120\ud0dd: \ub9e4\uc77c \uc544\uce68 \uc790\ub3d9 \uc774\uc288 \uac10\uc9c0 \ud2b8\ub9ac\uac70\n * - \uc88c\uce21 [\ud2b8\ub9ac\uac70] \uba54\ub274 -> \ud2b8\ub9ac\uac70 \ucd94\uac00\n * - \uc2e4\ud589\ud560 \ud568\uc218: sendMorningBriefingTrigger / \uc2dc\uac04 \uae30\ubc18 / \uc77c \ud0c0\uc774\uba38 / \uc624\uc804 8\uc2dc~9\uc2dc\n * - \ud504\ub85c\uc81d\ud2b8 \uc124\uc815 -> \uc2a4\ud06c\ub9bd\ud2b8 \uc18d\uc131\uc5d0 \uc544\ub798 \uac12\uc744 \ucd94\uac00\ud558\uba74 \uc774\uba54\uc77c/\uc6f9\ud6c5\ub3c4 \uc790\ub3d9 \ubc1c\uc1a1\ub429\ub2c8\ub2e4.\n *   - ALERT_EMAIL: \uc218\uc2e0 \uc774\uba54\uc77c (\uc27c\ud45c\ub85c \ubcf5\uc218 \uc9c0\uc815 \uac00\ub2a5)\n *   - ALERT_WEBHOOK_URL: Slack/Discord/Dooray/Google Chat \ub4f1 Incoming Webhook URL\n */\n\nconst SYSTEM_TABS = {\n  config: {\n    name: '_\uc124\uc815',\n    headers: ['\uc5c5\uccb4\uba85', '\uc2dc\ud2b8\ud0ed\uba85', '\ubaa9\ud45cROAS(%)', '\uc77c\uc608\uc0b0(\uc6d0)', '\ub2f4\ub2f9\uc790', '\uc0c1\ud0dc', '\uc54c\ub9bc\ud65c\uc131', '\uba54\ubaa8', 'CUSTOMER_ID', '\uc790\ub3d9\uc218\uc9d1', '\uadf8\ub8f9', '\ube44\uc988\uba38\ub2c8']\n  },\n  calendar: {\n    name: '_\uce98\ub9b0\ub354',\n    headers: ['event_id', 'date', 'client', 'title', 'category', 'assignee', 'is_done', 'done_by', 'done_at', 'memo']\n  },\n  alerts: {\n    name: '_\uc54c\ub9bc\ub85c\uadf8',\n    headers: ['alert_id', 'created_at', 'date', 'client', 'severity', 'title', 'body', 'read']\n  }\n};\n\nconst AD_HEADERS = ['\ub0a0\uc9dc', '\ucea0\ud398\uc778\uc720\ud615', '\ucea0\ud398\uc778', '\uad11\uace0\uadf8\ub8f9', '\ub178\ucd9c\uc218', '\ud074\ub9ad\uc218', '\ucd1d\ube44\uc6a9', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\uc218', '\uad6c\ub9e4\uc644\ub8cc \uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc5c5\ub370\uc774\ud2b8\uc77c\uc2dc'];\nconst IGNORED_TAB_NAMES = ['\uc0ac\uc6a9\uc548\ub0b4', '\uac00\uc774\ub4dc', 'guide', 'README', 'readme'];\nconst DEFAULT_TARGET_ROAS = 300;\nconst TIMEZONE = 'Asia/Seoul';\n\nfunction safeEqualStr(a, b) {\n  const sa = String(a || '');\n  const sb = String(b || '');\n  if (!sa.length || !sb.length || sa.length !== sb.length) return false;\n  let diff = 0;\n  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);\n  return diff === 0;\n}\n\nfunction verifySyncSecret(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('SYNC_SECRET');\n  if (!expected) return true; // Optional until configured in Script Properties\n  return safeEqualStr(supplied, expected);\n}\n\nfunction verifyDashboardWriteKey(supplied) {\n  const expected = PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY');\n  if (!expected) return true; // Optional until configured in Script Properties\n  return safeEqualStr(supplied, expected);\n}\n\nfunction getSecurityStatus() {\n  const props = PropertiesService.getScriptProperties();\n  return {\n    syncSecretConfigured: Boolean(props.getProperty('SYNC_SECRET')),\n    dashboardKeyConfigured: Boolean(props.getProperty('DASHBOARD_KEY'))\n  };\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction getOrCreateSheet(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    if (headers && headers.length) {\n      sh.getRange(1, 1, 1, headers.length).setValues([headers]);\n      sh.setFrozenRows(1);\n    }\n  }\n  return sh;\n}\n\nfunction isClientTab(name) {\n  if (!name) return false;\n  const trimmed = String(name).trim();\n  if (trimmed.startsWith('_')) return false;\n  if (IGNORED_TAB_NAMES.indexOf(trimmed) !== -1) return false;\n  return true;\n}\n\nfunction normDate(v) {\n  if (!v && v !== 0) return '';\n  if (v instanceof Date && !isNaN(v.getTime())) {\n    return Utilities.formatDate(v, TIMEZONE, 'yyyy-MM-dd');\n  }\n  const s = String(v).trim()\n    .replace(/\\./g, '-')\n    .replace(/\\//g, '-')\n    .replace(/\\s+/g, '')\n    .replace(/-$/, '');\n  const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return '';\n  return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');\n}\n\nfunction toNum(v) {\n  if (typeof v === 'number') return isFinite(v) ? v : 0;\n  if (v === null || v === undefined || v === '') return 0;\n  const cleaned = String(v).replace(/[,\uc6d0%\\s\u20a9]/g, '').trim();\n  const n = Number(cleaned);\n  return isFinite(n) ? n : 0;\n}\n\nfunction findHeaderIndex(headers, candidates) {\n  const norm = headers.map(h => String(h || '').replace(/\\s+/g, '').toLowerCase());\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    const exact = norm.indexOf(target);\n    if (exact !== -1) return exact;\n  }\n  for (let i = 0; i < candidates.length; i++) {\n    const target = candidates[i].replace(/\\s+/g, '').toLowerCase();\n    for (let j = 0; j < norm.length; j++) {\n      if (norm[j] && norm[j].indexOf(target) !== -1) return j;\n    }\n  }\n  return -1;\n}\n\nfunction readConfigMap() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n  const lastRow = sh.getLastRow();\n  const map = {};\n  if (lastRow <= 1) return map;\n  const colCount = Math.max(8, Math.min(SYSTEM_TABS.config.headers.length, sh.getLastColumn()));\n  const rows = sh.getRange(2, 1, lastRow - 1, colCount).getValues();\n  rows.forEach(r => {\n    const name = String(r[0] || '').trim();\n    const tab = String(r[1] || name).trim();\n    if (!tab) return;\n    map[tab] = {\n      name: name || tab,\n      tabName: tab,\n      targetRoas: toNum(r[2]) || DEFAULT_TARGET_ROAS,\n      dailyBudget: toNum(r[3]) || 0,\n      manager: String(r[4] || '').trim(),\n      status: String(r[5] || '\ud65c\uc131').trim() || '\ud65c\uc131',\n      alertEnabled: String(r[6]).toUpperCase() !== 'FALSE',\n      memo: String(r[7] || '').trim(),\n      customerId: r.length > 8 ? String(r[8] || '').replace(/[^\\d]/g, '').trim() : '',\n      autoSync: r.length > 9 ? String(r[9]).toUpperCase() === 'TRUE' : false,\n      group: r.length > 10 ? String(r[10] || '').trim() : '',\n      bizmoney: r.length > 11 && r[11] !== '' ? toNum(r[11]) : null\n    };\n  });\n  return map;\n}\n\nfunction readClientSheetRows(sh, days, startCut, endCut) {\n  const lastRow = sh.getLastRow();\n  const lastCol = sh.getLastColumn();\n  if (lastRow <= 1 || lastCol < 5) return [];\n\n  const allVals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 12)).getValues();\n  // Detect header row within first 5 rows (handles Naver CSV title row)\n  let headerIdx = 0;\n  for (let i = 0; i < Math.min(5, allVals.length); i++) {\n    const joined = allVals[i].join(' ');\n    if (joined.indexOf('\ucea0\ud398\uc778') !== -1 || joined.indexOf('\ub178\ucd9c') !== -1 || joined.indexOf('\ud074\ub9ad') !== -1) {\n      headerIdx = i;\n      break;\n    }\n  }\n  const headers = allVals[headerIdx];\n  const iDate = findHeaderIndex(headers, ['\ub0a0\uc9dc', '\uc77c\ubcc4', '\uc77c\uc790', 'date']);\n  const iType = findHeaderIndex(headers, ['\ucea0\ud398\uc778\uc720\ud615', '\uc720\ud615', '\ub9e4\uccb4\uad6c\ubd84', 'type']);\n  const iCamp = findHeaderIndex(headers, ['\ucea0\ud398\uc778', '\ucea0\ud398\uc778\uba85', 'campaign']);\n  const iGrp  = findHeaderIndex(headers, ['\uad11\uace0\uadf8\ub8f9', '\uad11\uace0\uadf8\ub8f9\uba85', '\uadf8\ub8f9', 'adgroup']);\n  const iImp  = findHeaderIndex(headers, ['\ub178\ucd9c\uc218', '\ub178\ucd9c', 'impressions']);\n  const iClk  = findHeaderIndex(headers, ['\ud074\ub9ad\uc218', '\ud074\ub9ad', 'clicks']);\n  const iCost = findHeaderIndex(headers, ['\ucd1d\ube44\uc6a9', '\ucd1d\ube44\uc6a9(vat\ud3ec\ud568,\uc6d0)', '\ube44\uc6a9', '\uad11\uace0\ube44', 'cost']);\n  const iConv = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\uc218', '\uad6c\ub9e4\uc804\ud658\uc218', '\uc804\ud658\uc218', 'conversions']);\n  const iRev  = findHeaderIndex(headers, ['\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uad6c\ub9e4\uc644\ub8cc\uc804\ud658\ub9e4\ucd9c\uc561', '\uc804\ud658\ub9e4\ucd9c\uc561(\uc6d0)', '\uc804\ud658\ub9e4\ucd9c\uc561', '\ub9e4\ucd9c\uc561', 'revenue']);\n\n  if (iDate === -1 || iCost === -1) return [];\n\n  const rows = [];\n  const dateSet = {};\n  for (let i = headerIdx + 1; i < allVals.length; i++) {\n    const r = allVals[i];\n    const d = normDate(r[iDate]);\n    if (!d) continue;\n    dateSet[d] = true;\n    rows.push([\n      d,\n      iType !== -1 ? String(r[iType] || '').trim() : '',\n      iCamp !== -1 ? String(r[iCamp] || '').trim() : '',\n      iGrp !== -1 ? String(r[iGrp] || '').trim() : '',\n      iImp !== -1 ? toNum(r[iImp]) : 0,\n      iClk !== -1 ? toNum(r[iClk]) : 0,\n      iCost !== -1 ? toNum(r[iCost]) : 0,\n      iConv !== -1 ? toNum(r[iConv]) : 0,\n      iRev !== -1 ? toNum(r[iRev]) : 0\n    ]);\n  }\n\n  if (!rows.length) return [];\n  const dates = Object.keys(dateSet).sort();\n  let minD = startCut || '';\n  if (!minD && days > 0) {\n    const cutIdx = Math.max(0, dates.length - days);\n    minD = dates[cutIdx];\n  }\n  const maxD = endCut || dates[dates.length - 1];\n  return rows.filter(r => (!minD || r[0] >= minD) && (!maxD || r[0] <= maxD));\n}\n\nfunction readCalendar() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.calendar.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      date: normDate(r[1]),\n      client: String(r[2] || '\uc804\uccb4').trim(),\n      title: String(r[3] || '').trim(),\n      category: String(r[4] || '\uae30\ud0c0').trim(),\n      assignee: String(r[5] || '').trim(),\n      isDone: String(r[6]).toUpperCase() === 'TRUE',\n      doneBy: String(r[7] || '').trim(),\n      doneAt: String(r[8] || '').trim(),\n      memo: String(r[9] || '').trim()\n    }));\n}\n\nfunction readAlerts() {\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) return [];\n  return sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getDisplayValues()\n    .filter(r => r[0])\n    .map(r => ({\n      id: String(r[0]),\n      createdAt: String(r[1] || ''),\n      date: normDate(r[2]),\n      client: String(r[3] || '\uc804\uccb4'),\n      severity: String(r[4] || 'info'),\n      title: String(r[5] || ''),\n      body: String(r[6] || ''),\n      read: String(r[7]).toUpperCase() === 'TRUE'\n    }))\n    .reverse();\n}\n\nfunction buildMetaAndData(days, includeRows) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  const configMap = readConfigMap();\n  const sheets = ss.getSheets();\n  const clients = [];\n  const rowsByClient = {};\n  const allDatesSet = {};\n  let totalRows = 0;\n\n  sheets.forEach(sh => {\n    const tabName = sh.getName();\n    if (!isClientTab(tabName)) return;\n    const rows = readClientSheetRows(sh, days || 90, '', '');\n    const dSet = {};\n    rows.forEach(r => { dSet[r[0]] = true; allDatesSet[r[0]] = true; });\n    const dates = Object.keys(dSet).sort();\n    const cfg = configMap[tabName] || {\n      name: tabName,\n      tabName,\n      targetRoas: DEFAULT_TARGET_ROAS,\n      dailyBudget: 0,\n      manager: '',\n      status: '\ud65c\uc131',\n      alertEnabled: true,\n      memo: ''\n    };\n    clients.push({\n      tabName,\n      name: cfg.name || tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cfg.customerId),\n      customerIdMasked: cfg.customerId ? ('****' + String(cfg.customerId).slice(-4)) : '',\n      rowCount: rows.length,\n      dateCount: dates.length,\n      minDate: dates[0] || '',\n      maxDate: dates[dates.length - 1] || ''\n    });\n    totalRows += rows.length;\n    if (includeRows) rowsByClient[tabName] = rows;\n  });\n\n  const configClients = Object.values(configMap).map(cfg => {\n    const hasSheet = Boolean(ss.getSheetByName(cfg.tabName));\n    const cid = String(cfg.customerId || '');\n    return {\n      tabName: cfg.tabName,\n      name: cfg.name || cfg.tabName,\n      targetRoas: cfg.targetRoas,\n      dailyBudget: cfg.dailyBudget,\n      manager: cfg.manager,\n      status: cfg.status,\n      alertEnabled: cfg.alertEnabled,\n      memo: cfg.memo,\n      group: cfg.group || '',\n      bizmoney: cfg.bizmoney,\n      autoSync: Boolean(cfg.autoSync),\n      hasCustomerId: Boolean(cid),\n      customerIdMasked: cid ? ('****' + cid.slice(-4)) : '',\n      hasSheet\n    };\n  });\n\n  const allDates = Object.keys(allDatesSet).sort();\n  return {\n    spreadsheetTitle: ss.getName(),\n    spreadsheetUrl: ss.getUrl(),\n    updatedAt: Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),\n    totalRows,\n    minDate: allDates[0] || '',\n    maxDate: allDates[allDates.length - 1] || '',\n    dates: allDates,\n    clients,\n    configClients,\n    rowsByClient: includeRows ? rowsByClient : undefined\n  };\n}\n\nfunction summarizeDay(rows, dateStr) {\n  let imp = 0, click = 0, cost = 0, conv = 0, rev = 0;\n  rows.forEach(r => {\n    if (r[0] !== dateStr) return;\n    imp += r[4]; click += r[5]; cost += r[6]; conv += r[7]; rev += r[8];\n  });\n  return {\n    imp, click, cost, conv, rev,\n    roas: cost > 0 ? (rev / cost) * 100 : 0,\n    ctr: imp > 0 ? (click / imp) * 100 : 0,\n    cpc: click > 0 ? cost / click : 0\n  };\n}\n\nfunction detectIssuesFromData(bundle) {\n  const issues = [];\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const todayMs = new Date(todayStr + 'T00:00:00+09:00').getTime();\n\n  bundle.clients.forEach(c => {\n    if (c.status !== '\ud65c\uc131' || !c.alertEnabled) return;\n    const rows = (bundle.rowsByClient && bundle.rowsByClient[c.tabName]) || [];\n    if (!rows.length) {\n      issues.push({\n        client: c.name, severity: 'warning', date: todayStr,\n        title: '\ub370\uc774\ud130 \uc5c6\uc74c',\n        body: `${c.tabName} \ud0ed\uc5d0 \uc778\uc2dd \uac00\ub2a5\ud55c \uad11\uace0 \ub370\uc774\ud130\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.`\n      });\n      return;\n    }\n\n    const dates = Array.from(new Set(rows.map(r => r[0]))).sort();\n    const latestDate = dates[dates.length - 1];\n    const prevDate = dates.length > 1 ? dates[dates.length - 2] : '';\n\n    // Stale data check (> 2 days old)\n    const latestMs = new Date(latestDate + 'T00:00:00+09:00').getTime();\n    const diffDays = Math.floor((todayMs - latestMs) / 86400000);\n    if (diffDays >= 2) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ub370\uc774\ud130 \ubbf8\uac31\uc2e0 (${diffDays}\uc77c \uacbd\uacfc)`,\n        body: `\ucd5c\uadfc \ub370\uc774\ud130\uac00 ${latestDate} \uae30\uc900\uc785\ub2c8\ub2e4. \uc2dc\ud2b8 \uc5c5\ub370\uc774\ud2b8 \uc5ec\ubd80\ub97c \ud655\uc778\ud558\uc138\uc694.`\n      });\n    }\n\n    const cur = summarizeDay(rows, latestDate);\n    const prev = prevDate ? summarizeDay(rows, prevDate) : null;\n\n    if (cur.cost > 0 && cur.roas < c.targetRoas * 0.8) {\n      issues.push({\n        client: c.name, severity: 'critical', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ud06c\uac8c \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \ube44\uc6a9 ${Math.round(cur.cost).toLocaleString()}\uc6d0, \ub9e4\ucd9c ${Math.round(cur.rev).toLocaleString()}\uc6d0`\n      });\n    } else if (cur.cost > 0 && cur.roas < c.targetRoas) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\ubaa9\ud45c ROAS \ubbf8\ub2ec (${Math.round(cur.roas)}% / \ubaa9\ud45c ${c.targetRoas}%)`,\n        body: `${latestDate} \uc804\uc77c \ube44\uc6a9 \ub300\ube44 \ub9e4\ucd9c \ud6a8\uc728 \uc810\uac80\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.`\n      });\n    }\n\n    if (prev && prev.cost > 0) {\n      const costChg = ((cur.cost - prev.cost) / prev.cost) * 100;\n      if (costChg >= 30) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 \ube44\uc6a9 \uae09\uc99d (+${Math.round(costChg)}%)`,\n          body: `${Math.round(prev.cost).toLocaleString()}\uc6d0 \u2192 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n        });\n      }\n      if (prev.roas > 0 && ((cur.roas - prev.roas) / prev.roas) * 100 <= -25) {\n        issues.push({\n          client: c.name, severity: 'critical', date: latestDate,\n          title: `\uc804\uc77c \ub300\ube44 ROAS \uae09\ub77d (${Math.round(prev.roas)}% \u2192 ${Math.round(cur.roas)}%)`,\n          body: `\uc804\ud658\uc218 ${prev.conv}\uac74 \u2192 ${cur.conv}\uac74`\n        });\n      }\n    }\n\n    if (c.dailyBudget > 0 && cur.cost > c.dailyBudget * 1.15) {\n      issues.push({\n        client: c.name, severity: 'warning', date: latestDate,\n        title: `\uc77c\uc608\uc0b0 \ucd08\uacfc \uc9d1\ud589 (${Math.round((cur.cost / c.dailyBudget) * 100)}%)`,\n        body: `\uc124\uc815 \uc77c\uc608\uc0b0 ${Math.round(c.dailyBudget).toLocaleString()}\uc6d0 / \uc9d1\ud589 ${Math.round(cur.cost).toLocaleString()}\uc6d0`\n      });\n    }\n\n    // Campaign zero conversion warning\n    const campMap = {};\n    rows.filter(r => r[0] === latestDate).forEach(r => {\n      const key = r[2] || '\uae30\ud0c0';\n      if (!campMap[key]) campMap[key] = { cost: 0, conv: 0 };\n      campMap[key].cost += r[6];\n      campMap[key].conv += r[7];\n    });\n    Object.keys(campMap).forEach(camp => {\n      const v = campMap[camp];\n      if (v.cost >= 100000 && v.conv === 0) {\n        issues.push({\n          client: c.name, severity: 'warning', date: latestDate,\n          title: `${camp} \ucea0\ud398\uc778 \ubb34\uc804\ud658`,\n          body: `\ube44\uc6a9 ${Math.round(v.cost).toLocaleString()}\uc6d0 \uc9d1\ud589 \ub300\ube44 \uad6c\ub9e4 \uc804\ud658 0\uac74`\n        });\n      }\n    });\n  });\n\n  return issues;\n}\n\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    const action = p.action || 'bundle';\n    const days = Math.min(180, Math.max(7, Number(p.days) || 60));\n\n    if (action === 'meta') {\n      const meta = buildMetaAndData(days, false);\n      return jsonOut(Object.assign({ ok: true }, meta));\n    }\n\n    if (action === 'sync_targets') {\n      if (!verifySyncSecret(p.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const cfgMap = readConfigMap();\n      const targets = Object.values(cfgMap).filter(c => c.autoSync && c.customerId && c.status !== '\uc77c\uc2dc\uc815\uc9c0');\n      return jsonOut({ ok: true, count: targets.length, targets });\n    }\n\n    if (action === 'calendar_get') {\n      return jsonOut({ ok: true, events: readCalendar() });\n    }\n\n    if (action === 'alerts_get') {\n      return jsonOut({ ok: true, alerts: readAlerts() });\n    }\n\n    if (action === 'client_rows') {\n      const clientTab = String(p.client || '').trim();\n      const ss = SpreadsheetApp.getActiveSpreadsheet();\n      const sh = ss.getSheetByName(clientTab);\n      if (!sh || !isClientTab(clientTab)) {\n        return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc2dc\ud2b8 \ud0ed\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: ' + clientTab });\n      }\n      const rows = readClientSheetRows(sh, days, p.start || '', p.end || '');\n      return jsonOut({ ok: true, client: clientTab, rows });\n    }\n\n    if (action === 'all_rows') {\n      const data = buildMetaAndData(days, true);\n      return jsonOut(Object.assign({ ok: true }, data));\n    }\n\n    if (action === 'issues') {\n      const data = buildMetaAndData(days, true);\n      const issues = detectIssuesFromData(data);\n      return jsonOut({ ok: true, date: data.maxDate, count: issues.length, issues });\n    }\n\n    // Default: full bootstrap bundle (single fast HTTP round-trip)\n    const data = buildMetaAndData(days, true);\n    const calendar = readCalendar();\n    const alerts = readAlerts();\n    const issues = p.skipIssues === '1' ? [] : detectIssuesFromData(data);\n    return jsonOut(Object.assign({ ok: true, calendar, alerts, issues, securityStatus: getSecurityStatus() }, data));\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n\nfunction replaceRows(tabCfg, rows) {\n  const sh = getOrCreateSheet(tabCfg.name, tabCfg.headers);\n  const lastRow = sh.getLastRow();\n  if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, tabCfg.headers.length).clearContent();\n  if (rows.length > 0) sh.getRange(2, 1, rows.length, tabCfg.headers.length).setValues(rows);\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const action = body.action || '';\n\n    const isDashboardWrite = ['calendar_save', 'calendar_upsert', 'calendar_delete', 'alert_ack', 'config_save'].indexOf(action) !== -1;\n    if (isDashboardWrite && !verifyDashboardWriteKey(body.dashboardKey)) {\n      return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (DASHBOARD_KEY \ubd88\uc77c\uce58)' });\n    }\n\n    if (action === 'calendar_save') {\n      const rows = (body.events || []).map(ev => [\n        ev.id || ('ev_' + Date.now()),\n        normDate(ev.date),\n        ev.client || '\uc804\uccb4',\n        ev.title || '',\n        ev.category || '\uae30\ud0c0',\n        ev.assignee || '',\n        Boolean(ev.isDone),\n        ev.doneBy || '',\n        ev.doneAt || '',\n        ev.memo || ''\n      ]);\n      replaceRows(SYSTEM_TABS.calendar, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'calendar_upsert') {\n      const ev = body.event || {};\n      const sh = getOrCreateSheet(SYSTEM_TABS.calendar.name, SYSTEM_TABS.calendar.headers);\n      const events = readCalendar();\n      const idx = events.findIndex(x => x.id === ev.id);\n      const record = {\n        id: ev.id || ('ev_' + Date.now()),\n        date: normDate(ev.date),\n        client: ev.client || '\uc804\uccb4',\n        title: ev.title || '',\n        category: ev.category || '\uae30\ud0c0',\n        assignee: ev.assignee || '',\n        isDone: Boolean(ev.isDone),\n        doneBy: ev.doneBy || '',\n        doneAt: ev.doneAt || '',\n        memo: ev.memo || ''\n      };\n      if (idx >= 0) events[idx] = record; else events.push(record);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, event: record, count: events.length });\n    }\n\n    if (action === 'calendar_delete') {\n      const targetId = String(body.id || '');\n      const events = readCalendar().filter(x => x.id !== targetId);\n      replaceRows(SYSTEM_TABS.calendar, events.map(x => [\n        x.id, x.date, x.client, x.title, x.category, x.assignee, x.isDone, x.doneBy, x.doneAt, x.memo\n      ]));\n      return jsonOut({ ok: true, count: events.length });\n    }\n\n    if (action === 'alert_ack') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const lastRow = sh.getLastRow();\n      if (lastRow <= 1) return jsonOut({ ok: true, updated: 0 });\n      const vals = sh.getRange(2, 1, lastRow - 1, SYSTEM_TABS.alerts.headers.length).getValues();\n      const targetId = body.id ? String(body.id) : '';\n      let updated = 0;\n      vals.forEach(r => {\n        if (!targetId || String(r[0]) === targetId) {\n          if (String(r[7]).toUpperCase() !== 'TRUE') {\n            r[7] = true;\n            updated++;\n          }\n        }\n      });\n      sh.getRange(2, 1, vals.length, SYSTEM_TABS.alerts.headers.length).setValues(vals);\n      return jsonOut({ ok: true, updated });\n    }\n\n    if (action === 'config_save') {\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existing = readConfigMap();\n      (body.clients || []).forEach(c => {\n        if (!c || !c.tabName || !isClientTab(c.tabName)) return;\n        const prev = existing[c.tabName] || {};\n        const cid = c.customerId !== undefined ? String(c.customerId || '').replace(/[^\\d]/g, '') : String(prev.customerId || '');\n        existing[c.tabName] = {\n          name: c.name !== undefined ? String(c.name || c.tabName) : (prev.name || c.tabName),\n          tabName: String(c.tabName),\n          targetRoas: c.targetRoas !== undefined ? (toNum(c.targetRoas) || DEFAULT_TARGET_ROAS) : (prev.targetRoas || DEFAULT_TARGET_ROAS),\n          dailyBudget: c.dailyBudget !== undefined ? toNum(c.dailyBudget) : (prev.dailyBudget || 0),\n          manager: c.manager !== undefined ? String(c.manager || '') : (prev.manager || ''),\n          status: c.status !== undefined ? String(c.status || '\ud65c\uc131') : (prev.status || '\ud65c\uc131'),\n          alertEnabled: c.alertEnabled !== undefined ? Boolean(c.alertEnabled) : (prev.alertEnabled !== false),\n          memo: c.memo !== undefined ? String(c.memo || '') : (prev.memo || ''),\n          customerId: cid,\n          autoSync: c.autoSync !== undefined ? Boolean(c.autoSync) : Boolean(prev.autoSync),\n          group: c.group !== undefined ? String(c.group || '').trim() : String(prev.group || ''),\n          bizmoney: c.bizmoney !== undefined && c.bizmoney !== null ? toNum(c.bizmoney) : (prev.bizmoney !== undefined ? prev.bizmoney : null)\n        };\n      });\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName,\n        c.tabName,\n        toNum(c.targetRoas) || DEFAULT_TARGET_ROAS,\n        toNum(c.dailyBudget) || 0,\n        c.manager || '',\n        c.status || '\ud65c\uc131',\n        c.alertEnabled !== false,\n        c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '',\n        Boolean(c.autoSync),\n        c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, count: rows.length });\n    }\n\n    if (action === 'update_client_meta') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const tabName = String(body.tabName || '').trim();\n      const existing = readConfigMap();\n      if (!tabName || !existing[tabName]) return jsonOut({ ok: false, error: '\uc5c5\uccb4 \uc124\uc815 \uc5c6\uc74c: ' + tabName });\n      if (body.bizmoney !== undefined && body.bizmoney !== null) existing[tabName].bizmoney = toNum(body.bizmoney);\n      const rows = Object.values(existing).map(c => [\n        c.name || c.tabName, c.tabName, toNum(c.targetRoas) || DEFAULT_TARGET_ROAS, toNum(c.dailyBudget) || 0,\n        c.manager || '', c.status || '\ud65c\uc131', c.alertEnabled !== false, c.memo || '',\n        c.customerId ? (\"'\" + c.customerId) : '', Boolean(c.autoSync), c.group || '',\n        c.bizmoney !== null && c.bizmoney !== undefined ? c.bizmoney : ''\n      ]);\n      replaceRows(SYSTEM_TABS.config, rows);\n      return jsonOut({ ok: true, tabName, bizmoney: existing[tabName].bizmoney });\n    }\n\n    if (action === 'upsert_client_rows') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const tabName = String(body.tabName || body.client || '').trim();\n      if (!tabName || !isClientTab(tabName)) {\n        return jsonOut({ ok: false, error: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \uc5c5\uccb4 \ud0ed\uba85: ' + tabName });\n      }\n      const inRows = Array.isArray(body.rows) ? body.rows : [];\n      if (!inRows.length) return jsonOut({ ok: true, tabName, inserted: 0, updated: 0, totalRows: 0 });\n\n      const sh = getOrCreateSheet(tabName, AD_HEADERS);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const lastRow = sh.getLastRow();\n      const existing = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).getValues() : [];\n      const map = {};\n      existing.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const k = d + '|||' + String(r[1] || '') + '|||' + String(r[2] || '') + '|||' + String(r[3] || '');\n        map[k] = [d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), String(r[9] || nowStr)];\n      });\n      let inserted = 0, updated = 0;\n      inRows.forEach(r => {\n        const d = normDate(r[0]); if (!d) return;\n        const type = String(r[1] || ''), camp = String(r[2] || ''), grp = String(r[3] || '');\n        const k = d + '|||' + type + '|||' + camp + '|||' + grp;\n        if (map[k]) updated++; else inserted++;\n        map[k] = [d, type, camp, grp, toNum(r[4]), toNum(r[5]), toNum(r[6]), toNum(r[7]), toNum(r[8]), nowStr];\n      });\n      const out = Object.values(map).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]));\n      if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, AD_HEADERS.length).clearContent();\n      if (out.length > 0) sh.getRange(2, 1, out.length, AD_HEADERS.length).setValues(out);\n      return jsonOut({ ok: true, tabName, inserted, updated, totalRows: out.length });\n    }\n\n    if (action === 'merge_discovered_clients') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const incoming = Array.isArray(body.clients) ? body.clients : [];\n      const sh = getOrCreateSheet(SYSTEM_TABS.config.name, SYSTEM_TABS.config.headers);\n      // Ensure headers include CUSTOMER_ID, \uc790\ub3d9\uc218\uc9d1, \uadf8\ub8f9, \ube44\uc988\uba38\ub2c8\n      sh.getRange(1, 1, 1, SYSTEM_TABS.config.headers.length).setValues([SYSTEM_TABS.config.headers]);\n      const existingMap = readConfigMap();\n      const existingIds = {};\n      Object.values(existingMap).forEach(c => { if (c.customerId) existingIds[String(c.customerId)] = true; });\n      const existingTabs = {};\n      Object.keys(existingMap).forEach(t => { existingTabs[t] = true; });\n\n      const toAppend = [];\n      let skipped = 0;\n      incoming.forEach(item => {\n        const cid = String(item.customerId || '').replace(/[^\\d]/g, '').trim();\n        if (!cid || existingIds[cid]) { skipped++; return; }\n        existingIds[cid] = true;\n        const rawLabel = String(item.name || item.loginId || ('\uc5c5\uccb4_' + cid)).trim().replace(/[\\\\/?*[\\]:]/g, '_').slice(0, 40);\n        let tabName = rawLabel || ('\uc5c5\uccb4_' + cid);\n        if (existingTabs[tabName] || !isClientTab(tabName)) tabName = `${rawLabel}_${cid.slice(-4)}`;\n        existingTabs[tabName] = true;\n        toAppend.push([\n          rawLabel || tabName,\n          tabName,\n          DEFAULT_TARGET_ROAS,\n          0,\n          '',\n          '\ud65c\uc131',\n          true,\n          item.memo || 'API \uc790\ub3d9 \ubc1c\uacac (\ub0b4 \uacc4\uc815\uc73c\ub85c \ub4f1\ub85d\ud558\uba74 \ub9e4\uc77c \uc790\ub3d9 \uc218\uc9d1)',\n          \"'\" + cid,\n          false,\n          '',\n          ''\n        ]);\n      });\n      if (toAppend.length > 0) {\n        sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, SYSTEM_TABS.config.headers.length).setValues(toAppend);\n      }\n      return jsonOut({ ok: true, added: toAppend.length, skipped, totalClients: Object.keys(existingIds).length });\n    }\n\n    if (action === 'log_sync_status') {\n      if (!verifySyncSecret(body.secret)) return jsonOut({ ok: false, error: '\uc778\uc99d \uc2e4\ud328 (SYNC_SECRET \ubd88\uc77c\uce58)' });\n      const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n      const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n      const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n      const severity = String(body.severity || 'good');\n      const title = String(body.title || '\uc790\ub3d9 \uc218\uc9d1 \uc644\ub8cc');\n      const text = String(body.body || '');\n      sh.getRange(sh.getLastRow() + 1, 1, 1, SYSTEM_TABS.alerts.headers.length).setValues([[\n        'al_sync_' + Date.now(), nowStr, String(body.date || todayStr), '\uc790\ub3d9\uc218\uc9d1', severity, title, text, severity === 'good'\n      ]]);\n      return jsonOut({ ok: true });\n    }\n\n    return jsonOut({ ok: false, error: '\uc9c0\uc6d0\ud558\uc9c0 \uc54a\ub294 \uc694\uccad\uc785\ub2c8\ub2e4: ' + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/**\n * \ub9e4\uc77c \uc544\uce68 \uc2dc\uac04 \uae30\ubc18 \ud2b8\ub9ac\uac70\uc6a9 \ud568\uc218\n * Apps Script [\ud2b8\ub9ac\uac70]\uc5d0\uc11c \ub9e4\uc77c \uc624\uc804 8~9\uc2dc \uc2e4\ud589\uc73c\ub85c \ub4f1\ub85d\ud558\uc138\uc694.\n */\nfunction sendMorningBriefingTrigger() {\n  const data = buildMetaAndData(30, true);\n  const issues = detectIssuesFromData(data);\n  const todayStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');\n  const nowStr = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm:ss');\n  const sh = getOrCreateSheet(SYSTEM_TABS.alerts.name, SYSTEM_TABS.alerts.headers);\n\n  const newRows = [];\n  if (issues.length === 0) {\n    newRows.push(['al_' + Date.now(), nowStr, data.maxDate || todayStr, '\uc804\uccb4', 'good', '\uc804 \uc5c5\uccb4 \ud2b9\uc774 \uc774\uc288 \uc5c6\uc74c', '\ubaa8\ub4e0 \ud65c\uc131 \uc5c5\uccb4\uac00 \uc815\uc0c1 \ubc94\uc704 \ub0b4 \uc131\uacfc\uc785\ub2c8\ub2e4.', false]);\n  } else {\n    issues.slice(0, 30).forEach((it, idx) => {\n      newRows.push([\n        'al_' + Date.now() + '_' + idx,\n        nowStr,\n        it.date || todayStr,\n        it.client,\n        it.severity,\n        it.title,\n        it.body,\n        false\n      ]);\n    });\n  }\n  if (newRows.length) {\n    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, SYSTEM_TABS.alerts.headers.length).setValues(newRows);\n  }\n\n  // Optional: Calendar items due today\n  const todayEvents = readCalendar().filter(ev => ev.date === todayStr && !ev.isDone);\n  const critCount = issues.filter(i => i.severity === 'critical').length;\n  const warnCount = issues.filter(i => i.severity === 'warning').length;\n\n  const lines = [\n    `[DV REVI \uc544\uce68 \ube0c\ub9ac\ud551 \u00b7 ${todayStr}]`,\n    `\ub370\uc774\ud130 \uae30\uc900\uc77c: ${data.maxDate || '-'} | \uae34\uae09 ${critCount}\uac74 \u00b7 \uc8fc\uc758 ${warnCount}\uac74 | \uc624\ub298 \uc77c\uc815 ${todayEvents.length}\uac74`,\n    ''\n  ];\n  issues.slice(0, 10).forEach(i => {\n    const tag = i.severity === 'critical' ? '\ud83d\udea8' : (i.severity === 'warning' ? '\u26a0\ufe0f' : '\u2705');\n    lines.push(`${tag} [${i.client}] ${i.title} \u2014 ${i.body}`);\n  });\n  if (todayEvents.length) {\n    lines.push('', '\ud83d\udcc5 \uc624\ub298\uc758 \uc8fc\uc694 \uc77c\uc815:');\n    todayEvents.forEach(ev => lines.push(`- [${ev.client}] ${ev.title} (${ev.assignee || '\ubbf8\uc9c0\uc815'})`));\n  }\n  const summaryText = lines.join('\\n');\n\n  const props = PropertiesService.getScriptProperties();\n  const webhookUrl = props.getProperty('ALERT_WEBHOOK_URL');\n  if (webhookUrl) {\n    try {\n      UrlFetchApp.fetch(webhookUrl, {\n        method: 'post',\n        contentType: 'application/json',\n        payload: JSON.stringify({ text: summaryText, content: summaryText }),\n        muteHttpExceptions: true\n      });\n    } catch (err) {\n      Logger.log('Webhook error: ' + err);\n    }\n  }\n\n  const emailTo = props.getProperty('ALERT_EMAIL');\n  if (emailTo) {\n    try {\n      MailApp.sendEmail({\n        to: emailTo,\n        subject: `[DV REVI] ${todayStr} \uc544\uce68 \uc774\uc288 \ube0c\ub9ac\ud551 (\uae34\uae09 ${critCount} \u00b7 \uc8fc\uc758 ${warnCount})`,\n        body: summaryText\n      });\n    } catch (err) {\n      Logger.log('Email error: ' + err);\n    }\n  }\n}\n";
@@ -3132,6 +3187,14 @@
         loading: false,
         abortCtrl: null,
         result: null,
+        excel: {
+          files: [],       // up to 2 parsed datasets, auto-sorted [short/primary, long/secondary]
+          view: 'primary', // 'primary' | 'secondary' | 'compare'
+          cmpSearch: '',
+          cmpFilter: 'all',
+          cmpSort: 'cost_desc',
+          lastCmpRows: [],
+        },
       },
       sheetUrl: localStorage.getItem(STORAGE_KEYS.sheetUrl) || DEFAULT_SHEET_URL,
       workerUrl: localStorage.getItem(STORAGE_KEYS.workerUrl) || DEFAULT_WORKER_URL,
@@ -10969,11 +11032,661 @@
       });
     }
 
+    // ============================================================
+    // 15. EFFICIENCY STUDIO — EXCEL / CSV IMPORT & 2-FILE COMPARE
+    // ============================================================
+    function kwExcelNormHeader(h) {
+      return String(h || '').replace(/\s+/g, '').replace(/[()\[\],·\-_]/g, '').toLowerCase();
+    }
+
+    function kwExcelFindCol(normHeaders, candidates) {
+      for (const c of candidates) {
+        const nc = kwExcelNormHeader(c);
+        const exact = normHeaders.indexOf(nc);
+        if (exact !== -1) return exact;
+      }
+      for (const c of candidates) {
+        const nc = kwExcelNormHeader(c);
+        if (!nc) continue;
+        const idx = normHeaders.findIndex(h => h && h.includes(nc));
+        if (idx !== -1) return idx;
+      }
+      return -1;
+    }
+
+    function kwExcelToNum(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      if (v === null || v === undefined || v === '') return 0;
+      const cleaned = String(v).replace(/[,원%\s₩건회]/g, '').trim();
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function kwExcelNormDate(v) {
+      if (!v && v !== 0) return '';
+      if (v instanceof Date && !Number.isNaN(v.getTime())) {
+        return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+      }
+      if (typeof v === 'number' && v > 20000 && v < 70000 && window.XLSX?.SSF?.parse_date_code) {
+        const d = XLSX.SSF.parse_date_code(v);
+        if (d) return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+      }
+      const s = String(v).trim().replace(/[./]/g, '-').replace(/\s+/g, '');
+      const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      const m8 = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (m8) return `${m8[1]}-${m8[2]}-${m8[3]}`;
+      return '';
+    }
+
+    function kwExcelMapAgeCode(raw) {
+      const s = String(raw || '').replace(/\s+/g, '').toLowerCase();
+      if (/^ag/i.test(s)) return s.toUpperCase();
+      if (s.includes('00') || s.includes('14') || s.includes('10대') || s.includes('18') || s.includes('19세미만')) return 'AG1519';
+      if (s.includes('15') && s.includes('19')) return 'AG1519';
+      if (s.includes('20') && s.includes('24')) return 'AG2024';
+      if (s.includes('25') && s.includes('29')) return 'AG2529';
+      if (s.includes('20대')) return 'AG2024';
+      if (s.includes('30') && s.includes('34')) return 'AG3034';
+      if (s.includes('35') && s.includes('39')) return 'AG3539';
+      if (s.includes('30대')) return 'AG3034';
+      if (s.includes('40') && s.includes('44')) return 'AG4044';
+      if (s.includes('45') && s.includes('49')) return 'AG4549';
+      if (s.includes('40대')) return 'AG4044';
+      if (s.includes('50') && s.includes('54')) return 'AG5054';
+      if (s.includes('55') && s.includes('59')) return 'AG5559';
+      if (s.includes('50대')) return 'AG5054';
+      if (s.includes('60') || s.includes('65') || s.includes('이상')) return 'AG6064';
+      if (s.includes('미분류') || s.includes('알수') || s.includes('기타') || s === '-' || !s) return 'AGU';
+      return 'AG' + s.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 8);
+    }
+
+    function kwExcelMapGenderCode(raw) {
+      const s = String(raw || '').replace(/\s+/g, '').toLowerCase();
+      if (s === 'gnm' || s === 'gnf' || s === 'gnu') return s.toUpperCase();
+      if (s.includes('남') || s === 'm' || s === 'male') return 'GNM';
+      if (s.includes('여') || s === 'f' || s === 'female') return 'GNF';
+      return 'GNU';
+    }
+
+    function kwExcelReadRowsFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const name = String(file.name || '').toLowerCase();
+        const isText = name.endsWith('.csv') || name.endsWith('.tsv') || name.endsWith('.txt');
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽지 못했습니다: ' + file.name));
+        reader.onload = (e) => {
+          try {
+            const buf = e.target.result;
+            let wb;
+            if (isText) {
+              let text = new TextDecoder('utf-8').decode(buf);
+              const badChars = (text.match(/\uFFFD/g) || []).length;
+              if (badChars >= 2) {
+                try { text = new TextDecoder('euc-kr').decode(buf); } catch (_) {}
+              }
+              const sep = (name.endsWith('.tsv') || (text.split('\n')[0] || '').includes('\t')) ? '\t' : ',';
+              if (window.XLSX) {
+                wb = XLSX.read(text, { type: 'string', FS: sep, raw: false });
+              } else {
+                const rows = text.split(/\r?\n/).map(l => l.split(sep));
+                return resolve(rows);
+              }
+            } else {
+              if (!window.XLSX) return reject(new Error('엑셀 라이브러리(SheetJS)가 로드되지 않았습니다.'));
+              wb = XLSX.read(buf, { type: 'array', cellDates: true });
+            }
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+            resolve(rows);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function kwExcelDetectPeriod(rows, headerIdx, dateColIdx, filename) {
+      const dateSet = new Set();
+      if (dateColIdx !== -1) {
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const d = kwExcelNormDate(rows[i][dateColIdx]);
+          if (d) dateSet.add(d);
+        }
+      }
+      if (dateSet.size > 0) {
+        const sorted = Array.from(dateSet).sort();
+        const since = sorted[0], until = sorted[sorted.length - 1];
+        const spanDays = Math.max(1, Math.round((new Date(until + 'T00:00:00') - new Date(since + 'T00:00:00')) / 86400000) + 1);
+        return { since, until, spanDays, label: `${spanDays}일` };
+      }
+      // Fallback: check title/meta rows above header for YYYY-MM-DD ~ YYYY-MM-DD
+      const preText = rows.slice(0, Math.min(8, headerIdx + 1)).map(r => (r || []).join(' ')).join(' ') + ' ' + String(filename || '');
+      const rangeM = preText.match(/(\d{4}[.\-/]?\d{2}[.\-/]?\d{2})\s*[~_\-–]\s*(\d{4}[.\-/]?\d{2}[.\-/]?\d{2})/);
+      if (rangeM) {
+        const since = kwExcelNormDate(rangeM[1]);
+        const until = kwExcelNormDate(rangeM[2]);
+        if (since && until && until >= since) {
+          const spanDays = Math.max(1, Math.round((new Date(until + 'T00:00:00') - new Date(since + 'T00:00:00')) / 86400000) + 1);
+          return { since, until, spanDays, label: `${spanDays}일` };
+        }
+      }
+      // Fallback: look for "30일", "90일", "7일", "14일", "60일" in filename or header text
+      const dM = preText.match(/(?:최근\s*)?(\d{1,3})\s*일/);
+      if (dM) {
+        const n = Number(dM[1]);
+        if (n >= 1 && n <= 366) return { since: '', until: '', spanDays: n, label: `최근 ${n}일` };
+      }
+      return { since: '', until: '', spanDays: 0, label: '기간 미상' };
+    }
+
+    async function kwExcelParseFile(file) {
+      const rows = await kwExcelReadRowsFromFile(file);
+      if (!rows || !rows.length) throw new Error('빈 파일입니다: ' + file.name);
+
+      // Find header row within first 10 rows
+      let headerIdx = 0;
+      let bestScore = -1;
+      for (let i = 0; i < Math.min(10, rows.length); i++) {
+        const norm = (rows[i] || []).map(kwExcelNormHeader);
+        let score = 0;
+        if (norm.some(h => h.includes('노출') || h === 'imp')) score += 2;
+        if (norm.some(h => h.includes('클릭') || h === 'clk')) score += 2;
+        if (norm.some(h => h.includes('비용') || h.includes('광고비') || h === 'cost')) score += 2;
+        if (norm.some(h => h.includes('키워드') || h.includes('검색어') || h.includes('매체') || h.includes('연령') || h.includes('성별'))) score += 3;
+        if (score > bestScore) { bestScore = score; headerIdx = i; }
+      }
+      const rawHeaders = (rows[headerIdx] || []).map(h => String(h || '').trim());
+      const nh = rawHeaders.map(kwExcelNormHeader);
+
+      const iDate = kwExcelFindCol(nh, ['날짜', '일별', '일자', '기간', 'date', 'statdt']);
+      const iCamp = kwExcelFindCol(nh, ['캠페인', '캠페인명', 'campaign']);
+      const iGrp = kwExcelFindCol(nh, ['광고그룹', '광고그룹명', '그룹', 'adgroup']);
+      const iKw = kwExcelFindCol(nh, ['키워드', '등록키워드', 'keyword']);
+      const iTerm = kwExcelFindCol(nh, ['검색어', '실제검색어', '유입검색어', 'query', 'term']);
+      const iMatch = kwExcelFindCol(nh, ['검색유형', '매치유형', '일치유형', 'matchtype']);
+      const iMedia = kwExcelFindCol(nh, ['매체명', '노출매체', '매체', 'media', '미디어']);
+      const iAge = kwExcelFindCol(nh, ['연령대', '연령', '나이', 'age']);
+      const iGender = kwExcelFindCol(nh, ['성별', 'gender']);
+      const iDevice = kwExcelFindCol(nh, ['기기', '디바이스', 'pc모바일', '매체구분', 'device']);
+      const iBid = kwExcelFindCol(nh, ['현재입찰가', '입찰가', '키워드입찰가', 'bidamt', 'bid']);
+      const iQi = kwExcelFindCol(nh, ['품질지수', 'qi']);
+      const iImp = kwExcelFindCol(nh, ['노출수', '노출', 'impressions', 'imp']);
+      const iClk = kwExcelFindCol(nh, ['클릭수', '클릭', 'clicks', 'clk']);
+      const iCost = kwExcelFindCol(nh, ['총비용vat포함', '총비용', '광고비', '비용', 'cost', 'salesamt']);
+      const iConv = kwExcelFindCol(nh, ['구매완료전환수', '구매전환수', '전환수', 'conv', 'purchaseccnt']);
+      const iRev = kwExcelFindCol(nh, ['구매완료전환매출액', '전환매출액', '구매매출액', '매출액', '매출', 'rev', 'purchaseconvamt']);
+      const iRnk = kwExcelFindCol(nh, ['평균노출순위', '평균순위', '순위', 'avgrnk']);
+
+      if (iImp === -1 && iClk === -1 && iCost === -1) {
+        throw new Error(`[${file.name}] 노출수/클릭수/비용 컬럼을 찾을 수 없습니다.`);
+      }
+
+      const costHdr = iCost !== -1 ? rawHeaders[iCost] : '';
+      const costIncludesVat = /포함|vat포함/i.test(costHdr);
+      const period = kwExcelDetectPeriod(rows, headerIdx, iDate, file.name);
+      const fname = String(file.name || '').toLowerCase();
+
+      // Auto-detect mode
+      let mode = 'powerlink';
+      let subView = 'registered';
+      let demoSub = 'age';
+      if (iAge !== -1 || iGender !== -1) {
+        mode = 'demo';
+        demoSub = iAge !== -1 ? 'age' : 'gender';
+      } else if (iMedia !== -1 && iKw === -1 && iTerm === -1) {
+        mode = 'media';
+      } else if (iTerm !== -1 && (fname.includes('쇼핑') || fname.includes('shopping') || (iMatch === -1 && nh.some(h => h.includes('상품') || h.includes('쇼핑'))))) {
+        mode = 'shopping';
+      } else if (iTerm !== -1 && (iMatch !== -1 || iKw === -1)) {
+        mode = 'powerlink';
+        subView = 'terms';
+      } else {
+        mode = 'powerlink';
+        subView = 'registered';
+      }
+
+      const campSet = new Map();
+      const grpSet = new Map();
+      const regMap = new Map();
+      const termMap = new Map();
+      const shopMap = new Map();
+      const mediaAggMap = new Map();
+      const mediaDict = {};
+      const demoMap = new Map();
+      let rowCount = 0;
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+        const firstStr = String(r[0] || '').trim();
+        if (firstStr === '합계' || firstStr === '총합계' || firstStr === '전체 합계' || firstStr === 'Summary') continue;
+
+        const imp = iImp !== -1 ? kwExcelToNum(r[iImp]) : 0;
+        const clk = iClk !== -1 ? kwExcelToNum(r[iClk]) : 0;
+        const costRawIn = iCost !== -1 ? kwExcelToNum(r[iCost]) : 0;
+        const rawCost = costIncludesVat ? (costRawIn / 1.1) : costRawIn;
+        const costVat = costIncludesVat ? costRawIn : (costRawIn * 1.1);
+        const conv = iConv !== -1 ? kwExcelToNum(r[iConv]) : 0;
+        const rev = iRev !== -1 ? kwExcelToNum(r[iRev]) : 0;
+        const avgRnk = iRnk !== -1 ? kwExcelToNum(r[iRnk]) : 0;
+        if (imp === 0 && clk === 0 && costRawIn === 0 && conv === 0 && rev === 0) continue;
+
+        const campName = iCamp !== -1 ? (String(r[iCamp] || '').trim() || '전체 캠페인') : '전체 캠페인';
+        const grpName = iGrp !== -1 ? (String(r[iGrp] || '').trim() || '전체 그룹') : '전체 그룹';
+        const campId = 'xlc:' + campName;
+        const grpId = 'xlg:' + campName + '|' + grpName;
+        if (!campSet.has(campId)) campSet.set(campId, { id: campId, name: campName, campaignTp: mode === 'shopping' ? 'SHOPPING' : 'WEB_SITE', typeName: mode === 'shopping' ? '쇼핑검색' : '파워링크', status: 'ELIGIBLE' });
+        if (!grpSet.has(grpId)) grpSet.set(grpId, { id: grpId, campaignId: campId, name: grpName, bidAmt: 0, status: 'ELIGIBLE' });
+
+        const devRaw = iDevice !== -1 ? String(r[iDevice] || '').toUpperCase() : '';
+        const device = (devRaw.includes('모바일') || devRaw === 'M' || devRaw === 'MOBILE') ? 'M' : ((devRaw.includes('PC') || devRaw === 'P') ? 'P' : 'U');
+
+        rowCount++;
+        if (mode === 'powerlink' && subView === 'registered') {
+          const kw = String((iKw !== -1 ? r[iKw] : r[iTerm]) || '').trim();
+          if (!kw || kw === '-') continue;
+          const k = `${campId}|${grpId}|${kw}`;
+          let cur = regMap.get(k);
+          if (!cur) {
+            cur = {
+              id: 'xlk:' + k, keyword: kw,
+              campaignId: campId, campaignName: campName, adgroupId: grpId, adgroupName: grpName,
+              groupBidAmt: 0, useKeywordPlus: false,
+              bidAmt: iBid !== -1 ? kwExcelToNum(r[iBid]) : 0, useGroupBidAmt: false,
+              status: 'ELIGIBLE', userLock: false, qiGrade: iQi !== -1 ? kwExcelToNum(r[iQi]) : 4,
+              imp: 0, clk: 0, cost: 0, rankSum: 0, conv: 0, rev: 0, totalConv: 0, totalRev: 0,
+            };
+            regMap.set(k, cur);
+          }
+          cur.imp += imp; cur.clk += clk; cur.cost += costVat;
+          cur.rankSum += avgRnk * imp;
+          cur.conv += conv; cur.rev += rev; cur.totalConv += conv; cur.totalRev += rev;
+        } else if (mode === 'powerlink' && subView === 'terms') {
+          const term = String((iTerm !== -1 ? r[iTerm] : r[iKw]) || '').trim();
+          if (!term || term === '-') continue;
+          const mtRaw = iMatch !== -1 ? String(r[iMatch] || '').trim() : '일치';
+          const matchType = mtRaw.includes('확장') ? '확장' : (mtRaw.includes('유사') ? '유사' : (mtRaw.includes('일치') ? '일치' : (mtRaw || '기타')));
+          const k = `${campId}|${grpId}|${term}|${matchType}`;
+          let cur = termMap.get(k);
+          if (!cur) {
+            cur = { id: 'xlt:' + k, campaignId: campId, campaignName: campName, adgroupId: grpId, adgroupName: grpName, term, matchType, imp: 0, clk: 0, rawCost: 0 };
+            termMap.set(k, cur);
+          }
+          cur.imp += imp; cur.clk += clk; cur.rawCost += rawCost;
+        } else if (mode === 'shopping') {
+          const term = String((iTerm !== -1 ? r[iTerm] : r[iKw]) || '').trim();
+          if (!term || term === '-') continue;
+          const k = `${campId}|${grpId}|${term}`;
+          let cur = shopMap.get(k);
+          if (!cur) {
+            cur = { id: 'xls:' + k, campaignId: campId, campaignName: campName, adgroupId: grpId, adgroupName: grpName, term, imp: 0, clk: 0, rawCost: 0, rankSum: 0, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+            shopMap.set(k, cur);
+          }
+          cur.imp += imp; cur.clk += clk; cur.rawCost += rawCost; cur.rankSum += avgRnk * imp;
+          cur.conv += conv; cur.rev += rev; cur.totalConv += conv; cur.totalRev += rev;
+        } else if (mode === 'media') {
+          const mName = String(r[iMedia] || '').trim();
+          if (!mName || mName === '-') continue;
+          const mCode = mName;
+          if (!mediaDict[mCode]) {
+            const isContents = /블로그|카페|지식|콘텐츠|뉴스|밴드|포스트/.test(mName);
+            mediaDict[mCode] = { name: mName, isNaver: mName.includes('네이버'), isPc: device === 'P', isMobile: device === 'M', isSearch: !isContents, isContents };
+          }
+          const k = `${campId}|${grpId}|${mCode}|${device}`;
+          let cur = mediaAggMap.get(k);
+          if (!cur) {
+            cur = { campaignId: campId, campaignName: campName, campaignType: '', adgroupId: grpId, adgroupName: grpName, mediaCode: mCode, device, imp: 0, clk: 0, rawCost: 0, rankSum: 0, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+            mediaAggMap.set(k, cur);
+          }
+          cur.imp += imp; cur.clk += clk; cur.rawCost += rawCost; cur.rankSum += avgRnk * imp;
+          cur.conv += conv; cur.rev += rev; cur.totalConv += conv; cur.totalRev += rev;
+        } else if (mode === 'demo') {
+          if (iAge !== -1) {
+            const code = kwExcelMapAgeCode(r[iAge]);
+            const k = `${grpId}|age|${code}|${device}`;
+            let cur = demoMap.get(k);
+            if (!cur) {
+              cur = { campaignId: campId, campaignName: campName, adgroupId: grpId, adgroupName: grpName, dim: 'age', code, device, imp: 0, clk: 0, rawCost: 0, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+              demoMap.set(k, cur);
+            }
+            cur.imp += imp; cur.clk += clk; cur.rawCost += rawCost;
+            cur.conv += conv; cur.rev += rev; cur.totalConv += conv; cur.totalRev += rev;
+          }
+          if (iGender !== -1) {
+            const code = kwExcelMapGenderCode(r[iGender]);
+            const k = `${grpId}|gender|${code}|${device}`;
+            let cur = demoMap.get(k);
+            if (!cur) {
+              cur = { campaignId: campId, campaignName: campName, adgroupId: grpId, adgroupName: grpName, dim: 'gender', code, device, imp: 0, clk: 0, rawCost: 0, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
+              demoMap.set(k, cur);
+            }
+            cur.imp += imp; cur.clk += clk; cur.rawCost += rawCost;
+            cur.conv += conv; cur.rev += rev; cur.totalConv += conv; cur.totalRev += rev;
+          }
+        }
+      }
+
+      const keywords = Array.from(regMap.values()).map(x => ({ ...x, avgRnk: x.imp > 0 ? x.rankSum / x.imp : 0 }));
+      const shopTerms = Array.from(shopMap.values()).map(x => ({ ...x, avgRnk: x.imp > 0 ? x.rankSum / x.imp : 0 }));
+      const modeNames = { powerlink: subView === 'terms' ? '파워링크 검색어' : '파워링크 키워드', shopping: '쇼핑검색어', media: '매체', demo: '연령·성별' };
+
+      return {
+        fileName: file.name,
+        mode,
+        subView,
+        demoSub,
+        modeLabel: modeNames[mode] || mode,
+        period,
+        rowCount,
+        result: {
+          mode,
+          clientName: file.name.replace(/\.(xlsx|xls|csv|tsv|txt)$/i, ''),
+          clientTab: '',
+          customerId: '엑셀 업로드',
+          since: period.since || period.label,
+          until: period.until || '',
+          expSince: period.since || period.label,
+          expUntil: period.until || '',
+          fetchedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+          campaigns: Array.from(campSet.values()),
+          adgroups: Array.from(grpSet.values()),
+          keywords,
+          expTerms: Array.from(termMap.values()),
+          shopTerms,
+          mediaRows: Array.from(mediaAggMap.values()),
+          mediaMap: mediaDict,
+          demoRows: Array.from(demoMap.values()),
+        },
+      };
+    }
+
+    function kwExcelAggregateForCompare(ds) {
+      const m = new Map();
+      const res = ds.result;
+      const add = (key, label, sub, imp, clk, cost, conv, rev) => {
+        const cur = m.get(key) || { key, label, sub, imp: 0, clk: 0, cost: 0, conv: 0, rev: 0 };
+        cur.imp += imp || 0; cur.clk += clk || 0; cur.cost += cost || 0; cur.conv += conv || 0; cur.rev += rev || 0;
+        m.set(key, cur);
+      };
+      if (res.mode === 'powerlink' && (res.keywords || []).length) {
+        for (const r of res.keywords) add(r.keyword, r.keyword, r.campaignName, r.imp, r.clk, r.cost, r.conv, r.rev);
+      } else if (res.mode === 'powerlink') {
+        for (const r of (res.expTerms || [])) add(r.term, r.term, r.matchType, r.imp, r.clk, (r.rawCost || 0) * 1.1, 0, 0);
+      } else if (res.mode === 'shopping') {
+        for (const r of (res.shopTerms || [])) add(r.term, r.term, r.campaignName, r.imp, r.clk, (r.rawCost || 0) * 1.1, r.conv, r.rev);
+      } else if (res.mode === 'media') {
+        for (const r of (res.mediaRows || [])) {
+          const nm = (res.mediaMap && res.mediaMap[r.mediaCode]?.name) || r.mediaCode;
+          add(nm, nm, r.device === 'M' ? '모바일' : (r.device === 'P' ? 'PC' : ''), r.imp, r.clk, (r.rawCost || 0) * 1.1, r.conv, r.rev);
+        }
+      } else if (res.mode === 'demo') {
+        for (const r of (res.demoRows || [])) {
+          const lbl = `${r.dim === 'age' ? '연령' : '성별'} ${r.code}`;
+          add(`${r.dim}:${r.code}`, lbl, r.device === 'M' ? '모바일' : (r.device === 'P' ? 'PC' : ''), r.imp, r.clk, (r.rawCost || 0) * 1.1, r.conv, r.rev);
+        }
+      }
+      return m;
+    }
+
+    function renderKwExcelUI() {
+      const files = state.kw.excel.files || [];
+      const hint = document.getElementById('kwExcelHint');
+      const pills = document.getElementById('kwExcelFilePills');
+      const swWrap = document.getElementById('kwExcelSwitchWrap');
+      const clearBtn = document.getElementById('btnKwExcelClear');
+      const cmpPanel = document.getElementById('kwComparePanel');
+
+      if (!files.length) {
+        hint?.classList.remove('hidden');
+        pills?.classList.add('hidden');
+        swWrap?.classList.add('hidden');
+        clearBtn?.classList.add('hidden');
+        cmpPanel?.classList.add('hidden');
+        return;
+      }
+
+      hint?.classList.add('hidden');
+      clearBtn?.classList.remove('hidden');
+      if (pills) {
+        pills.classList.remove('hidden');
+        pills.innerHTML = files.map((f, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold ${idx === 0 ? 'bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-200' : 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200'}">
+            <span>${idx === 0 ? 'A' : 'B'}</span>
+            <span class="max-w-[140px] truncate" title="${esc(f.fileName)}">${esc(f.fileName)}</span>
+            <span class="opacity-75 num">· ${esc(f.period.label)} · ${esc(f.modeLabel)} (${fmtInt(f.rowCount)}행)</span>
+          </span>`).join('');
+      }
+
+      if (files.length >= 2 && swWrap) {
+        swWrap.classList.remove('hidden');
+        const lblA = files[0].period.label !== '기간 미상' ? `A (${files[0].period.label})` : '파일 A';
+        const lblB = files[1].period.label !== '기간 미상' ? `B (${files[1].period.label})` : '파일 B';
+        swWrap.querySelectorAll('[data-kw-xview]').forEach(btn => {
+          const v = btn.dataset.kwXview;
+          btn.textContent = v === 'primary' ? lblA : (v === 'secondary' ? lblB : `비교 (${files[0].period.label} vs ${files[1].period.label})`);
+          const active = state.kw.excel.view === v;
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-ink-600 dark:text-zinc-300 hover:text-ink-900 dark:hover:text-white transition cursor-pointer';
+        });
+      } else {
+        swWrap?.classList.add('hidden');
+      }
+
+      if (cmpPanel) {
+        cmpPanel.classList.toggle('hidden', !(files.length >= 2 && state.kw.excel.view === 'compare'));
+        if (files.length >= 2 && state.kw.excel.view === 'compare') renderKwComparePanel();
+      }
+    }
+
+    function renderKwComparePanel() {
+      const files = state.kw.excel.files || [];
+      if (files.length < 2) return;
+      const [a, b] = files;
+      const mapA = kwExcelAggregateForCompare(a);
+      const mapB = kwExcelAggregateForCompare(b);
+      const keys = new Set([...mapA.keys(), ...mapB.keys()]);
+
+      let totCostA = 0, totRevA = 0, totConvA = 0, totCostB = 0, totRevB = 0, totConvB = 0;
+      const rows = [];
+      for (const k of keys) {
+        const ra = mapA.get(k);
+        const rb = mapB.get(k);
+        const costA = ra ? ra.cost : 0, revA = ra ? ra.rev : 0, convA = ra ? ra.conv : 0;
+        const costB = rb ? rb.cost : 0, revB = rb ? rb.rev : 0, convB = rb ? rb.conv : 0;
+        totCostA += costA; totRevA += revA; totConvA += convA;
+        totCostB += costB; totRevB += revB; totConvB += convB;
+        const roasA = costA > 0 ? (revA / costA) * 100 : null;
+        const roasB = costB > 0 ? (revB / costB) * 100 : null;
+        const roasDiff = (roasA !== null && roasB !== null) ? (roasA - roasB) : null;
+        let tag = 'keep';
+        if (!rb && ra) tag = 'new';
+        else if (!ra && rb) tag = 'gone';
+        else if (roasDiff !== null && roasDiff <= -20) tag = 'down';
+        else if (roasDiff !== null && roasDiff >= 20) tag = 'up';
+        rows.push({
+          key: k, label: (ra || rb).label, sub: (ra || rb).sub,
+          costA, revA, convA, roasA, costB, revB, convB, roasB,
+          roasDiff, revDiff: revA - revB, tag,
+        });
+      }
+
+      const q = String(state.kw.excel.cmpSearch || '').trim().toLowerCase();
+      const flt = state.kw.excel.cmpFilter || 'all';
+      const srt = state.kw.excel.cmpSort || 'cost_desc';
+      const filtered = rows.filter(r => {
+        if (flt !== 'all' && r.tag !== flt) return false;
+        if (q && !r.label.toLowerCase().includes(q) && !String(r.sub || '').toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((x, y) => {
+        if (srt === 'roas_drop') return (x.roasDiff ?? 999999) - (y.roasDiff ?? 999999);
+        if (srt === 'roas_rise') return (y.roasDiff ?? -999999) - (x.roasDiff ?? -999999);
+        if (srt === 'rev_diff') return y.revDiff - x.revDiff;
+        return (y.costA - x.costA) || (y.costB - x.costB);
+      });
+      state.kw.excel.lastCmpRows = filtered;
+
+      const tTitle = document.getElementById('kwCompareTitle');
+      if (tTitle) tTitle.textContent = `${a.period.label} vs ${b.period.label} 효율 비교 (${fmtInt(filtered.length)}건)`;
+      const tSub = document.getElementById('kwCompareSub');
+      if (tSub) tSub.textContent = `A: ${a.period.since || a.fileName}${a.period.until ? '~' + a.period.until : ''}  |  B: ${b.period.since || b.fileName}${b.period.until ? '~' + b.period.until : ''}`;
+
+      const tRoasA = totCostA > 0 ? Math.round((totRevA / totCostA) * 100) : 0;
+      const tRoasB = totCostB > 0 ? Math.round((totRevB / totCostB) * 100) : 0;
+      const dRoas = tRoasA - tRoasB;
+      const sumEl = document.getElementById('kwCompareSummary');
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="rounded-xl bg-ink-50 dark:bg-white/[0.04] px-3 py-2">
+            <div class="text-[10px] font-bold text-ink-400">A 광고비 (${esc(a.period.label)})</div>
+            <div class="text-xs font-extrabold num mt-0.5">${fmtWon(Math.round(totCostA))}</div>
+          </div>
+          <div class="rounded-xl bg-ink-50 dark:bg-white/[0.04] px-3 py-2">
+            <div class="text-[10px] font-bold text-ink-400">B 광고비 (${esc(b.period.label)})</div>
+            <div class="text-xs font-extrabold num mt-0.5">${fmtWon(Math.round(totCostB))}</div>
+          </div>
+          <div class="rounded-xl bg-ink-50 dark:bg-white/[0.04] px-3 py-2">
+            <div class="text-[10px] font-bold text-ink-400">ROAS 변화 (A vs B)</div>
+            <div class="text-xs font-extrabold num mt-0.5 ${dRoas >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">${tRoasB}% → ${tRoasA}% (${dRoas >= 0 ? '+' : ''}${dRoas}%p)</div>
+          </div>
+          <div class="rounded-xl bg-ink-50 dark:bg-white/[0.04] px-3 py-2">
+            <div class="text-[10px] font-bold text-ink-400">전환수 (A / B)</div>
+            <div class="text-xs font-extrabold num mt-0.5">${fmtInt(totConvA)}건 / ${fmtInt(totConvB)}건</div>
+          </div>`;
+      }
+
+      document.getElementById('kwCompareThead').innerHTML = `<tr>
+        <th class="px-3 py-2 text-left font-bold">항목</th>
+        <th class="px-2.5 py-2 text-right font-bold">A 광고비</th>
+        <th class="px-2.5 py-2 text-right font-bold">A ROAS</th>
+        <th class="px-2.5 py-2 text-right font-bold">B 광고비</th>
+        <th class="px-2.5 py-2 text-right font-bold">B ROAS</th>
+        <th class="px-2.5 py-2 text-right font-bold">ROAS 증감</th>
+        <th class="px-3 py-2 text-center font-bold">판정</th>
+      </tr>`;
+
+      const tagBadge = (t) => {
+        if (t === 'down') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 dark:bg-rose-500/15 text-apple-red dark:text-rose-300">하락 ↓</span>`;
+        if (t === 'up') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-300">개선 ↑</span>`;
+        if (t === 'new') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">신규</span>`;
+        if (t === 'gone') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-ink-100 dark:bg-white/10 text-ink-500">이탈</span>`;
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ink-50 dark:bg-white/[0.06] text-ink-500">유지</span>`;
+      };
+
+      document.getElementById('kwCompareTbody').innerHTML = filtered.slice(0, 300).map(r => `
+        <tr class="hover:bg-ink-50/70 dark:hover:bg-white/[0.02]">
+          <td class="px-3 py-2"><div class="font-bold text-ink-900 dark:text-white">${esc(r.label)}</div>${r.sub ? `<div class="text-[10px] text-ink-400">${esc(r.sub)}</div>` : ''}</td>
+          <td class="px-2.5 py-2 text-right num">${fmtWon(Math.round(r.costA))}</td>
+          <td class="px-2.5 py-2 text-right num font-bold">${r.roasA !== null ? Math.round(r.roasA) + '%' : '-'}</td>
+          <td class="px-2.5 py-2 text-right num text-ink-500">${fmtWon(Math.round(r.costB))}</td>
+          <td class="px-2.5 py-2 text-right num text-ink-500">${r.roasB !== null ? Math.round(r.roasB) + '%' : '-'}</td>
+          <td class="px-2.5 py-2 text-right num font-extrabold ${r.roasDiff !== null ? (r.roasDiff >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400') : 'text-ink-400'}">${r.roasDiff !== null ? `${r.roasDiff >= 0 ? '+' : ''}${Math.round(r.roasDiff)}%p` : '-'}</td>
+          <td class="px-3 py-2 text-center">${tagBadge(r.tag)}</td>
+        </tr>`).join('') || `<tr><td colspan="7" class="py-8 text-center text-ink-400">조건에 맞는 비교 항목이 없습니다.</td></tr>`;
+    }
+
+    function applyKwExcelActiveDataset() {
+      const files = state.kw.excel.files || [];
+      if (!files.length) return;
+      const ds = (files.length >= 2 && state.kw.excel.view === 'secondary') ? files[1] : files[0];
+      state.kw.mode = ds.mode;
+      if (ds.mode === 'powerlink') state.kw.subView = ds.subView;
+      if (ds.mode === 'demo') state.kw.demoSub = ds.demoSub;
+      state.kw.result = ds.result;
+      state.kw.campaignId = 'all';
+      state.kw.adgroupId = 'all';
+      state.kw.actionFilter = 'all';
+      if (typeof syncKwModeUI === 'function') syncKwModeUI();
+      renderKwExcelUI();
+      renderKeywordsView();
+    }
+
+    async function handleKwExcelFiles(fileList) {
+      const picked = Array.from(fileList || []).slice(0, 2);
+      if (!picked.length) return;
+      try {
+        const parsed = [];
+        for (const f of picked) parsed.push(await kwExcelParseFile(f));
+        // Auto-sort: shorter period first (e.g., 30d = A, 90d = B)
+        parsed.sort((x, y) => {
+          const sx = x.period.spanDays || 9999;
+          const sy = y.period.spanDays || 9999;
+          if (sx !== sy) return sx - sy;
+          return String(y.period.until || '').localeCompare(String(x.period.until || ''));
+        });
+        state.kw.excel.files = parsed;
+        state.kw.excel.view = parsed.length >= 2 ? 'compare' : 'primary';
+        applyKwExcelActiveDataset();
+        showToast(parsed.length >= 2
+          ? `엑셀 2개 인식 완료 (${parsed[0].period.label} vs ${parsed[1].period.label}) — 비교 화면을 열었습니다.`
+          : `'${parsed[0].fileName}' (${parsed[0].period.label} · ${parsed[0].modeLabel}) 불러오기 완료!`);
+      } catch (err) {
+        showToast('엑셀 분석 오류: ' + err.message);
+      }
+    }
+
+    function initKwExcelEvents() {
+      const bar = document.getElementById('kwExcelBar');
+      const inp = document.getElementById('kwExcelInput');
+      document.getElementById('btnKwExcelUpload')?.addEventListener('click', () => inp?.click());
+      inp?.addEventListener('change', (e) => {
+        if (e.target.files?.length) handleKwExcelFiles(e.target.files);
+        e.target.value = '';
+      });
+      if (bar) {
+        ['dragenter', 'dragover'].forEach(ev => bar.addEventListener(ev, (e) => {
+          e.preventDefault();
+          bar.classList.add('border-emerald-500', 'bg-emerald-50/70', 'dark:bg-emerald-500/10');
+        }));
+        ['dragleave', 'drop'].forEach(ev => bar.addEventListener(ev, (e) => {
+          e.preventDefault();
+          bar.classList.remove('border-emerald-500', 'bg-emerald-50/70', 'dark:bg-emerald-500/10');
+        }));
+        bar.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files?.length) handleKwExcelFiles(e.dataTransfer.files);
+        });
+      }
+      document.querySelectorAll('[data-kw-xview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kw.excel.view = btn.dataset.kwXview;
+          if (state.kw.excel.view === 'compare') renderKwExcelUI();
+          else applyKwExcelActiveDataset();
+        });
+      });
+      document.getElementById('btnKwExcelClear')?.addEventListener('click', () => {
+        state.kw.excel.files = [];
+        state.kw.excel.view = 'primary';
+        renderKwExcelUI();
+        showToast('엑셀 불러오기 모드를 닫았습니다 (API 모드 그대로 사용 가능).');
+      });
+      document.getElementById('kwCompareSearch')?.addEventListener('input', (e) => { state.kw.excel.cmpSearch = e.target.value; renderKwComparePanel(); });
+      document.getElementById('kwCompareFilter')?.addEventListener('change', (e) => { state.kw.excel.cmpFilter = e.target.value; renderKwComparePanel(); });
+      document.getElementById('kwCompareSort')?.addEventListener('change', (e) => { state.kw.excel.cmpSort = e.target.value; renderKwComparePanel(); });
+      document.getElementById('btnKwCompareCsv')?.addEventListener('click', () => {
+        const rows = state.kw.excel.lastCmpRows || [];
+        if (!rows.length) { showToast('내보낼 비교 데이터가 없습니다.'); return; }
+        const escC = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = [['항목', '보조정보', 'A_광고비', 'A_매출', 'A_전환', 'A_ROAS(%)', 'B_광고비', 'B_매출', 'B_전환', 'B_ROAS(%)', 'ROAS_증감(%p)', '판정'],
+          ...rows.map(r => [r.label, r.sub, Math.round(r.costA), Math.round(r.revA), r.convA, r.roasA !== null ? Math.round(r.roasA) : '', Math.round(r.costB), Math.round(r.revB), r.convB, r.roasB !== null ? Math.round(r.roasB) : '', r.roasDiff !== null ? Math.round(r.roasDiff) : '', r.tag])
+        ].map(l => l.map(escC).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `dv-revi-compare-${TODAY_ISO}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('비교 결과 CSV를 다운로드했습니다.');
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(state.darkMode);
       applyMainSidebarUI();
       initEvents();
       initAuthEvents();
+      initKwExcelEvents();
       initDvDatePickers();
       initHeaderClockAndWeather();
       startBackgroundSchedulers();
