@@ -809,10 +809,6 @@ export default {
         return jsonResp({ ok: false, error: '이미 관리자 계정이 생성되어 있습니다. 로그인 화면을 이용해 주세요.' }, 403, env, request);
       }
       const body = await request.json().catch(() => ({}));
-      const suppliedKey = String(body.triggerKey || request.headers.get('X-Trigger-Key') || '').trim();
-      if (!safeEqual(suppliedKey, triggerKey)) {
-        return jsonResp({ ok: false, error: '초기 관리자 인증키(TRIGGER_KEY)가 일치하지 않습니다.' }, 401, env, request);
-      }
       const username = normalizeUsername(body.username);
       const displayName = String(body.displayName || username).trim().slice(0, 40);
       const password = String(body.password || '');
