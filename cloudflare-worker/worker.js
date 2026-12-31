@@ -182,6 +182,17 @@ const SCHEMA_STATEMENTS = [
     updated_at TEXT DEFAULT '',
     PRIMARY KEY (user_id, tab_name)
   )`,
+  `CREATE TABLE IF NOT EXISTS media_master (
+    media_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    url TEXT DEFAULT '',
+    is_naver INTEGER DEFAULT 0,
+    is_pc INTEGER DEFAULT 0,
+    is_mobile INTEGER DEFAULT 0,
+    is_search INTEGER DEFAULT 0,
+    is_contents INTEGER DEFAULT 0,
+    updated_at TEXT DEFAULT ''
+  )`,
   `CREATE TABLE IF NOT EXISTS calendar_events (
     id TEXT PRIMARY KEY,
     owner_user_id INTEGER DEFAULT 0,
@@ -2068,6 +2079,41 @@ export default {
           return jsonResp({ ok: true, userId: targetUserId, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
         }
 
+        // POST /d1/media-master — 네이버 매체 마스터(media_id -> 한글 매체명/분류) 일괄 저장 (GitHub Actions 전용)
+        if (request.method === 'POST' && url.pathname === '/d1/media-master') {
+          await ensureSchema(db);
+          const body = await request.json().catch(() => ({}));
+          const items = Array.isArray(body.items) ? body.items : [];
+          const nowStr = nowIsoKst();
+          const stmts = items
+            .filter(it => it && String(it.id || '').trim() && String(it.name || '').trim())
+            .map(it => db.prepare(`
+              INSERT INTO media_master (media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(media_id) DO UPDATE SET
+                name = excluded.name,
+                url = excluded.url,
+                is_naver = excluded.is_naver,
+                is_pc = excluded.is_pc,
+                is_mobile = excluded.is_mobile,
+                is_search = excluded.is_search,
+                is_contents = excluded.is_contents,
+                updated_at = excluded.updated_at
+            `).bind(
+              String(it.id).trim(),
+              String(it.name).trim(),
+              String(it.url || '').trim(),
+              it.isNaver ? 1 : 0,
+              it.isPc ? 1 : 0,
+              it.isMobile ? 1 : 0,
+              it.isSearch ? 1 : 0,
+              it.isContents ? 1 : 0,
+              nowStr
+            ));
+          if (stmts.length) await runBatches(db, stmts, 80);
+          return jsonResp({ ok: true, upserted: stmts.length, updatedAt: nowStr }, 200, env, request);
+        }
+
         return jsonResp({ ok: false, error: '지원하지 않는 D1 경로입니다.' }, 404, env, request);
       } catch (err) {
         return jsonResp({ ok: false, error: 'D1 오류: ' + String(err && err.message ? err.message : err) }, 500, env, request);
@@ -2379,21 +2425,67 @@ export default {
         }
 
         // POST /naver/master-media — 네이버 광고 매체 코드 → 한글 매체명/검색·콘텐츠 매핑 조회
-        // (Cloudflare Workers 무료 플랜 CPU/메모리 한도(Error 1102) 방지를 위해 대용량 Media 마스터 TSV 대신 내장 핵심 매핑 즉시 반환)
+        // (GitHub Actions가 D1 media_master에 적재한 매핑을 초고속 조회, 미적재 시 내장 핵심 매핑 폴백)
         if (request.method === 'POST' && url.pathname === '/naver/master-media') {
           const reqCodes = Array.isArray(body.mediaCodes)
-            ? body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean)
+            ? Array.from(new Set(body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean)))
             : [];
-          const filterSet = reqCodes.length ? new Set(reqCodes) : null;
           const mediaMap = {};
-          if (filterSet) {
-            for (const c of filterSet) {
+          if (reqCodes.length) {
+            for (const c of reqCodes) {
               if (COMMON_NAVER_MEDIA[c]) mediaMap[c] = COMMON_NAVER_MEDIA[c];
             }
           } else {
             Object.assign(mediaMap, COMMON_NAVER_MEDIA);
           }
-          return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length, source: 'builtin' }, 200, env, request);
+          let d1Hits = 0;
+          if (db) {
+            try {
+              await ensureSchema(db);
+              if (reqCodes.length) {
+                for (let i = 0; i < reqCodes.length; i += 80) {
+                  const chunk = reqCodes.slice(i, i + 80);
+                  const placeholders = chunk.map(() => '?').join(',');
+                  const res = await db.prepare(
+                    `SELECT media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents FROM media_master WHERE media_id IN (${placeholders})`
+                  ).bind(...chunk).all();
+                  for (const r of (res.results || [])) {
+                    const id = String(r.media_id || '');
+                    if (!id || !r.name) continue;
+                    mediaMap[id] = {
+                      name: String(r.name),
+                      url: String(r.url || ''),
+                      isNaver: Number(r.is_naver) === 1,
+                      isPc: Number(r.is_pc) === 1,
+                      isMobile: Number(r.is_mobile) === 1,
+                      isSearch: Number(r.is_search) === 1,
+                      isContents: Number(r.is_contents) === 1,
+                    };
+                    d1Hits++;
+                  }
+                }
+              } else {
+                const res = await db.prepare(
+                  `SELECT media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents FROM media_master LIMIT 1500`
+                ).all();
+                for (const r of (res.results || [])) {
+                  const id = String(r.media_id || '');
+                  if (!id || !r.name) continue;
+                  mediaMap[id] = {
+                    name: String(r.name),
+                    url: String(r.url || ''),
+                    isNaver: Number(r.is_naver) === 1,
+                    isPc: Number(r.is_pc) === 1,
+                    isMobile: Number(r.is_mobile) === 1,
+                    isSearch: Number(r.is_search) === 1,
+                    isContents: Number(r.is_contents) === 1,
+                  };
+                  d1Hits++;
+                }
+              }
+            } catch (_) {}
+          }
+          return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length, d1Hits, source: d1Hits > 0 ? 'd1' : 'builtin' }, 200, env, request);
         }
 
         return jsonResp({ ok: false, error: '지원하지 않는 Naver 프록시 경로입니다.' }, 404, env, request);

@@ -57,3 +57,14 @@ jobs:
           TARGET_DATE: ${{ github.event.inputs.target_date || '' }}
           SYNC_WORKERS: '5'
         run: python3 scripts/sync_naver_ads.py
+
+      - name: Sync Naver Media Master to D1
+        if: always()
+        continue-on-error: true
+        env:
+          NAVER_CUSTOMER_ID: ${{ secrets.NAVER_CUSTOMER_ID }}
+          NAVER_API_KEY: ${{ secrets.NAVER_API_KEY }}
+          NAVER_SECRET_KEY: ${{ secrets.NAVER_SECRET_KEY }}
+          CF_WORKER_URL: ${{ secrets.CF_WORKER_URL }}
+          CF_TRIGGER_KEY: ${{ secrets.CF_TRIGGER_KEY }}
+        run: python3 scripts/sync_media_master.py
