@@ -59,7 +59,7 @@ jobs:
         run: python3 scripts/sync_naver_ads.py
 
       - name: Sync Naver Media Master to D1
-        if: always()
+        if: (github.event_name == 'schedule' && github.event.schedule == '30 22 * * 0') || github.event.inputs.mode == 'media'
         continue-on-error: true
         env:
           NAVER_CUSTOMER_ID: ${{ secrets.NAVER_CUSTOMER_ID }}

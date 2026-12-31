@@ -2425,10 +2425,10 @@ export default {
         }
 
         // POST /naver/master-media — 네이버 광고 매체 코드 → 한글 매체명/검색·콘텐츠 매핑 조회
-        // (GitHub Actions가 D1 media_master에 적재한 매핑을 초고속 조회, 미적재 시 내장 핵심 매핑 폴백)
+        // (호출당 최대 400개 코드 · 병렬 D1 IN 조회로 타임아웃/서브리퀘스트 한도 완벽 방지)
         if (request.method === 'POST' && url.pathname === '/naver/master-media') {
           const reqCodes = Array.isArray(body.mediaCodes)
-            ? Array.from(new Set(body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean)))
+            ? Array.from(new Set(body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean))).slice(0, 400)
             : [];
           const mediaMap = {};
           if (reqCodes.length) {
@@ -2443,12 +2443,15 @@ export default {
             try {
               await ensureSchema(db);
               if (reqCodes.length) {
-                for (let i = 0; i < reqCodes.length; i += 80) {
-                  const chunk = reqCodes.slice(i, i + 80);
+                const chunks = [];
+                for (let i = 0; i < reqCodes.length; i += 100) chunks.push(reqCodes.slice(i, i + 100));
+                const results = await Promise.all(chunks.map(chunk => {
                   const placeholders = chunk.map(() => '?').join(',');
-                  const res = await db.prepare(
+                  return db.prepare(
                     `SELECT media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents FROM media_master WHERE media_id IN (${placeholders})`
                   ).bind(...chunk).all();
+                }));
+                for (const res of results) {
                   for (const r of (res.results || [])) {
                     const id = String(r.media_id || '');
                     if (!id || !r.name) continue;
@@ -2466,7 +2469,7 @@ export default {
                 }
               } else {
                 const res = await db.prepare(
-                  `SELECT media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents FROM media_master LIMIT 1500`
+                  `SELECT media_id, name, url, is_naver, is_pc, is_mobile, is_search, is_contents FROM media_master LIMIT 1000`
                 ).all();
                 for (const r of (res.results || [])) {
                   const id = String(r.media_id || '');
