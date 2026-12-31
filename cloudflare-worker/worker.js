@@ -536,6 +536,11 @@ function mapExpMatchType(code) {
   return c ? `기타(${c})` : '기타';
 }
 
+function isPurchaseConvType(convType) {
+  const c = String(convType || '').trim().toLowerCase();
+  return c === '1' || c === 'purchase';
+}
+
 function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
   if (!tsvText) return;
   const lines = tsvText.split(/\r?\n/);
@@ -600,7 +605,7 @@ function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
         cur = { cid, gid, term, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
         aggMap.set(key, cur);
       }
-      if (convType === '1') {
+      if (isPurchaseConvType(convType)) {
         cur.conv += cnt;
         cur.rev += rev;
       }
@@ -645,7 +650,7 @@ function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
         cur = { cid, gid, mediaCode, device, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
         aggMap.set(key, cur);
       }
-      if (convType === '1') {
+      if (isPurchaseConvType(convType)) {
         cur.conv += cnt;
         cur.rev += rev;
       }
@@ -698,7 +703,7 @@ function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
         cur = { gid, dim, code, device, conv: 0, rev: 0, totalConv: 0, totalRev: 0 };
         aggMap.set(key, cur);
       }
-      if (convType === '1') {
+      if (isPurchaseConvType(convType)) {
         cur.conv += cnt;
         cur.rev += rev;
       }
@@ -708,27 +713,65 @@ function accumulateStatReportTsv(reportTp, tsvText, aggMap) {
   }
 }
 
-function parseMasterMediaTsv(tsvText) {
+const COMMON_NAVER_MEDIA = {
+  '8753': { name: '네이버 통합검색(모바일)', url: 'https://m.search.naver.com', isNaver: true, isPc: false, isMobile: true, isSearch: true, isContents: false },
+  '27758': { name: '네이버 통합검색(PC)', url: 'https://search.naver.com', isNaver: true, isPc: true, isMobile: false, isSearch: true, isContents: false },
+  '33420': { name: '네이버 쇼핑검색(PC)', url: 'https://search.shopping.naver.com', isNaver: true, isPc: true, isMobile: false, isSearch: true, isContents: false },
+  '33421': { name: '네이버 쇼핑검색(모바일)', url: 'https://msearch.shopping.naver.com', isNaver: true, isPc: false, isMobile: true, isSearch: true, isContents: false },
+  '11068': { name: '네이버 검색탭(PC)', url: 'https://search.naver.com', isNaver: true, isPc: true, isMobile: false, isSearch: true, isContents: false },
+  '122876': { name: '네이버 검색탭(모바일)', url: 'https://m.search.naver.com', isNaver: true, isPc: false, isMobile: true, isSearch: true, isContents: false },
+  '36010': { name: '네이버 블로그', url: 'https://blog.naver.com', isNaver: true, isPc: true, isMobile: true, isSearch: false, isContents: true },
+  '36011': { name: '네이버 카페', url: 'https://cafe.naver.com', isNaver: true, isPc: true, isMobile: true, isSearch: false, isContents: true },
+  '36012': { name: '네이버 지식iN', url: 'https://kin.naver.com', isNaver: true, isPc: true, isMobile: true, isSearch: false, isContents: true },
+  '11067': { name: '다음(PC)', url: 'https://search.daum.net', isNaver: false, isPc: true, isMobile: false, isSearch: true, isContents: false },
+  '15446': { name: '다음(모바일)', url: 'https://m.search.daum.net', isNaver: false, isPc: false, isMobile: true, isSearch: true, isContents: false },
+};
+
+function parseMasterMediaTsv(tsvText, filterSet = null) {
   const map = {};
+  if (filterSet && filterSet.size > 0) {
+    for (const code of filterSet) {
+      if (COMMON_NAVER_MEDIA[code]) map[code] = COMMON_NAVER_MEDIA[code];
+    }
+  }
   if (!tsvText) return map;
-  const lines = tsvText.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line) continue;
-    const cols = line.split('\t');
-    if (cols.length < 10) continue;
-    const id = String(cols[1] || '').trim();
-    const name = String(cols[2] || '').trim();
-    if (!id || !name) continue;
-    map[id] = {
-      name,
-      url: String(cols[3] || '').trim(),
-      isNaver: String(cols[4] || '').trim() === '1' || String(cols[4] || '').trim().toUpperCase() === 'Y',
-      isPc: String(cols[6] || '').trim() === '1' || String(cols[6] || '').trim().toUpperCase() === 'Y',
-      isMobile: String(cols[7] || '').trim() === '1' || String(cols[7] || '').trim().toUpperCase() === 'Y',
-      isSearch: String(cols[8] || '').trim() === '1' || String(cols[8] || '').trim().toUpperCase() === 'Y',
-      isContents: String(cols[9] || '').trim() === '1' || String(cols[9] || '').trim().toUpperCase() === 'Y',
-    };
+  const len = tsvText.length;
+  let pos = 0;
+  let matched = 0;
+  const targetCount = filterSet ? filterSet.size : 0;
+  while (pos < len) {
+    let nl = tsvText.indexOf('\n', pos);
+    if (nl === -1) nl = len;
+    // Quick skip when filtering: extract 2nd tab column (media id) first
+    const t1 = tsvText.indexOf('\t', pos);
+    if (t1 !== -1 && t1 < nl) {
+      const t2 = tsvText.indexOf('\t', t1 + 1);
+      if (t2 !== -1 && t2 < nl) {
+        const id = tsvText.slice(t1 + 1, t2).trim();
+        if (id && (!filterSet || filterSet.has(id))) {
+          let lineEnd = nl;
+          if (lineEnd > pos && tsvText.charCodeAt(lineEnd - 1) === 13) lineEnd--;
+          const cols = tsvText.slice(pos, lineEnd).split('\t');
+          if (cols.length >= 10) {
+            const name = String(cols[2] || '').trim();
+            if (name) {
+              if (!map[id]) matched++;
+              map[id] = {
+                name,
+                url: String(cols[3] || '').trim(),
+                isNaver: cols[4] === '1' || cols[4] === 'Y',
+                isPc: cols[6] === '1' || cols[6] === 'Y',
+                isMobile: cols[7] === '1' || cols[7] === 'Y',
+                isSearch: cols[8] === '1' || cols[8] === 'Y',
+                isContents: cols[9] === '1' || cols[9] === 'Y',
+              };
+              if (filterSet && matched >= targetCount) break;
+            }
+          }
+        }
+      }
+    }
+    pos = nl + 1;
   }
   return map;
 }
@@ -2329,6 +2372,18 @@ export default {
 
         // POST /naver/master-media — 네이버 광고 매체 코드 → 한글 매체명/검색·콘텐츠 매핑 조회
         if (request.method === 'POST' && url.pathname === '/naver/master-media') {
+          const reqCodes = Array.isArray(body.mediaCodes)
+            ? body.mediaCodes.map(c => String(c || '').trim()).filter(Boolean)
+            : [];
+          const filterSet = reqCodes.length ? new Set(reqCodes) : null;
+          const fallbackMap = {};
+          if (filterSet) {
+            for (const c of filterSet) {
+              if (COMMON_NAVER_MEDIA[c]) fallbackMap[c] = COMMON_NAVER_MEDIA[c];
+            }
+          } else {
+            Object.assign(fallbackMap, COMMON_NAVER_MEDIA);
+          }
           try {
             const created = await naverApiFetch('POST', '/master-reports', customerId, naverApiKey, naverSecretKey, {
               body: { item: 'Media' },
@@ -2347,12 +2402,12 @@ export default {
                 rawUrl: downloadUrl,
                 asText: true,
               });
-              const mediaMap = parseMasterMediaTsv(tsv);
+              const mediaMap = Object.assign({}, fallbackMap, parseMasterMediaTsv(tsv, filterSet));
               return jsonResp({ ok: true, mediaMap, count: Object.keys(mediaMap).length }, 200, env, request);
             }
-            return jsonResp({ ok: true, mediaMap: {}, status }, 200, env, request);
-          } catch (_) {
-            return jsonResp({ ok: true, mediaMap: {} }, 200, env, request);
+            return jsonResp({ ok: true, mediaMap: fallbackMap, count: Object.keys(fallbackMap).length, status, fallback: true }, 200, env, request);
+          } catch (err) {
+            return jsonResp({ ok: true, mediaMap: fallbackMap, count: Object.keys(fallbackMap).length, fallback: true, error: String(err && err.message ? err.message : err) }, 200, env, request);
           }
         }
 
