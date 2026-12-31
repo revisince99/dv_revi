@@ -1980,6 +1980,14 @@ export default {
           } else {
             const legRes = await db.prepare(`SELECT * FROM spend_rules ORDER BY tab_name ASC`).all();
             rows = legRes.results || [];
+            if (rows.length === 0) {
+              const adminRow = await db.prepare(`SELECT id FROM users WHERE role = 'admin' AND is_active = 1 ORDER BY id ASC LIMIT 1`).first();
+              if (adminRow && adminRow.id) {
+                targetUserId = Number(adminRow.id);
+                const uRes = await db.prepare(`SELECT * FROM user_spend_rules WHERE user_id = ? ORDER BY tab_name ASC`).bind(targetUserId).all();
+                rows = uRes.results || [];
+              }
+            }
           }
 
           const rules = {};
